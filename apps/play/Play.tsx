@@ -389,7 +389,15 @@ function JokerTray({ state, code, uid, teamId, name }: { state: PublicState; cod
   const [pending, setPending] = useState<JokerId | null>(null);
   const team = state.teams[teamId]!;
   const waiting = state.pendingJokers.filter(item => item.teamId === teamId);
-  useEffect(() => { if (pending && !waiting.some(item => item.jokerId === pending)) { const timer = setTimeout(() => setPending(null), 2500); return () => clearTimeout(timer); } }, [pending, waiting]);
+  const waitingKey = waiting.map(item => item.jokerId).sort().join(',');
+  const usedKey = state.jokerDefs.map(def => team.jokers[def.id]?.left ?? 0).join(',');
+  // Wartezustand endet, sobald die Anfrage verarbeitet ist (bestätigt → verbraucht, abgelehnt → verschwunden).
+  useEffect(() => {
+    if (!pending || waitingKey.split(',').includes(pending)) return;
+    const timer = setTimeout(() => setPending(null), 2500);
+    return () => clearTimeout(timer);
+  }, [pending, waitingKey]);
+  useEffect(() => { setPending(null); }, [usedKey]);
   if (!state.jokerDefs.length || state.phase === 'LOBBY' || state.phase === 'GAME_OVER') return null;
   const use = async (jokerId: JokerId) => {
     const def = state.jokerDefs.find(item => item.id === jokerId)!;
@@ -406,7 +414,7 @@ function JokerTray({ state, code, uid, teamId, name }: { state: PublicState; cod
       {state.jokerDefs.map(def => {
         const info = team.jokers[def.id];
         const left = info?.left ?? 0;
-        const isWaiting = waiting.some(item => item.jokerId === def.id) || pending === def.id;
+        const isWaiting = left > 0 && (waiting.some(item => item.jokerId === def.id) || pending === def.id);
         return <button key={def.id} type="button" className={cx('play-joker wk-slot wk-frame', left > 0 ? `wk-slot--${jokerRarity[def.id]}` : 'wk-slot--used', info?.open && left > 0 && 'is-open', isWaiting && 'is-waiting')}
           disabled={!info?.open || left <= 0 || isWaiting} onClick={() => void use(def.id)}
           aria-label={`${def.name}: ${left > 0 ? (info?.open ? 'jetzt einsetzbar' : `einsetzbar ${jokerWhen[def.id]}`) : 'verbraucht'}`}>

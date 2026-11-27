@@ -43,4 +43,5 @@
 @keyframes realm-beacon { 50% { opacity:.45; transform:scale(1.06); } }
 .realm-double { position:absolute; left:50%; top:-6%; width:18%; aspect-ratio:1; transform:translateX(-50%); background:radial-gradient(circle,#fff3c8,#ffc266 45%,transparent 70%); clip-path:polygon(0 70%,15% 25%,35% 55%,50% 10%,65% 55%,85% 25%,100% 70%,100% 85%,0 85%); filter:drop-shadow(0 0 6px #ffc266); }
 .atlas-settled .atlas-camera, .atlas-settled .realm, .atlas-settled .realm-float img { transition:none !important; animation-delay:0s; }
+.atlas-close .realm-double { display:none; }
 .atlas-settled .realm:not(.veiled) .realm-float img { animation:none; }

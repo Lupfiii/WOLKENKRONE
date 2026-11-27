@@ -218,7 +218,7 @@ export function ChallengeScene({ state, now, code, players }: SceneProps) {
         {challenge.akey && !reveal && <span className="tv-answered"><Icon name="group" size={34} /> <b className="wk-num">{answered}</b> / {total} geantwortet</span>}
         {challenge.kind === 'buzzer' && <span className="tv-answered"><Icon name="target" size={34} /> Ziel: {trial.target} Treffer</span>}
       </div>}
-      {challenge.kind !== 'challenge' && challenge.stage !== 'revealed' && <TimerBar fraction={timer.fraction} seconds={timer.seconds} urgent={urgent} paused={state.timer.status === 'paused'} />}
+      {challenge.kind !== 'challenge' && challenge.stage !== 'revealed' && challenge.stage !== 'buzzed' && <TimerBar fraction={timer.fraction} seconds={timer.seconds} urgent={urgent} paused={state.timer.status === 'paused'} />}
     </>}
   </div>;
 }
@@ -261,7 +261,7 @@ function Reveal({ state }: { state: PublicState }) {
       return <div key={id} className={cx('tv-reveal__team', reveal.winner === id && 'is-winner')} style={teamStyle(team.color)}>
         <TeamCrest crest={team.crest} color={team.color} size={40} /><span>{team.name}</span>
         {entry && reveal.correct !== undefined && <b className="wk-num">{entry.correct}/{entry.total} richtig</b>}
-        {entry?.value !== undefined && <b className="wk-num">Ø {formatNumber(entry.value)} (±{formatNumber(entry.delta ?? 0)})</b>}
+        {entry?.value !== undefined && <b className="wk-num">Median {formatNumber(entry.value)} · ±{formatNumber(entry.delta ?? 0)}</b>}
         {entry && reveal.numeric !== undefined && entry.value === undefined && <b>keine Schätzung</b>}
       </div>;
     })}</div>
@@ -353,7 +353,8 @@ export function CreditsScene({ state, quality }: SceneProps) {
     <div className="tv-credits__copy">
       <h1 className="wk-display wk-gilded">{state.title}</h1>
       <p className="tv-sub">{winner ? `${winner.name} trägt die Wolkenkrone` : 'Die Krone wird geteilt'}</p>
-      <div className="tv-credits__roll">
+    </div>
+    <div className="tv-credits__roll">
         <p><span>Eine Show von</span> NEXUS STUDIO</p>
         <p><span>Inselwelten</span> WOLKENKRONE Art-Pipeline</p>
         <p><span>Benutzeroberfläche</span> Cinder UI by Ashbloom Games</p>
@@ -361,7 +362,6 @@ export function CreditsScene({ state, quality }: SceneProps) {
         <p><span>Arena</span> CHERIAT Ancient Dungeon Kit</p>
         <p><span>Klänge</span> Free Fantasy UI Sounds · prozedurale Musik</p>
         <p><span>Danke fürs Mitspielen!</span></p>
-      </div>
     </div>
   </div>;
 }

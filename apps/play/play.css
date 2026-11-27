@@ -95,7 +95,7 @@
 .play-buzzed.is-mine { box-shadow: 0 0 40px var(--team); }
 
 .play-orb { --value: 1; position: relative; width: 58px; height: 58px; flex: none; display: grid; place-items: center; }
-.play-orb > i { position: absolute; inset: 0; background: center / contain no-repeat; }
+.play-orb > i { position: absolute; inset: 0; background-position: center; background-size: contain; background-repeat: no-repeat; }
 .play-orb__back { background-image: url('../../packages/ui/sprites/orb_back.webp'); }
 .play-orb__fill { background-image: url('../../packages/ui/sprites/orb_fill_mana.webp'); clip-path: inset(calc((1 - var(--value)) * 100%) 0 0 0); transition: clip-path .25s linear; }
 .play-orb.is-urgent .play-orb__fill { background-image: url('../../packages/ui/sprites/orb_fill_ember.webp'); }

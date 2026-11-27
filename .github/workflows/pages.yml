@@ -1,0 +1,127 @@
+# CI und GitHub-Pages-Deployment für WOLKENKRONE.
+# Jeder Push/PR: Lint, Typprüfung, Unit-, Regel- und Ende-zu-Ende-Tests (Firebase-Emulatoren), Produktionsbuild.
+# Nur auf main: Veröffentlichung auf GitHub Pages (Einstellung „Source: GitHub Actions“ erforderlich).
+name: CI & GitHub Pages
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wolkenkrone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Prüfen und bauen
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Java für die Firebase-Emulatoren
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Emulator-Cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ hashFiles('package-lock.json') }}
+
+      - name: Abhängigkeiten (reproduzierbar)
+        run: npm ci
+
+      - name: Lint und Regel-Aktualität
+        run: npm run lint
+
+      - name: Typprüfung
+        run: npm run check
+
+      - name: Unit-Tests (Engine)
+        run: npm test
+
+      - name: Security-Rules-Tests (Emulator)
+        run: npm run test:rules
+
+      - name: Produktionsbuild
+        run: npx vite build
+        env:
+          # Optional als Repository-Variablen setzen (Settings → Secrets and variables → Actions → Variables).
+          VITE_FIREBASE_DATABASE_URL: ${{ vars.VITE_FIREBASE_DATABASE_URL }}
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+
+      - name: Chromium für Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Ende-zu-Ende-Test (TV, Regie, 4 Spieler)
+        run: npm run test:e2e
+
+      - name: Screenshots sichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wolkenkrone-screenshots
+          path: .nexus-test-visual/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Pages-Artefakt
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/web
+
+  deploy:
+    name: Auf GitHub Pages veröffentlichen
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  rules:
+    name: Firebase-Regeln veröffentlichen (optional)
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Regeln deployen, falls ein Service-Account-Secret hinterlegt ist
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "Kein Secret FIREBASE_SERVICE_ACCOUNT – Regeln bitte manuell veröffentlichen (docs/FIREBASE_SETUP.md)."
+            exit 0
+          fi
+          npm ci
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" npx firebase deploy --only database --project "${{ vars.VITE_FIREBASE_PROJECT_ID || 'nexus-8bddd' }}" --non-interactive
+          rm -f "$RUNNER_TEMP/sa.json"

@@ -75,7 +75,23 @@ function plinth(ctx: Ctx, radius = 4.6) {
 async function coinBurst(ctx: Ctx, count: number, origin: THREE.Vector3, { settled = false, rain = false, spread = 4 } = {}) {
   const gltf = await load('coin');
   let geometry: THREE.BufferGeometry | undefined; let material: THREE.Material | THREE.Material[] | undefined;
-  gltf.scene.traverse(child => { const mesh = child as THREE.Mesh; if (mesh.isMesh && !geometry) { geometry = mesh.geometry; material = mesh.material; } });
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse(child => {
+    const mesh = child as THREE.Mesh;
+    if (!mesh.isMesh || geometry) return;
+    // Quantisierte Attribute (Meshopt/KHR_mesh_quantization) dequantisieren und die Knotentransformation einrechnen.
+    geometry = new THREE.BufferGeometry();
+    for (const [name, attribute] of Object.entries(mesh.geometry.attributes)) {
+      const source = attribute as THREE.BufferAttribute;
+      const values = new Float32Array(source.count * source.itemSize);
+      for (let i = 0; i < source.count; i++) for (let k = 0; k < source.itemSize; k++) values[i * source.itemSize + k] = source.getComponent(i, k);
+      geometry.setAttribute(name, new THREE.BufferAttribute(values, source.itemSize));
+    }
+    if (mesh.geometry.index) geometry.setIndex(mesh.geometry.index.clone());
+    geometry.applyMatrix4(mesh.matrixWorld);
+    material = mesh.material;
+  });
+  ctx.disposables.push({ dispose: () => geometry?.dispose() });
   if (!geometry || !material) return { update: () => undefined };
   const mesh = new THREE.InstancedMesh(geometry, material, count);
   mesh.castShadow = true; mesh.frustumCulled = false;
@@ -267,8 +283,8 @@ const builders: Record<SceneKind, (ctx: Ctx) => Promise<Director>> = {
     ctx.camera.position.set(0, 3.6, 10.5); ctx.camera.lookAt(0, 2, 0);
     return {
       update(dt, t) {
-        const descent = settled ? 1 : ease((t - 0.8) / 2.6);
-        holder.position.y = 0.72 + (1 - descent) * 6.5 + Math.sin(t * 1.6) * 0.06 * descent;
+        const descent = settled ? 1 : ease((t - 0.2) / 2.4);
+        holder.position.y = 0.72 + (1 - descent) * 3.8 + Math.sin(t * 1.6) * 0.06 * descent;
         holder.rotation.y = t * 0.5;
         keyGroup.rotation.y = -t * 0.25;
         crownLight.intensity = 10 + descent * 25;

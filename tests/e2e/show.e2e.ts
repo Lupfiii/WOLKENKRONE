@@ -88,7 +88,8 @@ try {
   }
 
   // ── TV ──────────────────────────────────────────────────────────────────
-  const tv = await device('TV', { width: 1920, height: 1080 });
+  const tvWidth = Number(process.env.E2E_TV_WIDTH ?? 1920);
+  const tv = await device('TV', { width: tvWidth, height: Math.round(tvWidth * 9 / 16) });
   // Ohne GPU rendert Chromium WebGL nur per Software: Funktions-E2E standardmäßig im Profil „Sparsam“ (2D-Fallbacks).
   const tvQuality = process.env.E2E_TV_QUALITY ?? 'low';
   await tv.context().addInitScript(quality => { try { localStorage.setItem('wk-tv-quality', quality); } catch { /* ignorieren */ } }, tvQuality);

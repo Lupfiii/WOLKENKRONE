@@ -228,8 +228,7 @@ function FxOverlay({ fx, state }: { fx: Fx; state: PublicState }) {
     return <div className="tv-overlay tv-overlay--joker"><JokerBadge jokerId={fx.jokerId} team={team} name={def?.name ?? 'Joker'} /></div>;
   }
   if (fx.kind === 'buzz' && team) {
-    const name = state.challenge?.buzzWinner?.name;
-    return <div className="tv-overlay tv-overlay--buzz" style={{ '--team': team.color } as Style}><span>{name ?? team.name}</span></div>;
+    return <div className="tv-overlay tv-overlay--buzz" style={{ '--team': team.color } as Style} />;
   }
   if ((fx.kind === 'correct' || fx.kind === 'wrong') && team) {
     return <div className={`tv-overlay tv-overlay--${fx.kind}`} style={{ '--team': team.color } as Style}>

@@ -90,7 +90,7 @@ body { background:
 
 .desk-score { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 8px 4px; border-bottom: 1px solid var(--wk-line); }
 .desk-score > div { min-width: 0; }
-.desk-score b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desk-score b { display: block; overflow-wrap: anywhere; line-height: 1.2; }
 .desk-score small { display: block; font-size: .75rem; }
 .desk-score strong { font: 700 2rem var(--wk-font-display); color: var(--wk-gold-0); min-width: 2ch; text-align: right; }
 .desk-adjust { display: grid; grid-template-columns: 110px 1fr auto; gap: 8px; align-items: end; margin-top: 10px; }
