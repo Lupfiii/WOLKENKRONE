@@ -1,63 +1,69 @@
+// Atlas der schwebenden Reiche: gemeinsame Kamera für Inseln, Reiseroute und Flaggen (2D, ohne WebGL).
 import './atlas.css';
-import { useState, type CSSProperties } from 'react';
-import { defaultScenery, type Session } from '../contracts/index.js';
+import type { CSSProperties } from 'react';
+import type { Phase, Scenery, TeamId } from '../contracts/index.js';
+import type { PublicIsland, PublicTeam } from '../core/index.js';
 import { artwork, motifs, position } from './scenery.js';
 
-export type Scene = Pick<Session, 'project'|'active'|'phase'|'captures'>;
 type Style = CSSProperties & Record<`--${string}`, string | number>;
 
-// Routes share the islands' coordinate system and follow the same camera transform.
-function Route({ points, active }: { points: {x:number;y:number}[]; active:number }) {
+export interface AtlasProps {
+  islands: PublicIsland[];
+  teams: Partial<Record<TeamId, PublicTeam>>;
+  phase: Phase;
+  islandIndex: number;
+  scenery: Scenery;
+  /** Kamera fährt an die aktuelle Insel heran. */
+  focus?: boolean;
+  /** Flagge der aktuellen Insel wird gehisst (Eroberung). */
+  hoist?: boolean;
+  /** Ruhige Darstellung ohne Animationen (bereits gesehen / Standbild). */
+  settled?: boolean;
+}
+
+function Route({ points, travelled }: { points: { x: number; y: number }[]; travelled: number }) {
   return <svg className="atlas-routes" viewBox="0 0 1000 562.5" preserveAspectRatio="none" aria-hidden="true">
-    {points.slice(1).map((end,i) => {
-      const start=points[i], mid=(start.x+end.x)*5;
-      return <path key={i} className={i<active ? 'travelled' : ''}
-        d={`M${start.x*10},${start.y*5.625} C${mid},${start.y*5.625+45} ${mid},${end.y*5.625+45} ${end.x*10},${end.y*5.625}`} />;
+    {points.slice(1).map((end, i) => {
+      const start = points[i], mid = (start.x + end.x) * 5;
+      return <path key={i} className={i < travelled ? 'travelled' : ''}
+        d={`M${start.x * 10},${start.y * 5.625} C${mid},${start.y * 5.625 + 45} ${mid},${end.y * 5.625 + 45} ${end.x * 10},${end.y * 5.625}`} />;
     })}
   </svg>;
 }
 
-export function Atlas({ scene }: { scene: Scene }) {
-  const [inspect,setInspect]=useState<{active:number; index:number}>();
-  const { islands, teams }=scene.project;
-  const config=scene.project.scenery ?? defaultScenery;
-  const points=islands.map((item,i)=>position(item,i,islands.length));
-  const close=scene.phase==='trial'||scene.phase==='capture';
-  const target=points[scene.active];
-  const width=(i:number) => (islands.length<5 ? 30 : islands.length>8 ? 16 : 21) * (i===islands.length-1 ? 1.18 : 1);
-  const zoom=Math.min(config.zoom * (scene.phase === 'capture' ? 1.1 : 1), 56 / width(scene.active));
-  const style:Style={
-    transform: close ? `translate(${50-target.x*zoom}%, ${56-target.y*zoom}%) scale(${zoom})` : 'translate(0%, 0%) scale(1)',
-    '--camera-ms': config.cameraMs+'ms', '--flag-ms':config.flagMs+'ms',
+export function Atlas({ islands, teams, phase, islandIndex, scenery, focus = false, hoist = false, settled = false }: AtlasProps) {
+  const points = islands.map((island, i) => position(island, i, islands.length));
+  const target = points[islandIndex] ?? { x: 50, y: 50 };
+  const width = (i: number) => (islands.length < 5 ? 30 : islands.length > 8 ? 16 : 21) * (i === islands.length - 1 ? 1.18 : 1);
+  const zoom = Math.min(scenery.zoom * (hoist ? 1.1 : 1), 56 / width(islandIndex));
+  const style: Style = {
+    transform: focus ? `translate(${50 - target.x * zoom}%, ${56 - target.y * zoom}%) scale(${zoom})` : 'translate(0%, 0%) scale(1)',
+    '--camera-ms': `${settled ? 0 : scenery.cameraMs}ms`, '--flag-ms': `${scenery.flagMs}ms`,
   };
-  const selected=inspect?.active === scene.active ? inspect.index : scene.active;
-  return <div className={'atlas '+(close?'atlas-close':'')} aria-label="Weltkarte">
+  const hidden = phase === 'LOBBY' || phase === 'INTRO' || phase === 'TEAM_INTRO';
+  return <div className={`atlas ${focus ? 'atlas-close' : ''} ${settled ? 'atlas-settled' : ''}`} aria-label="Weltkarte" role="img">
     <div className="atlas-camera" style={style}>
-      <Route points={points} active={scene.active} />
-      {islands.map((island,i)=>{
-        const owner=Object.hasOwn(scene.captures,island.id) ? scene.captures[island.id] : undefined;
-        const locked=i>scene.active || scene.phase==='lobby'||scene.phase==='intro';
-        const visible=!close || i===scene.active;
-        const style:Style={ left: points[i].x+'%', top: points[i].y+'%', zIndex: Math.round(points[i].y),
-          width: width(i)+'%',
-          '--hue':(island.hue ?? 0)+'deg', '--aura':island.accent ?? motifs[island.realm].color, '--delay':(-i*1.83)+'s',
-          '--island-ink':owner ? teams[owner].color : 'transparent' };
-        return <button key={island.id} className={`realm ${locked?'veiled':''} ${owner?'claimed':''}`}
-          style={style} aria-label={locked?'Verborgenes Königreich':island.name} aria-pressed={selected===i}
-          disabled={locked||!visible} onClick={()=>setInspect({active:scene.active,index:i})}>
+      <Route points={points} travelled={hidden ? 0 : islandIndex} />
+      {islands.map((island, i) => {
+        const owner = island.owner ? teams[island.owner] : undefined;
+        const locked = !island.unlocked;
+        const visible = !focus || i === islandIndex;
+        const style: Style = {
+          left: `${points[i].x}%`, top: `${points[i].y}%`, zIndex: Math.round(points[i].y), width: `${width(i)}%`,
+          '--hue': `${island.hue ?? 0}deg`, '--aura': island.accent ?? motifs[island.realm].color, '--delay': `${-i * 1.83}s`,
+          '--island-ink': owner?.color ?? 'transparent',
+        };
+        return <div key={island.id} className={`realm ${locked ? 'veiled' : ''} ${owner ? 'claimed' : ''} ${island.current && !hidden ? 'is-current' : ''} ${visible ? '' : 'is-dimmed'}`} style={style}>
           <span className="realm-float">
             <i className="realm-light" aria-hidden="true" />
             <img src={artwork(island.realm)} alt="" draggable={false} />
-            {i===scene.active && !locked && <i className="stone-glint" aria-hidden="true"
-              style={{'--cutout':`url("${artwork(island.realm)}")`} as Style}/>}
-            {owner && <i className={'standard '+(scene.phase==='capture'&&i===scene.active?'hoist':'')} aria-label={'Flagge '+teams[owner].name} />}
+            {i === islandIndex && !locked && <i className="stone-glint" aria-hidden="true" style={{ '--cutout': `url("${artwork(island.realm)}")` } as Style} />}
+            {owner && <i className={`standard ${hoist && i === islandIndex && !settled ? 'hoist' : ''}`} aria-label={`Flagge ${owner.name}`} />}
+            {island.doubled?.length ? <i className="realm-double" aria-label="Doppelkrone aktiv" /> : null}
           </span>
-          {!close && <span className="realm-caption">{locked ? '◇' : island.name}</span>}
-        </button>;
+          {!focus && <span className="realm-caption">{locked ? (island.isFinal ? 'Finale' : '◇') : island.name}<small>{locked ? '' : `${island.points}`}</small></span>}
+        </div>;
       })}
     </div>
-    {scene.phase==='map' && <div className="atlas-detail" aria-live="polite">
-      {islands[selected].name} <span>·</span> {islands[selected].points} {islands[selected].points===1?'Inselpunkt':'Inselpunkte'}
-    </div>}
   </div>;
 }

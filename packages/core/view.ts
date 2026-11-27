@@ -1,0 +1,173 @@
+// Öffentliche Projektion des Spielzustands für TV und Spieler. Enthält keine Lösungen vor der Auflösung.
+// Die Security Rules lesen ausschließlich Felder dieser Projektion (public/…), um Eingaben zu validieren.
+import type {
+  AudioMood, AudioSettings, BuzzClaim, Chest, Crest, Fx, GameState, JokerDef, JokerId, Phase, Realm, Scenery, Stage, TeamId, TrialKind,
+} from '../contracts/index.js';
+import {
+  activeResults, currentIsland, currentTrial, isFinalIsland, islandWins, jokersLeft, jokerWindow, moodFor, ranking, scores, teamIds, winsNeeded,
+} from './engine.js';
+
+export interface PublicTeam {
+  id: TeamId; name: string; color: string; crest: Crest; score: number;
+  captured: string[];
+  jokers: Record<JokerId, { left: number; open: boolean }>;
+}
+export interface PublicIsland {
+  id: string; name: string; realm: Realm; chest: Chest; points: number; lore?: string; hue?: number; accent?: string;
+  position?: { x: number; y: number };
+  trialCount: number; unlocked: boolean; current: boolean; isFinal: boolean; owner?: TeamId; doubled?: TeamId[];
+}
+export interface PublicTrial {
+  id: string; kind: TrialKind; title: string; intro: string; goal?: string; timeLimitSec: number;
+  index: number; count: number; attempt: number; isTiebreak: boolean; target?: number; questionCount: number;
+  wins: Partial<Record<TeamId, number>>; winsNeeded: number; results: ('a' | 'b' | 'c' | 'd' | 'tie')[];
+}
+export interface PublicChallenge {
+  key: string; kind: TrialKind; stage: Stage;
+  /** Eingaben erlaubt (Antwort-Slot bzw. Buzzer offen). Von den Regeln geprüft. */
+  open: boolean;
+  qkey?: string; bkey?: string; startsAt?: number;
+  /** Antwort-Schlüssel der aktuellen Frage für die Anzeige (bleibt nach dem Schließen erhalten, nicht regelrelevant). */
+  akey?: string;
+  locked?: Partial<Record<TeamId, true>>;
+  question?: { index: number; count: number; prompt: string; options?: string[]; unit?: string; min?: number; max?: number };
+  buzzWinner?: BuzzClaim;
+  reveal?: { correct?: number; answer?: string; numeric?: number; unit?: string; explanation?: string; winner: TeamId | null;
+    perTeam: Partial<Record<TeamId, { correct: number; total: number; value?: number; delta?: number }>> };
+  scores: Partial<Record<TeamId, number>>;
+  oracle: Partial<Record<TeamId, number[]>>;
+  hints: Partial<Record<TeamId, string>>;
+  history: (TeamId | 'tie')[];
+}
+export interface PublicState {
+  schemaVersion: 2; rev: number; roomCode: string; title: string; tagline?: string;
+  phase: Phase; paused: boolean;
+  teamOrder: TeamId[]; teams: Partial<Record<TeamId, PublicTeam>>;
+  islands: PublicIsland[]; islandIndex: number;
+  trial?: PublicTrial; challenge?: PublicChallenge;
+  timer: { status: 'idle' | 'running' | 'paused'; endsAt?: number; remainingMs: number; durationMs: number };
+  jokerDefs: JokerDef[];
+  pendingJokers: { id: string; teamId: TeamId; jokerId: JokerId; name: string }[];
+  fx: Fx[];
+  winner?: TeamId | null;
+  ranking: TeamId[];
+  audio: AudioSettings; mood: AudioMood;
+  lobbyLocked: boolean; lateJoin: boolean;
+  scenery: Scenery;
+  lastResult?: { winner: TeamId | null; trialTitle: string };
+}
+
+const showTrialDetails = (phase: Phase) => ['ISLAND_INTRO', 'CHALLENGE_INTRO', 'CHALLENGE_ACTIVE', 'CHALLENGE_RESULT', 'TIEBREAK'].includes(phase);
+
+export function toPublic(state: GameState): PublicState {
+  const { project } = state;
+  const totals = scores(state);
+  const order = teamIds(state);
+  const teams: PublicState['teams'] = {};
+  for (const team of project.teams) {
+    const left = jokersLeft(state, team.id);
+    const open = jokerWindow(state, team.id);
+    teams[team.id] = {
+      id: team.id, name: team.name, color: team.color, crest: team.crest, score: totals[team.id],
+      captured: project.islands.filter(island => state.captures[island.id] === team.id).map(island => island.id),
+      jokers: Object.fromEntries((['time', 'oracle', 'second', 'double'] as JokerId[]).map(id => [id, { left: left[id], open: open[id] && left[id] > 0 }])) as PublicTeam['jokers'],
+    };
+  }
+  const started = state.phase !== 'LOBBY' && state.phase !== 'INTRO' && state.phase !== 'TEAM_INTRO';
+  const islands: PublicIsland[] = project.islands.map((island, index) => ({
+    id: island.id, name: island.name, realm: island.realm, chest: island.chest, points: island.points,
+    ...(island.lore ? { lore: island.lore } : {}), ...(island.hue !== undefined ? { hue: island.hue } : {}),
+    ...(island.accent ? { accent: island.accent } : {}), ...(island.position ? { position: island.position } : {}),
+    trialCount: island.trials.length, unlocked: started && index <= state.islandIndex, current: index === state.islandIndex,
+    isFinal: index === project.islands.length - 1,
+    ...(state.captures[island.id] ? { owner: state.captures[island.id] } : {}),
+    ...(state.doubled[island.id]?.length ? { doubled: state.doubled[island.id] } : {}),
+  }));
+
+  let trial: PublicTrial | undefined;
+  if (showTrialDetails(state.phase)) {
+    const current = currentTrial(state);
+    const island = currentIsland(state);
+    const count = state.tiebreak ? 1 : island.trials.length;
+    trial = {
+      id: current.id, kind: current.kind, title: current.title, intro: current.intro, timeLimitSec: current.timeLimitSec,
+      ...(current.kind === 'challenge' ? { goal: current.goal } : {}), ...(current.kind === 'buzzer' ? { target: current.target } : {}),
+      questionCount: current.kind === 'challenge' ? 1 : current.questions.length,
+      index: state.tiebreak ? 0 : state.trialIndex, count, attempt: state.attempt, isTiebreak: state.tiebreak,
+      wins: state.tiebreak ? {} : islandWins(state), winsNeeded: winsNeeded(count),
+      results: activeResults(state).map(result => result.winner ?? 'tie'),
+    };
+  }
+
+  let challenge: PublicChallenge | undefined;
+  if (state.phase === 'CHALLENGE_ACTIVE' && state.challenge) {
+    const c = state.challenge;
+    const current = currentTrial(state);
+    const open = c.stage === 'open';
+    challenge = {
+      key: c.key, kind: c.kind, stage: c.stage, open,
+      ...(c.startsAt !== undefined ? { startsAt: c.startsAt } : {}),
+      ...(open && c.questionKey ? { qkey: c.questionKey } : {}),
+      ...(c.questionKey ? { akey: c.questionKey } : {}),
+      ...(open && c.buzzKey ? { bkey: c.buzzKey } : {}),
+      ...(c.lockedTeams.length ? { locked: Object.fromEntries(c.lockedTeams.map(id => [id, true])) } : {}),
+      ...(c.buzzWinner ? { buzzWinner: c.buzzWinner } : {}),
+      scores: c.scores, oracle: c.oracle, hints: c.hints,
+      history: c.questionResults.map(result => result.winner ?? 'tie'),
+    };
+    if (current.kind !== 'challenge') {
+      const question = current.questions[c.qIndex];
+      challenge.question = {
+        index: c.qIndex, count: current.questions.length, prompt: question.prompt,
+        ...(current.kind === 'quiz' ? { options: current.questions[c.qIndex].options } : {}),
+        ...(current.kind === 'estimate' ? (() => {
+          const estimate = current.questions[c.qIndex];
+          return { ...(estimate.unit ? { unit: estimate.unit } : {}), ...(estimate.min !== undefined ? { min: estimate.min } : {}), ...(estimate.max !== undefined ? { max: estimate.max } : {}) };
+        })() : {}),
+      };
+      if (c.stage === 'revealed') {
+        const result = c.questionResults.find(item => item.qIndex === c.qIndex);
+        const reveal: NonNullable<PublicChallenge['reveal']> = { winner: result?.winner ?? null, perTeam: result?.perTeam ?? {} };
+        if (current.kind === 'quiz') {
+          const question = current.questions[c.qIndex];
+          reveal.correct = question.correct;
+          if (question.explanation) reveal.explanation = question.explanation;
+        } else if (current.kind === 'estimate') {
+          const question = current.questions[c.qIndex];
+          reveal.numeric = question.answer;
+          if (question.unit) reveal.unit = question.unit;
+        } else reveal.answer = current.questions[c.qIndex].answer;
+        challenge.reveal = reveal;
+      }
+    }
+  }
+
+  const last = state.phase === 'CHALLENGE_RESULT' ? activeResults(state).at(-1) : undefined;
+  const winnerVisible = state.phase === 'WINNER_REVEAL' || state.phase === 'GAME_OVER';
+  return {
+    schemaVersion: 2, rev: state.rev, roomCode: state.roomCode, title: project.name, ...(project.tagline ? { tagline: project.tagline } : {}),
+    phase: state.phase, paused: state.paused, teamOrder: order, teams, islands, islandIndex: state.islandIndex,
+    ...(trial ? { trial } : {}), ...(challenge ? { challenge } : {}),
+    timer: { status: state.timer.status, ...(state.timer.endsAt !== undefined ? { endsAt: state.timer.endsAt } : {}), remainingMs: state.timer.remainingMs, durationMs: state.timer.durationMs },
+    jokerDefs: project.jokers,
+    pendingJokers: state.pendingJokers.map(({ id, teamId, jokerId, name }) => ({ id, teamId, jokerId, name })),
+    fx: state.fx,
+    ...(winnerVisible ? { winner: state.winner ?? null } : {}),
+    ranking: ranking(state),
+    audio: state.audio, mood: moodFor(state),
+    lobbyLocked: state.lobbyLocked, lateJoin: project.rules.lateJoin,
+    scenery: project.scenery,
+    ...(last ? { lastResult: { winner: last.winner, trialTitle: currentTrial(state).title } } : {}),
+  };
+}
+
+/** Kurzbeschreibung eines Befehls für das Aktionsprotokoll. */
+export function describe(state: GameState, type: string): string {
+  const island = currentIsland(state);
+  switch (type) {
+    case 'advance': return `Weiter → ${state.phase}${['ISLAND_INTRO', 'TERRITORY_CAPTURE', 'REWARD'].includes(state.phase) ? ' · ' + island.name : ''}`;
+    default: return type;
+  }
+}
+
+export { isFinalIsland };

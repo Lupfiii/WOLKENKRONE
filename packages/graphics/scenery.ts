@@ -1,7 +1,6 @@
-import type { Project } from '../contracts/index.js';
+import type { Realm } from '../contracts/index.js';
 
-export type Island = Project['islands'][number];
-export const motifs: Record<Island['realm'], { name: string; color: string }> = {
+export const motifs: Record<Realm, { name: string; color: string }> = {
   forest: { name: 'Smaragdburg', color: '#70cf96' },
   desert: { name: 'Pyramiden', color: '#e4ab54' },
   sakura: { name: 'Pagoden', color: '#de90c9' },
@@ -11,12 +10,14 @@ export const motifs: Record<Island['realm'], { name: string; color: string }> = 
   citadel: { name: 'Goldene Zitadelle', color: '#e7c575' },
 };
 
-export function position(island: Island, index: number, count: number) {
+/** Kartenposition in Prozent der 16:9-Bühne; ohne Vorgabe zwei versetzte Reihen (bis 12 Inseln lesbar). */
+export function position(island: { position?: { x: number; y: number } }, index: number, count: number) {
   if (island.position) return island.position;
-  // Two staggered rows keep older libraries with up to twelve islands readable.
-  return { x: 12 + index * 76 / (count - 1), y: index % 2 ? 32 : 59 };
+  return { x: 12 + index * 76 / Math.max(1, count - 1), y: index % 2 ? 32 : 59 };
 }
 
-export function artwork(realm: Island['realm']) {
-  return new URL(`./art/${realm}.png`, import.meta.url).href;
+const art = import.meta.glob<string>('./art/*.png', { eager: true, import: 'default', query: '?url' });
+export function artwork(realm: Realm): string {
+  return art[`./art/${realm}.png`] ?? '';
 }
+export const skyArt = (): string => art['./art/sky.png'] ?? '';
