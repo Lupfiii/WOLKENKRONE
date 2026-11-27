@@ -1,0 +1,30 @@
+/* Oberflächenübergreifende Stile, aufbauend auf packages/ui/ui.css */
+.wk-team-crest {
+  --size: 40px; display: inline-grid; place-items: center; flex: none; width: var(--size); height: var(--size);
+  background:
+    radial-gradient(circle at 35% 30%, #ffffff3d, transparent 55%),
+    linear-gradient(160deg, color-mix(in srgb, var(--team) 92%, #fff 8%), color-mix(in srgb, var(--team) 60%, #000 40%));
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  box-shadow: inset 0 0 0 2px #0007;
+  position: relative;
+}
+.wk-team-crest::after { content: ''; position: absolute; inset: 3px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); border: 1.5px solid #fff0c4aa; pointer-events: none; }
+.wk-team-crest .wk-icon { filter: drop-shadow(0 1px 2px #000a); }
+
+.wk-panel__title { display: flex; align-items: center; gap: var(--wk-2); }
+.wk-panel__heading { font: 700 1rem/1.2 var(--wk-font-display); letter-spacing: .08em; color: var(--wk-gold-0); flex: 1; min-width: 0; }
+.wk-panel__actions { display: flex; gap: var(--wk-2); align-items: center; }
+
+.wk-error-panel { width: min(560px, 100%); text-align: left; }
+.wk-error-body p { line-height: 1.55; margin: 0 0 .8em; }
+.wk-error-body code { background: #0008; padding: .1em .35em; border: 1px solid var(--wk-line); font-size: .9em; }
+.wk-error-actions { display: flex; justify-content: flex-end; gap: var(--wk-2); margin-top: var(--wk-3); }
+
+.wk-score-strip { display: flex; gap: var(--wk-3); flex-wrap: wrap; }
+.wk-score-strip__team { display: flex; align-items: center; gap: .6em; padding: .35em 1em .35em .45em; flex: 1 1 0; min-width: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--team) 26%, #0009), #0007 70%); border: 1px solid color-mix(in srgb, var(--team) 55%, transparent);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%); }
+.wk-score-strip__name { font: 600 .95rem var(--wk-font-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.wk-score-strip__team strong { font: 700 1.6rem var(--wk-font-display); color: var(--wk-gold-0); }
+.wk-score-strip--compact .wk-score-strip__team strong { font-size: 1.2rem; }
+.wk-score-strip--compact .wk-score-strip__name { font-size: .82rem; }

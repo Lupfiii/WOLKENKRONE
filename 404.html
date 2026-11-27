@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>WOLKENKRONE · Seite nicht gefunden</title>
+    <script>
+      // GitHub Pages liefert diese Seite für unbekannte Pfade. Bekannte Rollen weiterleiten, sonst zur Startseite.
+      (function () {
+        var parts = location.pathname.split('/').filter(Boolean);
+        var roles = ['tv', 'admin', 'play'];
+        var index = parts.findIndex(function (part) { return roles.indexOf(part.toLowerCase()) >= 0; });
+        var base = '/' + (index > 0 ? parts.slice(0, index).join('/') + '/' : (parts.length && roles.indexOf(parts[0]) < 0 ? parts[0] + '/' : ''));
+        var target = index >= 0 ? base + parts[index].toLowerCase() + '/' : base;
+        if (index >= 0 && parts[index + 1]) target += '?room=' + encodeURIComponent(parts[index + 1].toUpperCase());
+        location.replace(target + (index >= 0 && parts[index + 1] ? (location.search ? '&' + location.search.slice(1) : '') : location.search) + location.hash);
+      })();
+    </script>
+  </head>
+  <body style="background:#08070a;color:#ede6da;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0">
+    <p>Weiterleitung zur WOLKENKRONE …</p>
+  </body>
+</html>

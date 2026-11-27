@@ -1,0 +1,17 @@
+:root { --s: .55; }
+.landing { position: relative; min-height: 100dvh; display: grid; align-content: center; justify-items: center; gap: 28px; padding: 40px 18px 28px; background: #101b28 center / cover no-repeat; overflow: hidden; }
+.landing__veil { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 30%, #08070a44, #08070add 75%); }
+.landing > *:not(.landing__veil) { position: relative; }
+.landing__head { text-align: center; }
+.landing__logo { font-size: clamp(3rem, 11vw, 7.5rem); letter-spacing: .08em; animation: wk-shimmer 9s ease-in-out infinite alternate; }
+.landing__tag { font: italic 500 clamp(1rem, 2.2vw, 1.35rem) var(--wk-font-serif); color: #f6ead2; margin: 10px 0 0; text-shadow: 0 2px 10px #000; }
+.landing__join { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; justify-content: center; width: min(560px, 100%); }
+.landing__join .wk-field { flex: 1 1 260px; margin: 0; }
+.landing__join input { text-transform: uppercase; letter-spacing: .2em; font-weight: 700; }
+.landing__roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: min(1100px, 100%); }
+.landing__role { text-decoration: none; color: inherit; transition: transform var(--wk-dur-2) var(--wk-ease-out); }
+.landing__role:hover { transform: translateY(-4px); }
+.landing__role p { line-height: 1.5; margin: 0 0 12px; color: var(--wk-text); }
+.landing__go { display: inline-flex; align-items: center; gap: 6px; color: var(--wk-gold-1); font-weight: 600; }
+.landing__foot { font-size: .78rem; text-align: center; }
+@media (max-width: 860px) { .landing__roles { grid-template-columns: 1fr; } }

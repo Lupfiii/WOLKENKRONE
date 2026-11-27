@@ -1,0 +1,156 @@
+// React-Komponenten des Designsystems (dünne Hüllen um ui.css; keine Spiellogik).
+import {
+  createContext, useCallback, useContext, useEffect, useMemo, useRef, useState,
+  type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes,
+} from 'react';
+import { iconNames, type IconName } from './sprites/sprites.js';
+import type { Crest } from '../contracts/index.js';
+import './fonts.js';
+import './ui.css';
+
+type Style = CSSProperties & Record<`--${string}`, string | number>;
+const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(' ');
+
+// ── Icon ────────────────────────────────────────────────────────────────────
+export function Icon({ name, tone = 'gold', size = 24, color, label, className }: {
+  name: IconName; tone?: 'gold' | 'white' | 'tint'; size?: number | string; color?: string; label?: string; className?: string;
+}) {
+  const index = iconNames.indexOf(name);
+  const style: Style = { '--size': typeof size === 'number' ? `${size}px` : size, '--col': index % 12, '--row': Math.floor(index / 12), ...(color ? { '--tint': color } : {}) };
+  return <i className={cx('wk-icon', tone === 'white' && 'wk-icon--white', tone === 'tint' && 'wk-icon--tint', className)} style={style}
+    role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} />;
+}
+
+export const crestIcon: Record<Crest, IconName> = { sun: 'sun', moon: 'moon', star: 'star', crown: 'crown', flame: 'flame', leaf: 'leaf', bolt: 'bolt', shield: 'shield' };
+
+/** Teamwappen: Rautenschild in Teamfarbe mit goldenem Symbol. */
+export function TeamCrest({ crest, color, size = 40, className }: { crest: Crest; color: string; size?: number; className?: string }) {
+  return <span className={cx('wk-team-crest', className)} style={{ '--team': color, '--size': `${size}px` } as Style} aria-hidden="true">
+    <Icon name={crestIcon[crest]} tone="gold" size={Math.round(size * 0.56)} />
+  </span>;
+}
+
+// ── Button ──────────────────────────────────────────────────────────────────
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'iron' | 'ember' | 'ghost'; size?: 's' | 'm' | 'l'; block?: boolean; busy?: boolean; icon?: IconName; danger?: boolean; teamColor?: string;
+}
+export function Button({ variant = 'iron', size = 'm', block, busy, icon, danger, teamColor, className, children, disabled, style, type = 'button', ...rest }: ButtonProps) {
+  return <button type={type} {...rest} disabled={disabled || busy} aria-busy={busy || undefined}
+    className={cx('wk-btn wk-frame', variant !== 'iron' && `wk-btn--${variant}`, size === 'l' && 'wk-btn--large', size === 's' && 'wk-btn--mini', block && 'wk-btn--block', danger && 'wk-btn--danger', teamColor && 'wk-btn--team', className)}
+    style={teamColor ? { ...style, '--team': teamColor } as Style : style}>
+    {icon && <Icon name={icon} size="1.25em" />}{children}
+  </button>;
+}
+export function IconButton({ icon, label, ...rest }: Omit<ButtonProps, 'children'> & { icon: IconName; label: string }) {
+  return <button type="button" {...rest} className={cx('wk-btn wk-btn--icon wk-frame', rest.className)} aria-label={label} title={label}>
+    <Icon name={icon} size="1.35em" />
+  </button>;
+}
+
+// ── Panels ──────────────────────────────────────────────────────────────────
+export function Panel({ variant = 'window', title, icon, actions, children, className, style, id, as: Tag = 'section', labelledBy }: {
+  variant?: 'window' | 'header' | 'ember' | 'frame' | 'gold' | 'plain' | 'inset' | 'dialog' | 'toast' | 'tooltip';
+  title?: ReactNode; icon?: IconName; actions?: ReactNode; children?: ReactNode; className?: string; style?: CSSProperties; id?: string;
+  as?: 'section' | 'div' | 'article' | 'aside' | 'form'; labelledBy?: string;
+}) {
+  const headingId = useMemo(() => title ? `p-${Math.random().toString(36).slice(2, 8)}` : undefined, [title]);
+  return <Tag id={id} className={cx('wk-panel wk-frame', variant !== 'window' && `wk-panel--${variant}`, className)} style={style}
+    aria-labelledby={labelledBy ?? headingId}>
+    {title && <header className="wk-panel__title">
+      {icon && <Icon name={icon} size={22} />}
+      <h2 id={headingId} className="wk-panel__heading">{title}</h2>
+      {actions && <div className="wk-panel__actions">{actions}</div>}
+    </header>}
+    {children}
+  </Tag>;
+}
+export const Ribbon = ({ children, className }: { children: ReactNode; className?: string }) => <div className={cx('wk-ribbon wk-frame', className)}>{children}</div>;
+export const Titlebar = ({ children, className }: { children: ReactNode; className?: string }) => <div className={cx('wk-titlebar wk-frame', className)}>{children}</div>;
+export const Divider = ({ kind = 'ornate' }: { kind?: 'ornate' | 'double' | 'ember' }) => <div className={cx('wk-divider', kind !== 'ornate' && `wk-divider--${kind}`)} role="separator" />;
+export const Spinner = ({ label = 'Lädt …' }: { label?: string }) => <div className="wk-spinner" role="status" aria-label={label} />;
+
+export function Bar({ value, kind = 'ember', label }: { value: number; kind?: 'ember' | 'mana' | 'xp'; label?: string }) {
+  const clamped = Math.max(0, Math.min(1, value));
+  return <div className={cx('wk-bar', kind !== 'ember' && `wk-bar--${kind}`)} style={{ '--value': clamped } as Style}
+    role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clamped * 100)} aria-label={label}>
+    <i className="wk-bar__back" /><i className="wk-bar__fill" /><i className="wk-bar__frame" />
+  </div>;
+}
+export function Pips({ total, filled, color, label }: { total: number; filled: number; color?: string; label?: string }) {
+  return <span className="wk-pips" role="img" aria-label={label ?? `${filled} von ${total}`}>
+    {Array.from({ length: total }, (_, index) => <i key={index} className={cx('wk-pip', index < filled && (color ? 'wk-pip--team' : 'wk-pip--on'))}
+      style={index < filled && color ? { '--team': color } as Style : undefined} />)}
+  </span>;
+}
+
+// ── Formulare ───────────────────────────────────────────────────────────────
+export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: ReactNode }) {
+  return <label className="wk-field"><span>{label}</span>{children}{hint && <small className="wk-muted">{hint}</small>}</label>;
+}
+export const TextInput = (props: InputHTMLAttributes<HTMLInputElement>) =>
+  <span className={cx('wk-input-wrap', props.disabled && 'wk-input-wrap--disabled')}><input {...props} /></span>;
+export const Select = ({ children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) =>
+  <span className="wk-input-wrap wk-input-wrap--select"><select {...props}>{children}</select></span>;
+export const TextArea = (props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) =>
+  <span className="wk-input-wrap"><textarea {...props} /></span>;
+export function Check({ label, toggle, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: ReactNode; toggle?: boolean }) {
+  return <label className={cx('wk-check', toggle && 'wk-toggle')}><input type="checkbox" {...props} /><span>{label}</span></label>;
+}
+
+// ── Dialoge (ersetzt window.confirm) ────────────────────────────────────────
+export function Dialog({ title, children, actions, onClose }: { title: string; children: ReactNode; actions: ReactNode; onClose: () => void }) {
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    panel.current?.querySelector<HTMLElement>('[data-autofocus], button')?.focus();
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
+    addEventListener('keydown', onKey);
+    return () => { removeEventListener('keydown', onKey); previous?.focus?.(); };
+  }, [onClose]);
+  return <div className="wk-dialog-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
+    <div ref={panel} role="alertdialog" aria-modal="true" aria-label={title} className="wk-dialog wk-panel wk-panel--dialog wk-frame">
+      <h2>{title}</h2>{children}<div className="wk-dialog__actions">{actions}</div>
+    </div>
+  </div>;
+}
+
+interface ConfirmRequest { title: string; body: ReactNode; confirm: string; danger?: boolean; resolve: (value: boolean) => void }
+interface UiContext { confirm: (request: Omit<ConfirmRequest, 'resolve'>) => Promise<boolean>; toast: (message: string, kind?: 'info' | 'ok' | 'error') => void }
+const Ui = createContext<UiContext | null>(null);
+
+/** Stellt Sicherheitsabfragen und Toasts für eine Oberfläche bereit. */
+export function UiProvider({ children }: { children: ReactNode }) {
+  const [request, setRequest] = useState<ConfirmRequest | null>(null);
+  const [toasts, setToasts] = useState<{ id: number; message: string; kind: 'info' | 'ok' | 'error' }[]>([]);
+  const confirm = useCallback((value: Omit<ConfirmRequest, 'resolve'>) => new Promise<boolean>(resolve => setRequest({ ...value, resolve })), []);
+  const toast = useCallback((message: string, kind: 'info' | 'ok' | 'error' = 'info') => {
+    const id = Date.now() + Math.random();
+    setToasts(list => [...list.slice(-3), { id, message, kind }]);
+    setTimeout(() => setToasts(list => list.filter(item => item.id !== id)), kind === 'error' ? 7000 : 4200);
+  }, []);
+  const close = (value: boolean) => { request?.resolve(value); setRequest(null); };
+  return <Ui.Provider value={useMemo(() => ({ confirm, toast }), [confirm, toast])}>
+    {children}
+    {request && <Dialog title={request.title} onClose={() => close(false)} actions={<>
+      <Button variant="ghost" onClick={() => close(false)}>Abbrechen</Button>
+      <Button variant="ember" danger={request.danger} onClick={() => close(true)} data-autofocus>{request.confirm}</Button>
+    </>}>{typeof request.body === 'string' ? <p>{request.body}</p> : request.body}</Dialog>}
+    <div className="wk-toasts" role="status" aria-live="polite">
+      {toasts.map(item => <div key={item.id} className={cx('wk-toast wk-panel wk-panel--toast wk-frame', `wk-toast--${item.kind}`)}>{item.message}</div>)}
+    </div>
+  </Ui.Provider>;
+}
+export function useUi(): UiContext {
+  const context = useContext(Ui);
+  if (!context) throw new Error('UiProvider fehlt');
+  return context;
+}
+
+/** Lädt Zustands-Sprites (Hover/Pressed) vor, damit beim ersten Hover nichts flackert. */
+export function preloadSprites(names: string[]) {
+  for (const name of names) { const image = new Image(); image.decoding = 'async'; image.src = new URL(`./sprites/${name}.webp`, import.meta.url).href; }
+}
+
+export type { IconName };
+export { cx };
+export type { Style };

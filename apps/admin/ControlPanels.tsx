@@ -1,0 +1,223 @@
+// Module des Regiepults: Punkte, Joker, Spieler, Geräte, Audio, Protokoll, Show-Editor, Gefahrenzone.
+import { useEffect, useMemo, useState } from 'react';
+import { ref, serverTimestamp, set } from 'firebase/database';
+import { audioMoodSchema, type AudioMood, type Crest, type GameState, type JokerId, type Player, type Presence, type Project, type TeamId } from '../../packages/contracts/index.js';
+import { jokerWindow, jokersLeft, scores, type PublicState } from '../../packages/core/index.js';
+import type { DispatchResult, HostRuntime } from '../../packages/net/host.js';
+import { explainError, firebase } from '../../packages/net/firebase.js';
+import { paths } from '../../packages/net/paths.js';
+import { Button, Check, Field, Icon, Panel, Select, TeamCrest, TextInput, cx, useUi, type Style } from '../../packages/ui/index.js';
+import { jokerIcon, jokerWhen } from '../shared/labels.js';
+import { useLog } from './useHost.js';
+
+type Act = (task: () => Promise<DispatchResult | void>, success?: string) => Promise<boolean>;
+
+export function ScoreDesk({ state, runtime, act, busy }: { state: GameState; runtime: HostRuntime; act: Act; busy: boolean }) {
+  const { toast } = useUi();
+  const totals = scores(state);
+  const [editing, setEditing] = useState<TeamId | null>(null);
+  const [delta, setDelta] = useState('1');
+  const [reason, setReason] = useState('');
+  const submit = async () => {
+    const value = Number(delta);
+    if (!editing || !Number.isInteger(value) || value === 0) { toast('Bitte eine ganze Zahl ungleich 0 eingeben.', 'error'); return; }
+    if (!reason.trim()) { toast('Bitte einen Grund angeben (erscheint im Protokoll).', 'error'); return; }
+    if (await act(() => runtime.dispatch({ type: 'score.adjust', teamId: editing, delta: value, reason: reason.trim().slice(0, 80) }), 'Punkte angepasst.')) { setEditing(null); setReason(''); setDelta('1'); }
+  };
+  return <Panel variant="header" title="Punkte" icon="coin" className="desk-scores">
+    {state.project.teams.map(team => <div key={team.id} className="desk-score" style={{ '--team': team.color } as Style}>
+      <TeamCrest crest={team.crest} color={team.color} size={34} />
+      <div><b>{team.name}</b><small className="wk-muted">{state.project.islands.filter(island => state.captures[island.id] === team.id).map(island => island.name).join(', ') || 'noch kein Gebiet'}</small></div>
+      <strong className="wk-num" data-testid={`score-${team.id}`}>{totals[team.id]}</strong>
+      <Button size="s" disabled={busy} onClick={() => setEditing(editing === team.id ? null : team.id)} aria-expanded={editing === team.id}>Korrigieren</Button>
+    </div>)}
+    {editing && <div className="desk-adjust">
+      <Field label="Punkte (+/−)"><TextInput inputMode="numeric" value={delta} onChange={event => setDelta(event.target.value.replace(/[^0-9-]/g, '').slice(0, 5))} /></Field>
+      <Field label="Grund (Protokoll)"><TextInput value={reason} maxLength={80} onChange={event => setReason(event.target.value)} placeholder="z. B. Fehlwertung korrigiert" /></Field>
+      <Button variant="ember" busy={busy} onClick={() => void submit()}>Übernehmen</Button>
+    </div>}
+    {state.adjustments.length > 0 && <details className="desk-adjustments"><summary>{state.adjustments.length} Korrekturen</summary>
+      <ul>{state.adjustments.map(item => <li key={item.id}>{state.project.teams.find(team => team.id === item.teamId)?.name} {item.delta > 0 ? '+' : ''}{item.delta} · {item.reason}</li>)}</ul></details>}
+  </Panel>;
+}
+
+export function JokerDesk({ state, runtime, act, busy }: { state: GameState; runtime: HostRuntime; act: Act; busy: boolean }) {
+  const { confirm } = useUi();
+  if (!state.project.jokers.length || state.phase === 'LOBBY') return null;
+  const name = (id: JokerId) => state.project.jokers.find(joker => joker.id === id)?.name ?? id;
+  return <Panel variant="header" title="Joker" icon="gem" className="desk-jokers">
+    {state.pendingJokers.length > 0 && <ul className="desk-pending" aria-live="polite">
+      {state.pendingJokers.map(request => {
+        const team = state.project.teams.find(item => item.id === request.teamId)!;
+        return <li key={request.id} style={{ '--team': team.color } as Style}>
+          <Icon name={jokerIcon[request.jokerId]} size={26} />
+          <div><b>{name(request.jokerId)}</b><small>{team.name} · angefragt von {request.name}</small></div>
+          <Button variant="ember" icon="check" busy={busy} onClick={() => void act(() => runtime.dispatch({ type: 'joker.approve', requestId: request.id }), `${name(request.jokerId)} bestätigt.`)} data-testid="joker-approve">Bestätigen</Button>
+          <Button variant="ghost" icon="cross" disabled={busy} onClick={() => void act(() => runtime.dispatch({ type: 'joker.reject', requestId: request.id }))}>Ablehnen</Button>
+        </li>;
+      })}
+    </ul>}
+    <table className="desk-joker-table">
+      <thead><tr><th>Team</th>{state.project.jokers.map(joker => <th key={joker.id} title={`${joker.description} (${jokerWhen[joker.id]})`}><Icon name={jokerIcon[joker.id]} size={20} /> {joker.name}</th>)}</tr></thead>
+      <tbody>{state.project.teams.map(team => {
+        const left = jokersLeft(state, team.id);
+        const window = jokerWindow(state, team.id);
+        return <tr key={team.id} style={{ '--team': team.color } as Style}>
+          <th><TeamCrest crest={team.crest} color={team.color} size={20} /> {team.name}</th>
+          {state.project.jokers.map(joker => <td key={joker.id}>
+            <span className={cx('desk-joker-left', left[joker.id] === 0 && 'is-used')}>{left[joker.id]}×</span>
+            <Button size="s" disabled={busy || !window[joker.id]} onClick={() => void confirm({ title: `${joker.name} für ${team.name} einsetzen?`, body: joker.description, confirm: 'Einsetzen' })
+              .then(ok => ok && act(() => runtime.dispatch({ type: 'joker.use', teamId: team.id, jokerId: joker.id })))}>Einsetzen</Button>
+          </td>)}
+        </tr>;
+      })}</tbody>
+    </table>
+  </Panel>;
+}
+
+export function PlayersPanel({ state, runtime, players, presence, view }: { state: GameState; runtime: HostRuntime; players: Record<string, Player>; presence: Record<string, Presence>; view: PublicState }) {
+  const { confirm, toast } = useUi();
+  const groups = useMemo(() => state.project.teams.map(team => ({ team, members: Object.entries(players).filter(([, player]) => player.teamId === team.id).sort((a, b) => a[1].name.localeCompare(b[1].name, 'de')) })), [players, state.project.teams]);
+  const run = (task: Promise<void>, message: string) => void task.then(() => toast(message, 'ok')).catch(error => toast(explainError(error), 'error'));
+  return <Panel variant="header" title={`Spieler (${Object.values(players).filter(player => !player.kicked).length})`} icon="group" className="desk-players">
+    {groups.map(({ team, members }) => <div key={team.id} className="desk-team" style={{ '--team': team.color } as Style}>
+      <h3><TeamCrest crest={team.crest} color={team.color} size={22} /> {team.name} <span className="wk-muted">({members.filter(([, player]) => !player.kicked).length})</span></h3>
+      {members.length === 0 && <p className="wk-muted">Noch niemand.</p>}
+      <ul>{members.map(([uid, player]) => {
+        const online = presence[uid]?.online;
+        return <li key={uid} className={cx(player.kicked && 'is-kicked')}>
+          <i className={cx('wk-dot', online ? 'wk-dot--on' : 'wk-dot--off')} title={online ? 'verbunden' : 'getrennt'} />
+          <span className="desk-player-name">{player.name}</span>
+          {state.phase === 'LOBBY' && <Icon name={player.ready ? 'check' : 'hourglass'} size={16} tone={player.ready ? 'gold' : 'white'} label={player.ready ? 'bereit' : 'nicht bereit'} />}
+          {player.kicked ? <Button size="s" onClick={() => run(runtime.readmit(uid), `${player.name} wieder zugelassen.`)}>Zulassen</Button> : <>
+            {view.teamOrder.filter(id => id !== player.teamId).map(id => <Button key={id} size="s" teamColor={view.teams[id]!.color} onClick={() => run(runtime.movePlayer(uid, id), `${player.name} → ${view.teams[id]!.name}`)} aria-label={`${player.name} zu ${view.teams[id]!.name}`}>→ {view.teams[id]!.name}</Button>)}
+            <Button size="s" danger onClick={() => void confirm({ title: `${player.name} entfernen?`, body: 'Die Person kann in dieser Show nichts mehr eingeben.', confirm: 'Entfernen', danger: true })
+              .then(ok => ok && run(runtime.kick(uid), `${player.name} entfernt.`))}>Entfernen</Button>
+          </>}
+        </li>;
+      })}</ul>
+    </div>)}
+  </Panel>;
+}
+
+export function Devices({ presence, players }: { presence: Record<string, Presence>; players: Record<string, Player> }) {
+  const tvs = Object.entries(presence).filter(([, item]) => item.role === 'tv');
+  const hosts = Object.entries(presence).filter(([, item]) => item.role === 'host');
+  const playersOnline = Object.entries(presence).filter(([uid, item]) => item.role === 'player' && item.online && players[uid] && !players[uid].kicked).length;
+  return <Panel variant="header" title="Geräte" icon="eye" className="desk-devices">
+    <ul>
+      {tvs.length === 0 && <li className="wk-muted">Kein TV verbunden – „TV öffnen“ oben rechts.</li>}
+      {tvs.map(([uid, item], index) => <li key={uid}><i className={cx('wk-dot', item.online ? 'wk-dot--on' : 'wk-dot--off')} />TV {index + 1} · {item.online ? 'verbunden' : `getrennt seit ${new Date(item.lastSeen).toLocaleTimeString('de-DE')}`}</li>)}
+      {hosts.map(([uid, item]) => <li key={uid}><i className={cx('wk-dot', item.online ? 'wk-dot--on' : 'wk-dot--off')} />Regie · {item.online ? 'verbunden' : 'getrennt'}</li>)}
+      <li><i className="wk-dot wk-dot--on" />{playersOnline} Smartphones verbunden</li>
+    </ul>
+  </Panel>;
+}
+
+const moodNames: Record<AudioMood, string> = { silence: 'Stille', lobby: 'Lobby', journey: 'Reise', tension: 'Spannung', battle: 'Duell', triumph: 'Triumph', finale: 'Finale', credits: 'Abspann' };
+export function AudioDesk({ state, runtime, act }: { state: GameState; runtime: HostRuntime; act: Act }) {
+  const [local, setLocal] = useState(state.audio);
+  useEffect(() => setLocal(state.audio), [state.audio]);
+  useEffect(() => {
+    if (JSON.stringify(local) === JSON.stringify(state.audio)) return;
+    const timer = setTimeout(() => void act(() => runtime.dispatch({ type: 'audio.set', audio: local })), 450);
+    return () => clearTimeout(timer);
+  }, [local, state.audio, runtime, act]);
+  const slider = (key: 'master' | 'music' | 'sfx', label: string) => <label className="desk-slider"><span>{label}</span>
+    <input className="wk-range" type="range" min={0} max={1} step={0.05} value={local[key]} onChange={event => setLocal({ ...local, [key]: event.target.valueAsNumber })} />
+    <b className="wk-num">{Math.round(local[key] * 100)}</b></label>;
+  return <Panel variant="header" title="Audio (TV)" icon="sound" className="desk-audio">
+    {slider('master', 'Gesamt')}{slider('music', 'Musik')}{slider('sfx', 'Effekte')}
+    <div className="admin-row">
+      <Check toggle label="Stumm" checked={local.muted} onChange={event => setLocal({ ...local, muted: event.target.checked })} />
+      <Select value={local.mood ?? ''} onChange={event => setLocal({ ...local, mood: event.target.value ? audioMoodSchema.parse(event.target.value) : undefined })} aria-label="Musikstimmung">
+        <option value="">Musik: automatisch je Phase</option>
+        {audioMoodSchema.options.map(mood => <option key={mood} value={mood}>Musik: {moodNames[mood]}</option>)}
+      </Select>
+    </div>
+    <div className="desk-cues">{(['fanfare', 'drumroll', 'applause', 'gong', 'whoosh', 'sparkle'] as const).map(cue =>
+      <Button key={cue} size="s" onClick={() => void act(() => runtime.dispatch({ type: 'fx.cue', cue }))}>{({ fanfare: 'Fanfare', drumroll: 'Trommelwirbel', applause: 'Applaus', gong: 'Gong', whoosh: 'Wusch', sparkle: 'Glitzer' })[cue]}</Button>)}</div>
+    <p className="wk-muted">Ton kommt nur vom TV. Smartphones bleiben stumm.</p>
+  </Panel>;
+}
+
+export function LogPanel({ code }: { code: string }) {
+  const entries = useLog(code);
+  return <Panel variant="header" title="Aktionsprotokoll" icon="book" className="desk-log">
+    <ol>{entries.map(entry => <li key={entry.id} className={cx(entry.actor === 'system' && 'is-system')}>
+      <time className="wk-num">{new Date(entry.at).toLocaleTimeString('de-DE')}</time>
+      <span className="wk-num">#{entry.rev}</span>
+      <span>{entry.summary}</span>
+      {entry.actor === 'system' && <span className="wk-chip">Automatik</span>}
+    </li>)}</ol>
+  </Panel>;
+}
+
+const crests: Crest[] = ['sun', 'moon', 'star', 'crown', 'flame', 'leaf', 'bolt', 'shield'];
+export function ShowEditor({ state, runtime, act }: { state: GameState; runtime: HostRuntime; act: Act }) {
+  const { confirm, toast } = useUi();
+  const [draft, setDraft] = useState<Project>(state.project);
+  useEffect(() => setDraft(state.project), [state.project]);
+  const changed = JSON.stringify(draft) !== JSON.stringify(state.project);
+  const lobby = state.phase === 'LOBBY';
+  const team = (id: TeamId, patch: Partial<Project['teams'][number]>) => setDraft({ ...draft, teams: draft.teams.map(item => item.id === id ? { ...item, ...patch } : item) });
+  const apply = async () => {
+    if (!await confirm({ title: 'Änderungen übernehmen?', body: lobby ? 'Die Lobby wird mit der geänderten Vorlage neu aufgesetzt. Spieler bleiben verbunden.' : 'Achtung: Die laufende Show wird beendet und mit der geänderten Vorlage neu gestartet.', confirm: 'Übernehmen', danger: !lobby })) return;
+    await act(() => runtime.newShow(draft), 'Vorlage übernommen.');
+  };
+  const save = async () => {
+    try {
+      await set(ref(firebase().db, `${paths.hostProjects(runtime.uid)}/${draft.id}`), { json: JSON.stringify(draft), updatedAt: serverTimestamp() });
+      toast('Als eigene Vorlage gespeichert.', 'ok');
+    } catch (error) { toast(explainError(error), 'error'); }
+  };
+  const download = () => {
+    const blob = new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob); link.download = `${draft.id}.json`; link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  };
+  return <Panel variant="header" title="Show bearbeiten" icon="quill" className="desk-editor">
+    <details open={lobby}>
+      <summary>Teams, Regeln, Vorlage</summary>
+      <Field label="Showname"><TextInput value={draft.name} maxLength={48} onChange={event => setDraft({ ...draft, name: event.target.value })} /></Field>
+      <div className="desk-editor__teams">{draft.teams.map(item => <fieldset key={item.id} style={{ '--team': item.color } as Style}>
+        <legend><TeamCrest crest={item.crest} color={item.color} size={20} /> Team {item.id.toUpperCase()}</legend>
+        <Field label="Name"><TextInput value={item.name} maxLength={32} onChange={event => team(item.id, { name: event.target.value })} /></Field>
+        <div className="admin-row">
+          <label className="desk-color">Farbe <input type="color" value={item.color} onChange={event => team(item.id, { color: event.target.value })} /></label>
+          <Select value={item.crest} onChange={event => team(item.id, { crest: event.target.value as Crest })} aria-label="Wappen">{crests.map(crest => <option key={crest} value={crest}>Wappen: {crest}</option>)}</Select>
+        </div>
+      </fieldset>)}</div>
+      <div className="desk-editor__rules">
+        <Check label="Vorzeitige Eroberung bei sicherer Mehrheit" checked={draft.rules.earlyCapture} onChange={event => setDraft({ ...draft, rules: { ...draft.rules, earlyCapture: event.target.checked } })} />
+        <Check label="Spätbeitritt erlauben" checked={draft.rules.lateJoin} onChange={event => setDraft({ ...draft, rules: { ...draft.rules, lateJoin: event.target.checked } })} />
+        <Check label="Joker automatisch bestätigen" checked={draft.rules.jokerApproval === 'auto'} onChange={event => setDraft({ ...draft, rules: { ...draft.rules, jokerApproval: event.target.checked ? 'auto' : 'host' } })} />
+        <Check label="Doppelkrone auch im Finale" checked={draft.rules.doubleOnFinal} onChange={event => setDraft({ ...draft, rules: { ...draft.rules, doubleOnFinal: event.target.checked } })} />
+        <Field label="Gesamtgleichstand"><Select value={draft.rules.overallTie} onChange={event => setDraft({ ...draft, rules: { ...draft.rules, overallTie: event.target.value === 'draw' ? 'draw' : 'decider' } })}>
+          <option value="decider">Entscheidungsprüfung</option><option value="draw">Geteilte Krone</option></Select></Field>
+        <Field label="Countdown vor Fragen (s)"><TextInput inputMode="numeric" value={String(draft.rules.countdownSec)} onChange={event => setDraft({ ...draft, rules: { ...draft.rules, countdownSec: Math.max(0, Math.min(10, Number(event.target.value) || 0)) } })} /></Field>
+      </div>
+      <div className="admin-row">
+        <Button variant="ember" disabled={!changed} onClick={() => void apply()}>Übernehmen{lobby ? '' : ' (Neustart)'}</Button>
+        <Button icon="save" onClick={() => void save()}>Als Vorlage speichern</Button>
+        <Button variant="ghost" icon="scroll" onClick={download}>JSON exportieren</Button>
+        {changed && <Button variant="ghost" onClick={() => setDraft(state.project)}>Verwerfen</Button>}
+      </div>
+    </details>
+  </Panel>;
+}
+
+export function DangerZone({ state, runtime, act, onExit }: { state: GameState; runtime: HostRuntime; act: Act; onExit: () => void }) {
+  const { confirm } = useUi();
+  return <Panel variant="header" title="Show-Steuerung" icon="skull" className="desk-danger">
+    <div className="admin-row">
+      <Button disabled={['LOBBY', 'WINNER_REVEAL', 'GAME_OVER'].includes(state.phase)} onClick={() => void confirm({ title: 'Direkt zur Siegerehrung?', body: 'Die laufende Prüfung wird abgebrochen. Es zählt der aktuelle Punktestand.', confirm: 'Zur Siegerehrung', danger: true })
+        .then(ok => ok && act(() => runtime.dispatch({ type: 'show.finish' })))}>Zur Siegerehrung springen</Button>
+      <Button onClick={() => void confirm({ title: 'Neue Show in diesem Raum?', body: 'Punkte, Eroberungen und Joker werden zurückgesetzt. Spieler bleiben im Raum und müssen erneut „bereit“ melden.', confirm: 'Neue Show starten', danger: true })
+        .then(ok => ok && act(() => runtime.newShow(), 'Neue Show gestartet.'))}>Neue Show im Raum</Button>
+      <Button danger onClick={() => void confirm({ title: `Raum ${runtime.code} schließen?`, body: 'Alle Daten des Raums werden gelöscht. Verbundene Geräte verlieren die Show.', confirm: 'Raum löschen', danger: true })
+        .then(ok => ok && act(async () => { await runtime.closeRoom(); onExit(); }))}>Raum schließen</Button>
+    </div>
+  </Panel>;
+}
