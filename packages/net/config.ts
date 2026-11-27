@@ -12,9 +12,26 @@ export const productionConfig: FirebaseOptions = {
   storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || 'nexus-8bddd.firebasestorage.app',
   messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || '311666564932',
   appId: env.VITE_FIREBASE_APP_ID || '1:311666564932:web:6b7925f935c0581fa4c111',
-  // Empfohlen: Realtime Database in europe-west1 (Belgien). Andere Region → VITE_FIREBASE_DATABASE_URL setzen.
+  // Empfohlen: Realtime Database in europe-west1 (Belgien). Ohne VITE_FIREBASE_DATABASE_URL wird die Region beim Start
+  // automatisch ermittelt (siehe databaseCandidates / prepareFirebase).
   databaseURL: env.VITE_FIREBASE_DATABASE_URL || 'https://nexus-8bddd-default-rtdb.europe-west1.firebasedatabase.app',
 };
+
+/** true, wenn die Datenbank-URL fest per Build-Variable vorgegeben ist (dann keine automatische Regionssuche). */
+export const databaseUrlFixed = Boolean(env.VITE_FIREBASE_DATABASE_URL);
+
+/** Mögliche URLs der Standard-Datenbankinstanz in allen Regionen, die Firebase für die Realtime Database anbietet. */
+export function databaseCandidates(projectId = productionConfig.projectId ?? ''): string[] {
+  const instance = `${projectId}-default-rtdb`;
+  return [
+    `https://${instance}.europe-west1.firebasedatabase.app`,
+    `https://${instance}.firebaseio.com`,
+    `https://${instance}.asia-southeast1.firebasedatabase.app`,
+  ];
+}
+
+/** Link in die Firebase-Konsole des Projekts (für Einrichtungshinweise). */
+export const consoleUrl = (section = '') => `https://console.firebase.google.com/project/${productionConfig.projectId}/${section}`;
 
 export const EMULATOR_PROJECT = 'demo-wolkenkrone';
 

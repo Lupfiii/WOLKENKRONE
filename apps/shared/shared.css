@@ -12,3 +12,5 @@
 .wk-score-strip__team strong { font: 700 1.6rem var(--wk-font-display); color: var(--wk-gold-0); }
 .wk-score-strip--compact .wk-score-strip__team strong { font-size: 1.2rem; }
 .wk-score-strip--compact .wk-score-strip__name { font-size: .82rem; }
+.wk-setup-steps { margin: 0 0 .8em; padding-left: 1.3em; display: grid; gap: .55em; line-height: 1.5; }
+.wk-setup-steps a { color: var(--wk-gold-1); }

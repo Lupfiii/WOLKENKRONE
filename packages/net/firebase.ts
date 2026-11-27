@@ -5,17 +5,57 @@ import {
   setPersistence, signInAnonymously, signInWithEmailAndPassword, signOut, type Auth, type User,
 } from 'firebase/auth';
 import { connectDatabaseEmulator, getDatabase, type Database } from 'firebase/database';
-import { activeConfig, emulatorTarget, EMULATOR_PROJECT } from './config.js';
+import { activeConfig, databaseCandidates, databaseUrlFixed, emulatorTarget, EMULATOR_PROJECT, productionConfig } from './config.js';
 
 let app: FirebaseApp | undefined;
 let auth: Auth | undefined;
 let db: Database | undefined;
+let databaseUrl: string | undefined;
+
+/** Ergebnis der Startprüfung: null = alles bereit, sonst ein Einrichtungsproblem des Firebase-Projekts. */
+export type SetupProblem = 'database-missing' | null;
+
+const DB_CACHE_KEY = `wk-db-url:${productionConfig.projectId}`;
+
+async function probe(url: string): Promise<'exists' | 'missing' | 'unknown'> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6000);
+  try {
+    // Ohne Anmeldung antwortet eine vorhandene Datenbank mit 401 (Regeln) oder 200, eine fehlende mit 404.
+    const response = await fetch(`${url}/.json?shallow=true`, { signal: controller.signal, cache: 'no-store' });
+    if (response.status === 404) return 'missing';
+    return response.ok || response.status === 401 || response.status === 403 ? 'exists' : 'unknown';
+  } catch {
+    return 'unknown';
+  } finally { clearTimeout(timer); }
+}
+
+/**
+ * Muss vor dem ersten Rendern laufen: ermittelt die Region der Realtime Database (europe-west1, us-central1,
+ * asia-southeast1) und erkennt ein noch nicht angelegtes Datenbank-Projekt. Ohne Netz bleibt es bei der Standard-URL.
+ */
+export async function prepareFirebase(): Promise<SetupProblem> {
+  if (emulatorTarget() || databaseUrlFixed) return null;
+  const candidates = databaseCandidates();
+  try {
+    const cached = localStorage.getItem(DB_CACHE_KEY);
+    if (cached && candidates.includes(cached)) { databaseUrl = cached; return null; }
+  } catch { /* Speicher gesperrt: ohne Cache weiter */ }
+  const results = await Promise.all(candidates.map(probe));
+  const found = candidates.find((_, index) => results[index] === 'exists');
+  if (found) {
+    databaseUrl = found;
+    try { localStorage.setItem(DB_CACHE_KEY, found); } catch { /* ignorieren */ }
+    return null;
+  }
+  return results.every(result => result === 'missing') ? 'database-missing' : null;
+}
 
 export function firebase() {
   if (!app) {
     app = initializeApp(activeConfig());
     auth = getAuth(app);
-    db = getDatabase(app);
+    db = databaseUrl ? getDatabase(app, databaseUrl) : getDatabase(app);
     const emulator = emulatorTarget();
     if (emulator) {
       connectAuthEmulator(auth, `http://${emulator.host}:${emulator.authPort}`, { disableWarnings: true });

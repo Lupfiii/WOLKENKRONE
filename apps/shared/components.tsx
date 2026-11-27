@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import { Button, Icon, Panel, Spinner, TeamCrest, cx, type Style } from '../../packages/ui/index.js';
 import type { PublicState, PublicTeam } from '../../packages/core/index.js';
+import { consoleUrl } from '../../packages/net/config.js';
 import { isEmulator } from '../../packages/net/firebase.js';
 import './shared.css';
 
@@ -24,6 +25,20 @@ export function SetupHint({ error }: { error: string }) {
     <p>{error}</p>
     {!isEmulator() && <p className="wk-muted">Einrichtung: <code>docs/FIREBASE_SETUP.md</code> im Repository (Realtime Database anlegen, Anmeldung „Anonym“ und „E-Mail/Passwort“ aktivieren, Regeln veröffentlichen).</p>}
   </>} action={<Button variant="ember" icon="refresh" onClick={() => location.reload()}>Erneut versuchen</Button>} />;
+}
+
+/** Das Firebase-Projekt hat noch keine Realtime Database – Schritt-für-Schritt-Anleitung statt endlosem Laden. */
+export function DatabaseMissing() {
+  return <ErrorScreen title="Firebase noch nicht eingerichtet" message={<>
+    <p>Die Realtime Database des Projekts existiert noch nicht. Ohne sie können TV, Regie und Smartphones keine Show austauschen.</p>
+    <ol className="wk-setup-steps">
+      <li><a href={consoleUrl('database')} target="_blank" rel="noreferrer">Firebase-Konsole → Realtime Database</a> → <b>Datenbank erstellen</b> (Region am besten <i>europe-west1</i>, Start im <i>gesperrten Modus</i>).</li>
+      <li>Registerkarte <b>Regeln</b>: Inhalt der Datei <code>database.rules.json</code> aus dem Repository einfügen → <b>Veröffentlichen</b>.</li>
+      <li><a href={consoleUrl('authentication/providers')} target="_blank" rel="noreferrer">Authentication → Anmeldemethoden</a>: <b>Anonym</b> und <b>E-Mail/Passwort</b> aktivieren.</li>
+      <li>Regie öffnen, Konto anlegen, UID kopieren und in der Datenbank unter <code>admins/&lt;UID&gt;</code> den Wert <code>true</code> eintragen.</li>
+    </ol>
+    <p className="wk-muted">Ausführlich: <code>docs/FIREBASE_SETUP.md</code>. Danach diese Seite neu laden.</p>
+  </>} action={<Button variant="ember" icon="refresh" onClick={() => location.reload()}>Erneut prüfen</Button>} />;
 }
 
 export function TeamChip({ team, children }: { team: Pick<PublicTeam, 'name' | 'color' | 'crest'>; children?: ReactNode }) {

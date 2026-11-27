@@ -1,6 +1,6 @@
 # Firebase einrichten (Projekt `nexus-8bddd`)
 
-Stand der Prüfung am 27.11.2026: Im Projekt sind **weder Realtime Database noch Authentication eingerichtet**. Bis dahin funktioniert die veröffentlichte Seite nicht – die Show läuft aber vollständig lokal mit den Emulatoren (siehe README, „Lokal ohne Cloud“).
+Stand der Prüfung am 27.11.2026 (zweite Prüfung): **Authentication ist initialisiert**, die **Realtime Database existiert noch nicht** und `lupfiii.github.io` fehlt in den autorisierten Domains. Bis die Datenbank angelegt ist, zeigt die veröffentlichte Seite eine Einrichtungsanleitung – die Show läuft aber vollständig lokal mit den Emulatoren (siehe README, „Lokal ohne Cloud“).
 
 Alle Schritte erfolgen in der [Firebase-Konsole](https://console.firebase.google.com/project/nexus-8bddd). Es entstehen **keine Kosten**: Der kostenlose Spark-Tarif genügt (Realtime Database: 100 gleichzeitige Verbindungen, 1 GB Speicher, 10 GB/Monat Download). Cloud Functions werden nicht benötigt.
 
@@ -15,9 +15,10 @@ Alle Schritte erfolgen in der [Firebase-Konsole](https://console.firebase.google
 ## 2. Realtime Database anlegen
 
 1. **Build → Realtime Database → Create Database.**
-2. Standort **Belgium (europe-west1)** wählen (kurze Wege, EU-Datenstandort). Die App erwartet standardmäßig
-   `https://nexus-8bddd-default-rtdb.europe-west1.firebasedatabase.app`.
-   Bei einem anderen Standort die angezeigte URL als GitHub-Repository-Variable `VITE_FIREBASE_DATABASE_URL` hinterlegen (Settings → Secrets and variables → Actions → Variables) und neu bauen.
+2. Standort **Belgium (europe-west1)** wählen (kurze Wege, EU-Datenstandort). Die App findet die Datenbank beim Start
+   automatisch in jeder Firebase-Region (europe-west1, us-central1, asia-southeast1) und zeigt eine Einrichtungsanleitung,
+   solange noch keine Datenbank existiert. Eine fest vorgegebene URL ist nur für eigene, nicht standardmäßige Instanzen nötig:
+   GitHub-Repository-Variable `VITE_FIREBASE_DATABASE_URL` (Settings → Secrets and variables → Actions → Variables), danach neu bauen.
 3. **Start in locked mode** wählen.
 
 ## 3. Sicherheitsregeln veröffentlichen
@@ -63,7 +64,8 @@ Weitere Spielleitungen werden genauso ergänzt; Entfernen = Eintrag löschen.
 | „Firebase Authentication ist im Projekt noch nicht aktiviert“ | Schritt 1 fehlt | Authentication → Get started |
 | „Anonyme Anmeldung ist deaktiviert“ | Anbieter „Anonymous“ aus | Schritt 1 |
 | „Diese Anmeldeart ist deaktiviert“ beim Regie-Login | Anbieter „Email/Password“ aus | Schritt 1 |
-| Regie: „Keine Verbindung zur Datenbank“ / Ladeanzeige bleibt stehen | Datenbank fehlt, falsche Region/URL oder Regeln nicht veröffentlicht | Schritte 2–3, ggf. `VITE_FIREBASE_DATABASE_URL` |
+| „Firebase noch nicht eingerichtet“ | Realtime Database existiert noch nicht | Schritt 2 (Datenbank erstellen), danach Seite neu laden |
+| Regie: „Keine Verbindung zur Datenbank“ / Ladeanzeige bleibt stehen | Regeln nicht veröffentlicht oder nicht standardmäßige Instanz | Schritt 3, ggf. `VITE_FIREBASE_DATABASE_URL` |
 | „Noch keine Regierechte“ | UID nicht in `/admins` | Schritt 4 |
 | „Aktion abgelehnt: Die Sicherheitsregeln …“ | Aktion passt nicht zur Phase/Rolle (gewollt) oder veraltete Regeln | Regeln erneut veröffentlichen |
 
