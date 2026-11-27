@@ -4,13 +4,29 @@ const id = z.string().regex(/^[a-z0-9-]+$/).max(64);
 const name = z.string().trim().min(1).max(64);
 export const teamId = z.enum(['a', 'b']);
 const team = z.object({ name, color: z.string().regex(/^#[0-9a-f]{6}$/i) });
+export const realmSchema = z.enum(['forest', 'desert', 'sakura', 'asgard', 'xibalba', 'olympus', 'citadel']);
+export const qualitySchema = z.enum(['cinema', 'low', 'static']);
+export const scenerySchema = z.object({
+  revealMs: z.number().int().min(200).max(5000).default(1600),
+  flagMs: z.number().int().min(200).max(5000).default(1800),
+  quality: qualitySchema, accent: z.string().regex(/^#[0-9a-f]{6}$/i),
+  cameraMs: z.number().int().min(200).max(5000), zoom: z.number().min(1.2).max(4),
+  atmosphere: z.number().min(0).max(1), motionSeconds: z.number().int().min(4).max(60),
+});
+export const defaultScenery: z.infer<typeof scenerySchema> = {
+  revealMs: 1600, flagMs: 1800, quality: 'cinema', accent: '#e0bb76', cameraMs: 1800, zoom: 2.55, atmosphere: .75, motionSeconds: 12,
+};
 const island = z.object({
   id, name, points: z.number().int().min(1).max(1000),
-  realm: z.enum(['forest', 'desert', 'citadel']),
+  realm: realmSchema,
+  hue: z.number().int().min(-180).max(180).optional(),
+  accent: z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
+  position: z.object({ x: z.number().min(8).max(92), y: z.number().min(18).max(75) }).optional(),
 });
 export const projectSchema = z.object({
   version: z.literal(1), id, name,
   teams: z.object({ a: team, b: team }),
+  scenery: scenerySchema.optional(),
   islands: z.array(island).min(2).max(12),
   rules: z.object({ earlyCapture: z.boolean(), overallTie: z.enum(['decider', 'draw']) }),
 }).superRefine(({ islands }, ctx) => {

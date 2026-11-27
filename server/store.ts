@@ -19,20 +19,25 @@ const storageSchema = z.object({
 });
 export type Storage = z.infer<typeof storageSchema>;
 
-export function openStore(file: string, seed: unknown) {
+export function openStore(file: string, seed: unknown, templates: unknown[] = [seed]) {
   function save(state: Storage) {
     mkdirSync(dirname(file), { recursive: true });
     const temporary = file + '.tmp';
     writeFileSync(temporary, JSON.stringify(state, null, 2), { mode: 0o600, flush: true });
     renameSync(temporary, file);
   }
+  const library = templates.map(template => projectSchema.parse(template));
   try {
-    return { state: storageSchema.parse(JSON.parse(readFileSync(file, 'utf8'))), save };
+    const state = storageSchema.parse(JSON.parse(readFileSync(file, 'utf8')));
+    for (const template of library) {
+      if (!state.projects.some(project => project.id === template.id)) state.projects.push(template);
+    }
+    return { state, save };
   } catch (error) {
     if (!(error instanceof Error) || !('code' in error) || error.code !== 'ENOENT') throw error;
     const project = projectSchema.parse(seed);
     const state: Storage = {
-      version: 1, projects: [project], session: createSession(newId(), project),
+      version: 1, projects: library, session: createSession(newId(), project),
       code: newCode(), players: {}, events: [],
     };
     save(state);

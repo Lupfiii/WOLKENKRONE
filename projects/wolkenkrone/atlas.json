@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "id": "wolkenkrone-atlas",
+  "name": "WOLKENKRONE",
+  "teams": {
+    "a": {
+      "name": "Morgenwacht",
+      "color": "#71c5df"
+    },
+    "b": {
+      "name": "Sonnenbund",
+      "color": "#e8a66a"
+    }
+  },
+  "islands": [
+    {
+      "id": "avalon",
+      "name": "Avalon",
+      "realm": "forest",
+      "points": 1,
+      "accent": "#70cf96",
+      "position": {
+        "x": 14,
+        "y": 56
+      }
+    },
+    {
+      "id": "anubis",
+      "name": "Anubis",
+      "realm": "desert",
+      "points": 2,
+      "accent": "#e4ab54",
+      "position": {
+        "x": 29,
+        "y": 33
+      }
+    },
+    {
+      "id": "sakura",
+      "name": "Sakura",
+      "realm": "sakura",
+      "points": 3,
+      "accent": "#de90c9",
+      "position": {
+        "x": 43,
+        "y": 64
+      }
+    },
+    {
+      "id": "asgard",
+      "name": "Asgard",
+      "realm": "asgard",
+      "points": 4,
+      "accent": "#99d3e6",
+      "position": {
+        "x": 49,
+        "y": 29
+      }
+    },
+    {
+      "id": "xibalba",
+      "name": "Xibalba",
+      "realm": "xibalba",
+      "points": 5,
+      "accent": "#659b66",
+      "position": {
+        "x": 66,
+        "y": 57
+      }
+    },
+    {
+      "id": "olympus",
+      "name": "Olympus",
+      "realm": "olympus",
+      "points": 6,
+      "accent": "#a1ddef",
+      "position": {
+        "x": 74,
+        "y": 29
+      }
+    },
+    {
+      "id": "himmelszitadelle",
+      "name": "Himmelszitadelle",
+      "realm": "citadel",
+      "points": 7,
+      "accent": "#e7c575",
+      "position": {
+        "x": 85,
+        "y": 60
+      }
+    }
+  ],
+  "rules": {
+    "earlyCapture": true,
+    "overallTie": "decider"
+  }
+}

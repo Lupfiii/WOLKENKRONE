@@ -132,7 +132,7 @@ test('Live-Snapshots, Rollen, Deduplizierung, Projekt-Snapshot und Neustart', as
     const recovered = await connect(restarted, { operatorKey: 'test-key' });
     assert.equal(view.get(recovered)!.session.phase, 'capture');
     assert.deepEqual(view.get(recovered)!.scores, { a: 1, b: 0 });
-    assert.equal(view.get(recovered)!.projects?.[0].name, 'Geänderte Vorlage');
+    assert.equal(view.get(recovered)!.projects?.find(item => item.id === project.id)?.name, 'Geänderte Vorlage');
     assert.equal((await send(recovered, capture)).accepted, true);
     const returning = await connect(restarted, { playerToken });
     assert.equal(view.get(returning)!.player?.name, 'Demo');

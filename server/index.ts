@@ -11,11 +11,12 @@ const hash = (value: string) => createHash('sha256').update(value).digest('hex')
 
 export function createNexus(file: string, operatorKey: string) {
   const seed: unknown = JSON.parse(readFileSync('projects/wolkenkrone/project.json', 'utf8'));
-  const store = openStore(file, seed);
+  const atlas: unknown = JSON.parse(readFileSync('projects/wolkenkrone/atlas.json', 'utf8'));
+  const store = openStore(file, atlas, [atlas, seed]);
   let state = store.state;
   const root = resolve('dist/web');
   const mime: Record<string, string> = {
-    '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css',
+    '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png',
   };
   const routes = ['/', '/creator', '/director', '/show', '/companion'];
   const http = createServer((req, res) => {
@@ -119,7 +120,9 @@ export function createNexus(file: string, operatorKey: string) {
             next.session.ready[player.id] = action.value;
             break;
           case 'save':
-            next.projects = [...next.projects.filter(project => project.id !== action.project.id), action.project];
+            if (next.projects.some(project => project.id === action.project.id)) {
+              next.projects = next.projects.map(project => project.id === action.project.id ? action.project : project);
+            } else next.projects.push(action.project);
             break;
           case 'new': {
             if (!['lobby', 'end'].includes(next.session.phase)) throw new Error('Die laufende Show muss zuerst beendet werden.');
