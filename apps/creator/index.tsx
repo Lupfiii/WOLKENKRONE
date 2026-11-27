@@ -1,3 +1,4 @@
+import { IslandArtFields, SceneryEditor } from './SceneryEditor.js';
 import { useState } from 'react';
 import { projectSchema, type Project } from '../../packages/contracts/index.js';
 import type { Live } from '../web/live.js';
@@ -26,7 +27,7 @@ export function Creator({ live }: { live: Live }) {
       <aside className="glass panel">
         <h2>Projekte</h2>
         <div className="project-list">{projects.map(item => <button key={item.id} aria-pressed={item.id === project.id}
-          onClick={() => { setDraft(item); setMessage(''); }}>{item.name}</button>)}</div>
+          onClick={() => { setDraft(item); setMessage(''); }}>{item.name} · {item.islands.length} Reiche</button>)}</div>
         <button onClick={() => update({ id: 'projekt-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), byte => byte.toString(16).padStart(2, '0')).join(''), name: project.name.slice(0, 56) + ' (Kopie)' })}>Als Kopie bearbeiten</button>
       </aside>
       <form className="glass panel" onSubmit={event => { event.preventDefault(); void save(); }}>
@@ -41,12 +42,14 @@ export function Creator({ live }: { live: Live }) {
           })} /></label>
         </div>)}</div>
         <h2>Reiseroute</h2>
-        {project.islands.map((island, index) => <div className="form-grid" key={island.id}>
+        {project.islands.map((island, index) => <fieldset key={island.id}><legend>{island.name}</legend><div className="form-grid">
           <label>{index === project.islands.length - 1 ? 'Finale' : 'Insel'}<input required maxLength={64} value={island.name}
             onChange={event => update({ islands: project.islands.map((item, i) => i === index ? { ...item, name: event.target.value } : item) })} /></label>
           <label>Inselpunkte<input type="number" required min={1} max={1000} value={Number.isNaN(island.points) ? '' : island.points}
             onChange={event => update({ islands: project.islands.map((item, i) => i === index ? { ...item, points: event.target.valueAsNumber } : item) })} /></label>
-        </div>)}
+        </div><IslandArtFields island={island} index={index} count={project.islands.length}
+          update={change => update({ islands: project.islands.map((item,i) => i === index ? { ...item,...change } : item) })} /></fieldset>)}
+        <SceneryEditor project={project} update={update} />
         <fieldset><legend>Prototyp-Defaults</legend>
           <label className="inline"><input type="checkbox" checked={project.rules.earlyCapture} onChange={event => update({ rules: { ...project.rules, earlyCapture: event.target.checked } })} /> Bei sicherer Mehrheit direkt erobern</label>
           <label>Gesamtgleichstand<select value={project.rules.overallTie} onChange={event => update({

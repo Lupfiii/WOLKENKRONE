@@ -11,7 +11,8 @@
     "start": "node dist/server/server/index.js",
     "check": "tsc --noEmit",
     "test": "node --import tsx --test --test-timeout=10000 tests/*.test.ts",
-    "build": "npm run check && vite build && tsc -p tsconfig.server.json"
+    "build": "npm run check && vite build && tsc -p tsconfig.server.json",
+    "test:browser": "node tests/show-browser.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

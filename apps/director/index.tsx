@@ -1,7 +1,7 @@
 import type { Live } from '../web/live.js';
 import { phases, Scoreboard } from '../web/shared.js';
 import { trialLimit } from '../../packages/core/index.js';
-import { WorldMap } from '../../packages/graphics/index.js';
+import { Atlas } from '../../packages/graphics/Atlas.js';
 
 export function Director({ live }: { live: Live }) {
   const { view, busy, connected, command } = live;
@@ -31,7 +31,7 @@ export function Director({ live }: { live: Live }) {
           {judging && <button disabled={session.paused} onClick={() => void command({ type: 'repeat' })}>Gleichstand · Prüfung wiederholen</button>}
         </fieldset>
       </section>
-      <WorldMap key={session.id} scene={session} />
+      <div className="director-atlas profile-low"><Atlas key={session.id} scene={session}/></div>
     </div>
   </>;
 }

@@ -16,3 +16,7 @@ Lies MASTERPLAN.md, AGENTS.md und docs. Prüfe zunächst vorhandene Umgebung und
 
 ## Definition of Done
 Akzeptanzkriterien erfüllt, relevante Tests erfolgreich oder Blocker dokumentiert, keine stillen Regeländerungen, lokale Bedienung dokumentiert, Änderungen reviewbar. Aufgabenstatus erst nach tatsächlicher Implementierung ändern. Auftrag 001 ist implementiert. Die erste Version enthält außerdem Teile der Aufträge 002 bis 004 und 006 bis 009. Der jeweilige Vollumfang bleibt im Backlog.
+
+## Entwicklungsauftrag Cinematic World
+
+Die als „Development Task 002 – Cinematic World“ beauftragte Präsentation ist im Show Screen und in der Regievorschau umgesetzt. Sie liefert die Kartendarstellung aus Backlog 006 und ergänzt die bearbeitbare Sieben-Reiche-Vorlage sowie Grafikprofile. Der frühere Backlog-Eintrag 002 bezeichnet den Spielkern.

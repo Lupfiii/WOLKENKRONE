@@ -14,8 +14,9 @@ const nav = { creator: 'Creator', director: 'Director', show: 'Show Screen', com
 function App() {
   const live = useLive(studio, route === 'companion');
   const [key, setKey] = useState('');
-  const [fullscreenError, setFullscreenError] = useState('');
   const { view } = live;
+  if (route === 'show') return view ? <Show key={view.session.id} view={view} connected={live.connected} /> :
+    <main className="theatre" role="status">Verbindung zur Regie wird aufgebaut …</main>;
   return <div className={`app app-${route}`}>
     <header>
       <a className="brand" href="/creator"><span aria-hidden="true">◇</span> NEXUS STUDIO</a>
@@ -23,16 +24,11 @@ function App() {
         <a key={path} aria-current={route === path ? 'page' : undefined} href={'/' + path}>{label}</a>)}</nav>}
       <div className="header-actions">
         <span className={`connection ${live.connected ? 'online' : ''}`} role="status">{live.connected ? 'Live' : 'Verbindung wird aufgebaut'}</span>
-        {route === 'show' && <button onClick={() => {
-          setFullscreenError('');
-          if (!document.documentElement.requestFullscreen) { setFullscreenError('Nutze den Vollbildmodus deines Browsers.'); return; }
-          const action = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-          void action.catch(() => setFullscreenError('Nutze den Vollbildmodus deines Browsers.'));
-        }}>Vollbild</button>}
+
       </div>
     </header>
     <main>
-      {(live.error || fullscreenError) && <p className="notice" role="alert">{live.error || fullscreenError}</p>}
+      {live.error && <p className="notice" role="alert">{live.error}</p>}
       {studio && view && view.role !== 'operator' && <form className="glass panel login" onSubmit={event => {
         event.preventDefault();
         live.authenticate(key.trim());
@@ -44,7 +40,6 @@ function App() {
       </form>}
       {view?.role === 'operator' && route === 'creator' && <Creator live={live} />}
       {view?.role === 'operator' && route === 'director' && <Director live={live} />}
-      {view && route === 'show' && <Show view={view} />}
       {view && route === 'companion' && <Companion live={live} />}
     </main>
   </div>;
