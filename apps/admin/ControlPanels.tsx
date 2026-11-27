@@ -27,7 +27,8 @@ export function ScoreDesk({ state, runtime, act, busy }: { state: GameState; run
   return <Panel variant="header" title="Punkte" icon="coin" className="desk-scores">
     {state.project.teams.map(team => <div key={team.id} className="desk-score" style={{ '--team': team.color } as Style}>
       <TeamCrest crest={team.crest} color={team.color} size={34} />
-      <div><b>{team.name}</b><small className="wk-muted">{state.project.islands.filter(island => state.captures[island.id] === team.id).map(island => island.name).join(', ') || 'noch kein Gebiet'}</small></div>
+      <b className="desk-score__name" title={team.name}>{team.name}</b>
+      <small className="wk-muted desk-score__meta">{state.project.islands.filter(island => state.captures[island.id] === team.id).map(island => island.name).join(', ') || 'noch kein Gebiet'}</small>
       <strong className="wk-num" data-testid={`score-${team.id}`}>{totals[team.id]}</strong>
       <Button size="s" disabled={busy} onClick={() => setEditing(editing === team.id ? null : team.id)} aria-expanded={editing === team.id}>Korrigieren</Button>
     </div>)}
@@ -208,10 +209,33 @@ export function ShowEditor({ state, runtime, act }: { state: GameState; runtime:
   </Panel>;
 }
 
+export function SceneDesk({ state, runtime, act, busy }: { state: GameState; runtime: HostRuntime; act: Act; busy: boolean }) {
+  const options = [['standings', 'Zwischenstand', 'trophy'], ['map', 'Weltkarte', 'map'], ['logo', 'Logo / Pausenbild', 'crown']] as const;
+  return <Panel variant="header" title="Szene einblenden" icon="eye" className="desk-scenes">
+    <div className="admin-row">
+      {options.map(([value, label, icon]) => <Button key={value} size="s" icon={icon} aria-pressed={state.overlay === value} disabled={busy}
+        className={state.overlay === value ? 'is-active' : undefined}
+        onClick={() => void act(() => runtime.dispatch({ type: 'scene.overlay', overlay: state.overlay === value ? 'none' : value }))}>{label}</Button>)}
+      {state.overlay && <Button size="s" icon="cross" disabled={busy} onClick={() => void act(() => runtime.dispatch({ type: 'scene.overlay', overlay: 'none' }))}>Ausblenden</Button>}
+    </div>
+    <p className="wk-muted">Legt die Szene über das laufende TV-Bild; endet automatisch beim nächsten „Weiter“.</p>
+  </Panel>;
+}
+
+/** Sichert Spielstand, Spieler und Projekt als JSON-Datei (Nachweis/Backup). */
+function exportState(runtime: HostRuntime) {
+  const payload = { exportedAt: new Date().toISOString(), roomCode: runtime.code, state: runtime.state, players: runtime.players };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob); link.download = `wolkenkrone-${runtime.code}-rev${runtime.state?.rev ?? 0}.json`; link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
 export function DangerZone({ state, runtime, act, onExit }: { state: GameState; runtime: HostRuntime; act: Act; onExit: () => void }) {
   const { confirm } = useUi();
   return <Panel variant="header" title="Show-Steuerung" icon="skull" className="desk-danger">
     <div className="admin-row">
+      <Button icon="save" onClick={() => exportState(runtime)}>Spielstand sichern (JSON)</Button>
       <Button disabled={['LOBBY', 'WINNER_REVEAL', 'GAME_OVER'].includes(state.phase)} onClick={() => void confirm({ title: 'Direkt zur Siegerehrung?', body: 'Die laufende Prüfung wird abgebrochen. Es zählt der aktuelle Punktestand.', confirm: 'Zur Siegerehrung', danger: true })
         .then(ok => ok && act(() => runtime.dispatch({ type: 'show.finish' })))}>Zur Siegerehrung springen</Button>
       <Button onClick={() => void confirm({ title: 'Neue Show in diesem Raum?', body: 'Punkte, Eroberungen und Joker werden zurückgesetzt. Spieler bleiben im Raum und müssen erneut „bereit“ melden.', confirm: 'Neue Show starten', danger: true })

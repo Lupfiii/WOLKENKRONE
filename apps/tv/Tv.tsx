@@ -15,7 +15,7 @@ import {
 } from '../shared/hooks.js';
 import { phaseLabel } from '../shared/labels.js';
 import {
-  ArenaScene, ChallengeScene, CreditsScene, FinalUnlockScene, IntroScene, JokerBadge, LobbyScene, MapScene, RewardScene, ResultScene, ScoreBar,
+  ArenaScene, ChallengeScene, CreditsScene, FinalUnlockScene, IntroScene, JokerBadge, LobbyScene, MapScene, RewardScene, ResultScene, SceneOverlay, ScoreBar,
   TeamsScene, WinnerScene, type SceneProps,
 } from './scenes.js';
 import '../../packages/graphics/atlas.css';
@@ -199,10 +199,11 @@ function Theatre({ state, players, code, online, windowed, soundLocked }: { stat
       <div className="tv-sky" aria-hidden="true" />
       <div className="tv-atmosphere" aria-hidden="true"><i className="tv-rays" /><i className="tv-fog" /><i className="tv-fog tv-fog--near" /></div>
       <div className="tv-scene-host" key={sceneKey}>{scene}</div>
-      {showScores && <ScoreBar state={state} />}
+      {showScores && !state.overlay && <ScoreBar state={state} />}
+      {state.overlay && <SceneOverlay state={state} key={state.overlay} />}
       <div className="tv-frame" aria-hidden="true" />
       <div className="tv-brand" aria-hidden="true"><span className="tv-brand__crown" />NEXUS STUDIO</div>
-      {overlay && <FxOverlay fx={overlay.fx} state={state} key={overlay.fx.id} />}
+      {overlay && !(state.overlay === 'standings' && overlay.fx.kind === 'score') && <FxOverlay fx={overlay.fx} state={state} key={overlay.fx.id} />}
       {state.paused && <div className="tv-status tv-status--pause" role="status"><Icon name="pause" size={60} /><span>Kurze Pause</span></div>}
       {!online && <div className="tv-status" role="status"><span className="wk-spinner" /> Verbindung wird wiederhergestellt …</div>}
       {windowed && !preview && <div className="tv-hint" role="status">Fenstermodus – Vollbild über die Bildschirmoptionen</div>}

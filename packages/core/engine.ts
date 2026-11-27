@@ -191,7 +191,7 @@ function hasNextQuestion(state: GameState) {
 }
 
 // ── Reducer ──────────────────────────────────────────────────────────────────
-const WHILE_PAUSED = new Set<Command['type']>(['resume', 'pause', 'audio.set', 'fx.cue', 'score.adjust', 'lobby.lock', 'joker.reject', 'joker.request']);
+const WHILE_PAUSED = new Set<Command['type']>(['resume', 'pause', 'audio.set', 'fx.cue', 'score.adjust', 'lobby.lock', 'joker.reject', 'joker.request', 'scene.overlay']);
 
 export function apply(previous: GameState, command: Command, ctx: Ctx): GameState {
   const state = structuredClone(previous);
@@ -203,7 +203,7 @@ export function apply(previous: GameState, command: Command, ctx: Ctx): GameStat
   const key = (prefix: string) => slotKey(prefix, ctx.id);
 
   switch (command.type) {
-    case 'advance': advance(state, ctx, fx); break;
+    case 'advance': delete state.overlay; advance(state, ctx, fx); break;
     case 'pause': {
       if (state.paused) fail('ALREADY_PAUSED', 'Die Show ist bereits pausiert.');
       if (state.phase === 'LOBBY' || state.phase === 'GAME_OVER') fail('PHASE', 'Pausieren ist in dieser Phase nicht nötig.');
@@ -390,6 +390,11 @@ export function apply(previous: GameState, command: Command, ctx: Ctx): GameStat
     case 'lobby.lock': state.lobbyLocked = command.locked; break;
     case 'audio.set': state.audio = { ...state.audio, ...command.audio }; break;
     case 'fx.cue': fx('cue', { cue: command.cue }); break;
+    case 'scene.overlay': {
+      if (command.overlay === 'none') delete state.overlay;
+      else { state.overlay = command.overlay; fx('cue', { cue: 'whoosh' }); }
+      break;
+    }
     case 'show.finish': {
       if (state.phase === 'LOBBY' || state.phase === 'WINNER_REVEAL' || state.phase === 'GAME_OVER') fail('PHASE', 'Die Show kann hier nicht vorzeitig beendet werden.');
       state.challenge = undefined; stopTimer(state, ctx);

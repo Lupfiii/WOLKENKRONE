@@ -8,7 +8,7 @@ hosts/{uid}/projects/{id}: { json, updatedAt }        eigene Vorlagen (JSON, Sch
 hosts/{uid}/rooms/{CODE}: createdAt                   Raumliste der Spielleitung
 rooms/{CODE}/
   meta:        { hostUid, createdAt, schemaVersion: 2, title }
-  public:      PublicState (rev, phase, teams, islands, trial, challenge, timer, fx, audio, …)
+  public:      PublicState (rev, phase, teams, islands, trial, challenge, timer, fx, audio, overlay?, …)
   host/state:  GameState ohne Projekt (rev, phase, Ergebnisse, Eroberungen, Joker, Timer, …)
   host/project: Projekt (Vorlage inkl. Lösungen)
   host/history/{rev}: frühere GameStates (Undo, max. 40)

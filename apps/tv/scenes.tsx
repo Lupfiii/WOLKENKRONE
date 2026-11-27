@@ -366,6 +366,33 @@ export function CreditsScene({ state, quality }: SceneProps) {
   </div>;
 }
 
+/** Von der Regie eingeblendete Zusatzszene (Zwischenstand, Weltkarte, Logo) über dem laufenden Bild. */
+export function SceneOverlay({ state }: { state: PublicState }) {
+  if (!state.overlay) return null;
+  if (state.overlay === 'logo') return <div className="tv-overlay-scene tv-overlay-scene--logo">
+    <p className="tv-eyebrow">NEXUS STUDIO präsentiert</p>
+    <h1 className="wk-display wk-gilded tv-logo">{state.title}</h1>
+    {state.tagline && <p className="tv-sub">{state.tagline}</p>}
+  </div>;
+  if (state.overlay === 'map') return <div className="tv-overlay-scene tv-overlay-scene--map">
+    <Atlas islands={state.islands} teams={state.teams} phase={state.phase === 'LOBBY' ? 'WORLD_MAP' : state.phase} islandIndex={state.islandIndex} scenery={state.scenery} settled />
+    <SceneTitle eyebrow="Zwischenstand der Reise" title="Atlas der Reiche" />
+  </div>;
+  return <div className="tv-overlay-scene tv-overlay-scene--standings">
+    <SceneTitle eyebrow="Zwischenstand" title="Die Wertung" />
+    <ol className="tv-standings">{state.ranking.map((id, index) => {
+      const team = state.teams[id]!;
+      return <li key={id} style={teamStyle(team.color)}>
+        <span className="tv-standings__rank wk-num">{index + 1}</span>
+        <TeamCrest crest={team.crest} color={team.color} size={64} />
+        <div><h2 className="wk-display">{team.name}</h2>
+          <p>{team.captured.length ? team.captured.map(islandId => state.islands.find(island => island.id === islandId)?.name).join(' · ') : 'Noch kein Gebiet'}</p></div>
+        <b className="wk-num">{team.score}</b>
+      </li>;
+    })}</ol>
+  </div>;
+}
+
 export function JokerBadge({ jokerId, team, name }: { jokerId: JokerId; team: { name: string; color: string }; name: string }) {
   return <div className="tv-joker-card" style={teamStyle(team.color)}>
     <div className="tv-joker-card__face wk-slot wk-frame wk-slot--legendary"><Icon name={jokerIcon[jokerId]} size={150} /></div>

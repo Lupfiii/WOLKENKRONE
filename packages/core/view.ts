@@ -55,6 +55,7 @@ export interface PublicState {
   lobbyLocked: boolean; lateJoin: boolean;
   scenery: Scenery;
   lastResult?: { winner: TeamId | null; trialTitle: string };
+  overlay?: 'standings' | 'map' | 'logo';
 }
 
 const showTrialDetails = (phase: Phase) => ['ISLAND_INTRO', 'CHALLENGE_INTRO', 'CHALLENGE_ACTIVE', 'CHALLENGE_RESULT', 'TIEBREAK'].includes(phase);
@@ -158,6 +159,7 @@ export function toPublic(state: GameState): PublicState {
     lobbyLocked: state.lobbyLocked, lateJoin: project.rules.lateJoin,
     scenery: project.scenery,
     ...(last ? { lastResult: { winner: last.winner, trialTitle: currentTrial(state).title } } : {}),
+    ...(state.overlay ? { overlay: state.overlay } : {}),
   };
 }
 

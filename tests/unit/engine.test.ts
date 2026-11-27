@@ -306,6 +306,20 @@ test('Gesamtgleichstand: Entscheidungsprüfung oder geteilte Krone; Korrekturen 
   }
 });
 
+test('Einblendungen der Regie: auch in der Pause, enden beim nächsten Weiter', () => {
+  let state = createGame(testShow, 'WKRZNE', clock);
+  state = advance(advance(state));
+  state = run(state, { type: 'pause' });
+  state = run(state, { type: 'scene.overlay', overlay: 'standings' });
+  assert.equal(toPublic(state).overlay, 'standings');
+  state = run(state, { type: 'resume' });
+  state = run(state, { type: 'scene.overlay', overlay: 'map' });
+  assert.equal(state.overlay, 'map');
+  state = advance(state);
+  assert.equal(state.overlay, undefined);
+  assert.equal(toPublic(state).overlay, undefined);
+});
+
 test('Öffentliche Projektion verrät keine Lösungen vor der Auflösung', () => {
   let state = createGame(testShow, 'WKRZNE', clock);
   for (let i = 0; i < 6; i++) state = advance(state);

@@ -76,6 +76,8 @@ for (const winner of ['a', 'b'] as const) {
   state = run(state, advance, advance);
 }
 await scene('weltkarte-erobert', state, 3000);
+for (const overlay of ['standings', 'map', 'logo'] as const) await scene(`einblendung-${overlay}`, run(state, { type: 'scene.overlay', overlay }), 2500);
+state = run(state, { type: 'scene.overlay', overlay: 'none' });
 await scene('inselintro', run(state, advance, { type: 'joker.use', teamId: 'b', jokerId: 'double' }), 3500);
 await scene('pruefung-intro', run(state, advance), 4000);
 state = run(state, advance);

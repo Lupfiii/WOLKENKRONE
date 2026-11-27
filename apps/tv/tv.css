@@ -303,3 +303,19 @@ html, body { background: #000; overflow: hidden; }
 .q-static .tv-intro__line { display: none; }
 .q-static .tv-intro__logo, .q-static .tv-intro__powered { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .tv-stage *, .tv-stage *::before, .tv-stage *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; } }
+
+/* ── Einblendungen der Regie ───────────────────────────────────────────── */
+.tv-overlay-scene { position: absolute; inset: 0; z-index: 15; background: radial-gradient(ellipse at 50% 40%, #14111c, #050409 80%); animation: wk-fade .6s var(--wk-ease-out) both; }
+.tv-overlay-scene--logo { display: grid; place-content: center; text-align: center; }
+.tv-overlay-scene--logo .tv-logo { animation: wk-shimmer 9s ease-in-out infinite alternate; }
+.tv-overlay-scene--map { background: #0a1018; }
+.tv-overlay-scene--map .atlas { z-index: 0; }
+.tv-standings { list-style: none; position: absolute; left: 14%; right: 14%; top: 22%; bottom: 8%; margin: 0; padding: 0; display: grid; align-content: center; gap: calc(var(--u) * 1.2); }
+.tv-standings li { display: grid; grid-template-columns: calc(var(--u) * 4) auto 1fr auto; align-items: center; gap: calc(var(--u) * 1.6); padding: calc(var(--u) * 1) calc(var(--u) * 2);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--team) 30%, #0a0810ee), #0a0810e6 70%); border-left: calc(var(--u) * .35) solid var(--team); animation: tv-rise .8s var(--wk-ease-out) both; }
+.tv-standings li:nth-child(2) { animation-delay: .15s; } .tv-standings li:nth-child(3) { animation-delay: .3s; } .tv-standings li:nth-child(4) { animation-delay: .45s; }
+.tv-standings__rank { font: 900 calc(var(--u) * 3.4) var(--wk-font-display); color: var(--wk-gold-1); }
+.tv-standings .wk-team-crest { --size: calc(var(--u) * 4.4) !important; width: calc(var(--u) * 4.4); height: calc(var(--u) * 4.4); }
+.tv-standings h2 { font-size: calc(var(--u) * 2.6); color: #fff4dc; }
+.tv-standings p { margin: .2em 0 0; font: 500 calc(var(--u) * 1.15) var(--wk-font-serif); color: var(--wk-text-muted); }
+.tv-standings b { font: 900 calc(var(--u) * 4.4) var(--wk-font-display); color: var(--wk-gold-0); text-shadow: 0 0 calc(var(--u) * 1.4) var(--team); }

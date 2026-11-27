@@ -2,7 +2,7 @@
 // Geräte: 1 TV (1920×1080), 1 Regie (1440×900), 4 Spieler + 1 Nachzüglerin (Smartphone 390×844), je eigener Browser-Kontext.
 // Start: npm run build && npm run test:e2e   (Screenshots: .nexus-test-visual/)
 import assert from 'node:assert/strict';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
 import { preview } from 'vite';
@@ -242,8 +242,22 @@ try {
   await until(async () => (await db<number>(`rooms/${code}/public/teams/b/score`)) === before, 'Undo stellt Punkte wieder her');
   log('Korrektur +3 und Rückgängig geprüft');
 
+  // Regie blendet den Zwischenstand ein und sichert den Spielstand; „Weiter“ beendet die Einblendung.
+  await admin.getByRole('button', { name: 'Zwischenstand', exact: true }).click();
+  await tv.locator('.tv-overlay-scene--standings').waitFor();
+  await snap(tv, 'e2e-12b-tv-standings', 1200);
+  const [download] = await Promise.all([admin.waitForEvent('download'), admin.getByRole('button', { name: 'Spielstand sichern (JSON)' }).click()]);
+  const backup = JSON.parse(readFileSync(await download.path(), 'utf8')) as { roomCode: string; state: { phase: string; overlay?: string; rev: number } };
+  assert.equal(backup.roomCode, code, 'Sicherung gehört zum Raum');
+  assert.equal(backup.state.phase, 'REWARD', 'Sicherung enthält den aktuellen Spielstand');
+  assert.equal(backup.state.overlay, 'standings');
+  assert.equal(backup.state.rev, await rev(), 'Sicherung entspricht der aktuellen Revision');
+  log('Einblendung Zwischenstand und JSON-Sicherung geprüft');
+
   // ── Finale ──────────────────────────────────────────────────────────────
   await primary(/Finale freischalten/, 'FINAL_UNLOCK'); await snap(tv, 'e2e-13-tv-final-unlock', 4800);
+  assert.equal(await db(`rooms/${code}/public/overlay`), null, '„Weiter“ beendet die Einblendung');
+  assert.equal(await tv.locator('.tv-overlay-scene').count(), 0, 'TV zeigt wieder die laufende Szene');
   await primary(/Finale betreten/, 'ISLAND_INTRO');
   await primary(/Prüfung 1: Schnellschätzung/, 'CHALLENGE_INTRO');
   await primary(/Prüfung starten/, 'CHALLENGE_ACTIVE');

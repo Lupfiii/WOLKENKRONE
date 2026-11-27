@@ -43,8 +43,10 @@ Die große Schaltfläche **„Weiter: …“** führt immer zum nächsten sinnvo
 | Regie-Laptop abgestürzt | Auf beliebigem Gerät anmelden → Raum öffnen. Spielstand, Protokoll und Timer laufen weiter. |
 | Person stört | Spieler → **Entfernen** (kann nichts mehr eingeben). „Zulassen“ macht es rückgängig. |
 | Zeit drängt | Show-Steuerung → **Zur Siegerehrung springen** (aktueller Punktestand zählt). |
+| Zwischenstand, Karte oder Pausenbild zeigen | **Szene einblenden** → *Zwischenstand*, *Weltkarte* oder *Logo / Pausenbild* (auch während der Pause). Ein zweiter Klick oder **Ausblenden** beendet die Einblendung; das nächste „Weiter“ ebenfalls. |
+| Spielstand sichern | Show-Steuerung → **Spielstand sichern (JSON)**: lädt Spielstand, Spieler und Revision als Datei herunter (Nachweis bei Streitfällen, Backup vor riskanten Eingriffen). |
 | Internet fällt aus | Geräte zeigen „Verbindung wird wiederhergestellt“; Firebase synchronisiert automatisch nach. Für Orte ohne Internet: lokaler Emulator-Betrieb (README). |
 
 ## Nach der Show
 
-„Neue Show im Raum“ startet erneut mit denselben Spielern; „Raum schließen“ löscht alle Daten des Raums. Eigene Inhalte über „Show bearbeiten → JSON exportieren/als Vorlage speichern“ sichern.
+„Neue Show im Raum“ startet erneut mit denselben Spielern; „Raum schließen“ löscht alle Daten des Raums – vorher bei Bedarf **Spielstand sichern (JSON)**. Eigene Inhalte über „Show bearbeiten → JSON exportieren/als Vorlage speichern“ sichern.

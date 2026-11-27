@@ -247,6 +247,8 @@ export const gameStateSchema = z.object({
   audio: audioSchema,
   lobbyLocked: z.boolean(),
   lastCommand: z.object({ id: z.string(), type: z.string(), at: z.number() }).optional(),
+  /** Von der Regie eingeblendete Zusatzszene über dem laufenden Bild (endet beim nächsten Phasenwechsel). */
+  overlay: z.enum(['standings', 'map', 'logo']).optional(),
   /** Revision, mit der die aktuelle Show begonnen hat (Undo geht nie davor zurück). */
   epoch: z.number().int().optional(),
   /** Gesetzt nach „Rückgängig“: Revision des wiederhergestellten Stands (für mehrfaches Undo). */
@@ -285,6 +287,7 @@ export const commandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('audio.set'), audio: audioSchema.partial() }),
   z.object({ type: z.literal('fx.cue'), cue: z.enum(['fanfare', 'drumroll', 'applause', 'gong', 'whoosh', 'sparkle']) }),
   z.object({ type: z.literal('show.finish') }),
+  z.object({ type: z.literal('scene.overlay'), overlay: z.enum(['none', 'standings', 'map', 'logo']) }),
 ]);
 export type Command = z.infer<typeof commandSchema>;
 export type CommandType = Command['type'];
