@@ -32,7 +32,7 @@ export interface PublicChallenge {
   locked?: Partial<Record<TeamId, true>>;
   question?: { index: number; count: number; prompt: string; options?: string[]; unit?: string; min?: number; max?: number };
   buzzWinner?: BuzzClaim;
-  reveal?: { correct?: number; answer?: string; numeric?: number; unit?: string; explanation?: string; winner: TeamId | null;
+  reveal?: { correct?: number; answer?: string; numeric?: number; unit?: string; explanation?: string; tally?: number[]; majority?: number[]; winner: TeamId | null;
     perTeam: Partial<Record<TeamId, { correct: number; total: number; value?: number; delta?: number }>> };
   scores: Partial<Record<TeamId, number>>;
   oracle: Partial<Record<TeamId, number[]>>;
@@ -120,7 +120,7 @@ export function toPublic(state: GameState): PublicState {
       const question = current.questions[c.qIndex];
       challenge.question = {
         index: c.qIndex, count: current.questions.length, prompt: question.prompt,
-        ...(current.kind === 'quiz' ? { options: current.questions[c.qIndex].options } : {}),
+        ...(current.kind === 'quiz' || current.kind === 'vote' ? { options: current.questions[c.qIndex].options } : {}),
         ...(current.kind === 'estimate' ? (() => {
           const estimate = current.questions[c.qIndex];
           return { ...(estimate.unit ? { unit: estimate.unit } : {}), ...(estimate.min !== undefined ? { min: estimate.min } : {}), ...(estimate.max !== undefined ? { max: estimate.max } : {}) };
@@ -137,6 +137,9 @@ export function toPublic(state: GameState): PublicState {
           const question = current.questions[c.qIndex];
           reveal.numeric = question.answer;
           if (question.unit) reveal.unit = question.unit;
+        } else if (current.kind === 'vote') {
+          reveal.tally = result?.tally ?? current.questions[c.qIndex].options.map(() => 0);
+          reveal.majority = result?.majority ?? [];
         } else reveal.answer = current.questions[c.qIndex].answer;
         challenge.reveal = reveal;
       }

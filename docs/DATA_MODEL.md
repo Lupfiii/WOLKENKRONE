@@ -35,4 +35,5 @@ rooms/{CODE}/
 | Punkte genau einmal | Punkte werden aus Eroberungen + Korrekturen abgeleitet, nie inkrementell gespeichert |
 | Joker einmalig | Verbrauch im Host-Zustand; Anfrage nur bei offenem Fenster (Regel + Engine) |
 | Antworten/Buzzer einmalig | `!data.exists()` je Slot; neue Slot-Schlüssel je Frage/Runde (aus der Befehls-ID) |
+| Mehrheitsfrage | Stimmen nutzen dieselben Antwort-Slots (`v` = Optionsindex); die Auszählung (`tally`, `majority`) entsteht erst bei der Auflösung im Host und steht dann in `questionResults` bzw. `public/challenge/reveal` |
 | Datenschutz | Antworten nur für Host und Absender lesbar; keine Lösungen in `public` vor Auflösung |

@@ -210,12 +210,14 @@ export function ChallengeScene({ state, now, code, players }: SceneProps) {
             <b>{optionLetter(index)}</b><span>{option}</span>
           </li>)}
         </ol>}
+        {challenge.kind === 'vote' && question?.options && <VoteOptions options={question.options} tally={reveal?.tally} majority={reveal?.majority} />}
+        {challenge.kind === 'vote' && !reveal && <p className="tv-vote-hint"><Icon name="group" size={34} /> Geheim abstimmen – die Mehrheit im Raum zählt</p>}
         {challenge.kind === 'estimate' && !reveal && <p className="tv-estimate-hint"><Icon name="target" size={40} /> Schätzt auf euren Smartphones{question?.unit ? ` (in ${question.unit})` : ''}</p>}
         {challenge.kind === 'buzzer' && !reveal && <BuzzerState state={state} />}
         {reveal && <Reveal state={state} />}
       </div>}
       {challenge.kind !== 'challenge' && <div className="tv-progress">
-        {challenge.akey && !reveal && <span className="tv-answered"><Icon name="group" size={34} /> <b className="wk-num">{answered}</b> / {total} geantwortet</span>}
+        {challenge.akey && !reveal && <span className="tv-answered"><Icon name="group" size={34} /> <b className="wk-num">{answered}</b> / {total} {challenge.kind === 'vote' ? 'abgestimmt' : 'geantwortet'}</span>}
         {challenge.kind === 'buzzer' && <span className="tv-answered"><Icon name="target" size={34} /> Ziel: {trial.target} Treffer</span>}
       </div>}
       {challenge.kind !== 'challenge' && challenge.stage !== 'revealed' && challenge.stage !== 'buzzed' && <TimerBar fraction={timer.fraction} seconds={timer.seconds} urgent={urgent} paused={state.timer.status === 'paused'} />}
@@ -248,6 +250,22 @@ function BuzzerState({ state }: { state: PublicState }) {
   </div>;
 }
 
+/** Optionen der Mehrheitsfrage; nach der Auszählung mit Stimmenbalken und hervorgehobener Mehrheit. */
+function VoteOptions({ options, tally, majority = [] }: { options: string[]; tally?: number[]; majority?: number[] }) {
+  const total = tally?.reduce((sum, count) => sum + count, 0) ?? 0;
+  return <ol className={cx('tv-options tv-options--vote', tally && 'is-counted')}>
+    {options.map((option, index) => {
+      const count = tally?.[index] ?? 0;
+      const share = total ? count / total : 0;
+      return <li key={index} className={cx(tally && (majority.includes(index) ? 'is-majority' : 'is-minority'))} style={{ '--share': share, '--delay': `${index * 0.18}s` } as Style}>
+        {tally && <i className="tv-options__bar" aria-hidden="true" />}
+        <b>{optionLetter(index)}</b><span>{option}</span>
+        {tally && <em className="wk-num">{count} · {Math.round(share * 100)} %</em>}
+      </li>;
+    })}
+  </ol>;
+}
+
 function Reveal({ state }: { state: PublicState }) {
   const challenge = state.challenge!;
   const reveal = challenge.reveal!;
@@ -261,6 +279,7 @@ function Reveal({ state }: { state: PublicState }) {
       return <div key={id} className={cx('tv-reveal__team', reveal.winner === id && 'is-winner')} style={teamStyle(team.color)}>
         <TeamCrest crest={team.crest} color={team.color} size={40} /><span>{team.name}</span>
         {entry && reveal.correct !== undefined && <b className="wk-num">{entry.correct}/{entry.total} richtig</b>}
+        {entry && reveal.tally && <b className="wk-num">{entry.correct}/{entry.total} mit der Mehrheit</b>}
         {entry?.value !== undefined && <b className="wk-num">Median {formatNumber(entry.value)} · ±{formatNumber(entry.delta ?? 0)}</b>}
         {entry && reveal.numeric !== undefined && entry.value === undefined && <b>keine Schätzung</b>}
       </div>;

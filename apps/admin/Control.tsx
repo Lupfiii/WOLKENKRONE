@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { QRCodeSVG } from 'qrcode.react';
-import type { GameState, TeamId } from '../../packages/contracts/index.js';
+import type { GameState, TeamId, Trial } from '../../packages/contracts/index.js';
 import { currentIsland, currentTrial, islandOutcome, nextAction, scores, toPublic } from '../../packages/core/index.js';
 import type { HostRuntime } from '../../packages/net/host.js';
 import { Button, Check, Icon, Panel, Pips, TeamCrest, cx, useUi, type Style } from '../../packages/ui/index.js';
@@ -216,10 +216,22 @@ function Crib({ state }: { state: GameState }) {
   return <div className="desk-crib">
     <p className="wk-eyebrow">Frage {challenge.qIndex + 1} von {trial.questions.length} · nur für die Regie</p>
     <p className="wk-serif">{question.prompt}</p>
-    <p className="desk-crib__answer"><Icon name="key" size={16} /> {trial.kind === 'quiz' ? `${optionLetter(trial.questions[challenge.qIndex].correct)} · ${trial.questions[challenge.qIndex].options[trial.questions[challenge.qIndex].correct]}`
-      : trial.kind === 'estimate' ? `${formatNumber(trial.questions[challenge.qIndex].answer)} ${trial.questions[challenge.qIndex].unit ?? ''}` : trial.questions[challenge.qIndex].answer}</p>
+    <p className="desk-crib__answer"><Icon name="key" size={16} /> {cribAnswer(trial, challenge.qIndex)}</p>
+    {trial.kind === 'vote' && challenge.stage === 'revealed' && (() => {
+      const result = challenge.questionResults.find(item => item.qIndex === challenge.qIndex);
+      return result?.tally ? <p className="wk-muted">Stimmen: {trial.questions[challenge.qIndex].options.map((option, index) => `${optionLetter(index)} ${result.tally![index] ?? 0}`).join(' · ')}</p> : null;
+    })()}
     {challenge.questionResults.length > 0 && <p className="wk-muted">Bisher: {challenge.questionResults.map(result => result.winner ? state.project.teams.find(team => team.id === result.winner)?.name : '–').join(' · ')}</p>}
   </div>;
+}
+
+function cribAnswer(trial: Exclude<Trial, { kind: 'challenge' }>, qIndex: number): string {
+  switch (trial.kind) {
+    case 'quiz': { const question = trial.questions[qIndex]; return `${optionLetter(question.correct)} · ${question.options[question.correct]}`; }
+    case 'estimate': { const question = trial.questions[qIndex]; return `${formatNumber(question.answer)} ${question.unit ?? ''}`.trim(); }
+    case 'buzzer': return trial.questions[qIndex].answer;
+    case 'vote': return 'Keine feste Lösung – die Mehrheit der Stimmen gilt als richtig.';
+  }
 }
 
 function ResultControls({ state, runtime, act, busy, decide }: { state: GameState; runtime: HostRuntime; act: Act; busy: boolean; decide: (winner: TeamId | null) => void }) {

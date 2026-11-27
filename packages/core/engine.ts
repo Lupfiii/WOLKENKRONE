@@ -114,8 +114,9 @@ export function jokerWindow(state: GameState, teamId: TeamId): Record<JokerId, b
   const active = state.phase === 'CHALLENGE_ACTIVE' && challenge !== undefined;
   const trial = state.phase === 'LOBBY' ? undefined : currentTrial(state);
   open.time = left.time > 0 && active && challenge!.stage === 'open' && state.timer.status !== 'idle';
+  // Bei der Mehrheitsfrage gibt es nichts vorherzusagen – dort bleibt das Orakel geschlossen.
   open.oracle = left.oracle > 0 && active && challenge!.stage === 'open' && !(teamId in challenge!.oracle) && !(teamId in challenge!.hints) &&
-    (trial?.kind !== 'quiz' || (trial.questions[challenge!.qIndex]?.options.length ?? 0) > 2);
+    trial?.kind !== 'vote' && (trial?.kind !== 'quiz' || (trial.questions[challenge!.qIndex]?.options.length ?? 0) > 2);
   const last = activeResults(state).at(-1);
   open.second = left.second > 0 && state.phase === 'CHALLENGE_RESULT' && !state.tiebreak && !!last?.winner && last.winner !== teamId;
   open.double = left.double > 0 && state.phase === 'ISLAND_INTRO' && !state.tiebreak &&
@@ -155,9 +156,9 @@ export function nextAction(state: GameState): NextAction | null {
       const trial = currentTrial(state);
       switch (challenge.stage) {
         case 'ready': return { type: 'question.open', label: 'Frage starten' };
-        case 'open': return { type: 'question.close', label: trial.kind === 'challenge' ? 'Zeit stoppen' : trial.kind === 'buzzer' ? 'Runde ohne Buzzer beenden' : 'Antworten schließen' };
+        case 'open': return { type: 'question.close', label: trial.kind === 'challenge' ? 'Zeit stoppen' : trial.kind === 'buzzer' ? 'Runde ohne Buzzer beenden' : trial.kind === 'vote' ? 'Abstimmung schließen' : 'Antworten schließen' };
         case 'buzzed': return null;
-        case 'closed': return trial.kind === 'challenge' ? null : { type: 'question.reveal', label: 'Auflösen' };
+        case 'closed': return trial.kind === 'challenge' ? null : { type: 'question.reveal', label: trial.kind === 'vote' ? 'Stimmen auszählen' : 'Auflösen' };
         case 'revealed': return trial.kind !== 'challenge' && hasNextQuestion(state)
           ? { type: 'question.next', label: 'Nächste Frage' } : { type: 'trial.finish', label: 'Prüfungsergebnis zeigen' };
       }
@@ -240,7 +241,7 @@ export function apply(previous: GameState, command: Command, ctx: Ctx): GameStat
       if (trial.kind === 'challenge') fail('KIND', 'Live-Challenges werden über den Sieger entschieden.');
       if (challenge.stage === 'open') { challenge.stage = 'closed'; challenge.closedAt = ctx.now; stopTimer(state, ctx); }
       if (challenge.stage !== 'closed') fail('STAGE', 'Erst die Antwortrunde schließen.');
-      if (trial.kind === 'quiz' || trial.kind === 'estimate') evaluate(state, trial, challenge, command.answers, command.teamSizes);
+      if (trial.kind === 'quiz' || trial.kind === 'estimate' || trial.kind === 'vote') evaluate(state, trial, challenge, command.answers, command.teamSizes);
       challenge.stage = 'revealed';
       fx('reveal');
       break;
@@ -296,8 +297,8 @@ export function apply(previous: GameState, command: Command, ctx: Ctx): GameStat
       if (trial.kind === 'challenge') fail('KIND', 'Bei Live-Challenges den Sieger festlegen.');
       if (challenge.stage !== 'revealed' || hasNextQuestion(state)) fail('STAGE', 'Es stehen noch Fragen aus.');
       let winner = uniqueLeader(challenge.scores, teamIds(state));
-      if (!winner && trial.kind === 'quiz') {
-        // Gleichstand bei Fragenpunkten → Summe der Trefferquoten entscheidet.
+      if (!winner && (trial.kind === 'quiz' || trial.kind === 'vote')) {
+        // Gleichstand bei Fragenpunkten → Summe der Treffer-/Mehrheitsquoten entscheidet.
         const ratio: Partial<Record<TeamId, number>> = {};
         for (const id of teamIds(state)) ratio[id] = challenge.questionResults.reduce((sum, result) => {
           const entry = result.perTeam[id];
@@ -512,7 +513,7 @@ function openQuestion(state: GameState, ctx: Ctx, key: KeyFn, fx: FxFn) {
   challenge.oracle = {};
   challenge.hints = {};
   if (trial.kind === 'buzzer') { challenge.buzzKey = key('b'); delete challenge.questionKey; }
-  else if (trial.kind === 'quiz' || trial.kind === 'estimate') { challenge.questionKey = key('q'); delete challenge.buzzKey; }
+  else if (trial.kind === 'quiz' || trial.kind === 'estimate' || trial.kind === 'vote') { challenge.questionKey = key('q'); delete challenge.buzzKey; }
   else { delete challenge.questionKey; delete challenge.buzzKey; }
   state.timer = { status: 'running', endsAt: startsAt + duration, remainingMs: duration, durationMs: duration };
   fx('countdown');
@@ -534,8 +535,8 @@ function median(values: number[]) {
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
-/** Wertet Quiz-/Schätzfragen aus. Nur Antworten bis zum Schließen zählen; je Spieler zählt die erste Antwort. */
-function evaluate(state: GameState, trial: Extract<Trial, { kind: 'quiz' | 'estimate' }>, challenge: Challenge,
+/** Wertet Quiz-, Schätz- und Mehrheitsfragen aus. Nur Antworten bis zum Schließen zählen; je Spieler zählt die erste Antwort. */
+function evaluate(state: GameState, trial: Extract<Trial, { kind: 'quiz' | 'estimate' | 'vote' }>, challenge: Challenge,
   answers: AnswerInput[], teamSizes: Partial<Record<TeamId, number>>) {
   const deadline = (challenge.closedAt ?? Infinity) + 500;
   const seen = new Set<string>();
@@ -546,7 +547,25 @@ function evaluate(state: GameState, trial: Extract<Trial, { kind: 'quiz' | 'esti
   });
   const perTeam: Challenge['questionResults'][number]['perTeam'] = {};
   let winner: TeamId | null;
-  if (trial.kind === 'quiz') {
+  let vote: { tally: number[]; majority: number[] } | undefined;
+  if (trial.kind === 'vote') {
+    // Die Mehrheit aller gültigen Stimmen ist „richtig“; bei Gleichstand zählen alle gleichauf liegenden Optionen.
+    const question = trial.questions[challenge.qIndex];
+    const ballots = valid.filter(answer => Number.isInteger(answer.value) && answer.value >= 0 && answer.value < question.options.length);
+    const tally = question.options.map((_, index) => ballots.filter(answer => answer.value === index).length);
+    const top = Math.max(...tally);
+    const majority = top > 0 ? tally.flatMap((count, index) => count === top ? [index] : []) : [];
+    const ratio: Partial<Record<TeamId, number>> = {};
+    for (const id of teamIds(state)) {
+      const own = ballots.filter(answer => answer.teamId === id);
+      const correct = own.filter(answer => majority.includes(answer.value)).length;
+      const total = Math.max(teamSizes[id] ?? 0, own.length);
+      perTeam[id] = { correct, total };
+      ratio[id] = total > 0 ? correct / total : 0;
+    }
+    winner = Object.values(ratio).some(value => (value ?? 0) > 0) ? uniqueLeader(ratio, teamIds(state)) : null;
+    vote = { tally, majority };
+  } else if (trial.kind === 'quiz') {
     const question = trial.questions[challenge.qIndex];
     const ratio: Partial<Record<TeamId, number>> = {};
     for (const id of teamIds(state)) {
@@ -570,7 +589,7 @@ function evaluate(state: GameState, trial: Extract<Trial, { kind: 'quiz' | 'esti
     winner = uniqueLeader(delta, teamIds(state), true);
   }
   if (winner) challenge.scores[winner] = (challenge.scores[winner] ?? 0) + 1;
-  challenge.questionResults.push({ qIndex: challenge.qIndex, winner, perTeam });
+  challenge.questionResults.push({ qIndex: challenge.qIndex, winner, perTeam, ...vote });
 }
 
 function recordResult(state: GameState, winner: TeamId | null, decidedBy: TrialResult['decidedBy'], fx: FxFn) {

@@ -30,6 +30,7 @@ Pause ist ein übergeordnetes Flag: sperrt Spielbefehle und Eingaben, friert Tim
 | Buzzer | erster Druck (serverseitig atomar) | Regie wertet richtig (+1) / falsch (Team gesperrt, Buzzer öffnet für andere) | zuerst `target` Treffer bzw. mehr Treffer |
 | Schätzen | Zahl je Person | Median des Teams, geringste Abweichung gewinnt | mehr Fragenpunkte |
 | Live-Challenge | – (vor Ort) | – | Regie entscheidet |
+| Mehrheitsfrage | Stimme A–D je Person (einmalig, geheim, ohne Absprache) | Die Mehrheit **aller** gültigen Stimmen gilt als richtig (Gleichstand: alle gleichauf liegenden Optionen); höherer Anteil an Mehrheitsstimmen im Team gewinnt; gleich oder keine Stimmen → kein Punkt | wie Quiz |
 
 Aktive Teammitglieder = nicht entfernt und online oder mit Antwort. Späte Antworten (nach Schließen) zählen nicht; die Regeln lehnen Antworten nach Fristende ab.
 
@@ -64,4 +65,6 @@ Fragen sind thematisch je Reich und auf Richtigkeit geprüft; Live-Challenges br
 
 ## Offene Gestaltungsentscheidungen (konfigurierbare Defaults)
 
-Nicht-lineare Gebietsauswahl durch Spieler, Abstimmungen als eigener Spieltyp, Moderatorfigur/Stimme, mehr als zwei Teams in der Inszenierung (Engine unterstützt bis vier).
+Nicht-lineare Gebietsauswahl durch Spieler (ändert die beschlossene feste Inselreihenfolge – nur nach Freigabe des Auftraggebers), Moderatorfigur/Stimme, mehr als zwei Teams in der Inszenierung (Engine unterstützt bis vier).
+
+Die **Mehrheitsfrage** (`kind: "vote"`) steht seit 27.11.2026 für eigene Shows zur Verfügung (JSON-Import/Vorlage); die Standardvorlagen bleiben unverändert, die Testshow nutzt sie als dritte Finalprüfung. Das Orakel ist bei Mehrheitsfragen nicht einsetzbar (es gibt keine vorab bekannte Lösung). Bei sehr ungleichen Teamgrößen hat das größere Team mehr Einfluss auf die Mehrheit – Teams daher ausgeglichen besetzen.

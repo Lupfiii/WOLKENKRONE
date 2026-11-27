@@ -24,8 +24,12 @@ export function normalizePublic(value: PublicState): PublicState {
   for (const team of Object.values(teams)) if (team) { team.captured ??= []; team.jokers ??= {} as never; }
   if (value.challenge) {
     value.challenge.scores ??= {}; value.challenge.oracle ??= {}; value.challenge.hints ??= {}; value.challenge.history ??= [];
-    if (value.challenge.question) value.challenge.question.options ??= value.challenge.kind === 'quiz' ? [] : undefined;
-    if (value.challenge.reveal) value.challenge.reveal.perTeam ??= {};
+    const withOptions = value.challenge.kind === 'quiz' || value.challenge.kind === 'vote';
+    if (value.challenge.question) value.challenge.question.options ??= withOptions ? [] : undefined;
+    if (value.challenge.reveal) {
+      value.challenge.reveal.perTeam ??= {};
+      if (value.challenge.kind === 'vote') { value.challenge.reveal.tally ??= []; value.challenge.reveal.majority ??= []; }
+    }
   }
   if (value.trial) { value.trial.wins ??= {}; value.trial.results ??= []; }
   return { ...value, teams, islands: value.islands ?? [], fx: value.fx ?? [], pendingJokers: value.pendingJokers ?? [], jokerDefs: value.jokerDefs ?? [], ranking: value.ranking ?? [], teamOrder: value.teamOrder ?? [] };

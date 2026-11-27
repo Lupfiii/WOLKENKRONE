@@ -123,3 +123,12 @@
 .play-offline { position: fixed; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 90; padding: 10px 14px; text-align: center;
   background: #3a1410f2; border: 1px solid var(--wk-danger); color: #ffd9cf; font-size: .9rem; }
 @media (max-width: 360px) { .play-question { font-size: 1.05rem; } .play-option { min-height: 58px; font-size: .98rem; } .play-jokers__grid { grid-template-columns: repeat(2, 1fr); } }
+
+/* Mehrheitsfrage: Auszählung */
+.play-tally { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.play-tally li { position: relative; display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; overflow: hidden; isolation: isolate; border: 1px solid var(--wk-line); background: #0006; }
+.play-tally li i { position: absolute; inset: 0; z-index: -1; transform-origin: left center; transform: scaleX(var(--share)); background: #f0c66a33; transition: transform .8s var(--wk-ease-out); }
+.play-tally li.is-majority { border-color: var(--wk-gold-1); }
+.play-tally li.is-majority i { background: #f0c66a66; }
+.play-tally li.is-mine span::after { content: ' · deine Stimme'; color: var(--wk-text-muted); font-size: .85em; }
+.play-tally b { font-family: var(--wk-font-display); color: var(--wk-gold-0); }

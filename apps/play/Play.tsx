@@ -311,11 +311,12 @@ function Active({ state, code, uid, teamId, name, team, now }: ControllerProps &
       {question && <p className="wk-serif play-question">{question.prompt}</p>}
       {reveal.correct !== undefined && question?.options && <p className="play-solution">Richtig: <strong>{optionLetter(reveal.correct)} · {question.options[reveal.correct]}</strong>
         {answered !== null && answered !== undefined && <span className={answered === reveal.correct ? 'is-right' : 'is-wrong'}>{answered === reveal.correct ? ' – du lagst richtig!' : ' – leider daneben.'}</span>}</p>}
+      {reveal.tally && question?.options && <VoteResult tally={reveal.tally} majority={reveal.majority ?? []} options={question.options} mine={answered ?? null} />}
       {reveal.numeric !== undefined && <p className="play-solution">Lösung: <strong>{formatNumber(reveal.numeric)} {reveal.unit ?? ''}</strong>
         {own?.value !== undefined && <span> · euer Median {formatNumber(own.value)}</span>}</p>}
       {reveal.answer && <p className="play-solution">Antwort: <strong>{reveal.answer}</strong></p>}
       {reveal.explanation && <p className="wk-muted">{reveal.explanation}</p>}
-      {own && reveal.correct !== undefined && <Bar value={own.total ? own.correct / own.total : 0} label="Trefferquote eures Teams" />}
+      {own && (reveal.correct !== undefined || reveal.tally) && <Bar value={own.total ? own.correct / own.total : 0} label={reveal.tally ? 'Mehrheitsquote eures Teams' : 'Trefferquote eures Teams'} />}
     </Panel>;
   }
 
@@ -335,6 +336,22 @@ function Active({ state, code, uid, teamId, name, team, now }: ControllerProps &
       </div>
       {answered !== null && answered !== undefined ? <p className="play-status"><Icon name="check" size={18} /> Antwort gesendet – warte auf die Auflösung.</p>
         : !challenge.open ? <p className="play-status">Die Antwortzeit ist vorbei.</p> : null}
+    </Panel>;
+    case 'vote': return <Panel variant="header" title={trial.title} icon="group" className="play-card">
+      {header}
+      <p className="wk-serif play-question">{question?.prompt}</p>
+      <p className="play-hint"><Icon name="group" size={18} /> Geheim und ohne Absprache – die Mehrheit im Raum zählt.</p>
+      <div className="play-options" role="group" aria-label="Abstimmung">
+        {question?.options?.map((option, index) => {
+          const chosen = answered === index;
+          return <button type="button" key={index} className={cx('play-option', chosen && 'is-chosen')}
+            disabled={answered !== null && answered !== undefined || !challenge.open || busy} onClick={() => void send(index)}>
+            <b>{optionLetter(index)}</b><span>{option}</span>{chosen && <Icon name="check" size={20} />}
+          </button>;
+        })}
+      </div>
+      {answered !== null && answered !== undefined ? <p className="play-status"><Icon name="check" size={18} /> Stimme abgegeben – warte auf die Auszählung.</p>
+        : !challenge.open ? <p className="play-status">Die Abstimmung ist geschlossen.</p> : null}
     </Panel>;
     case 'estimate': return <Panel variant="header" title={trial.title} icon="target" className="play-card">
       {header}
@@ -375,6 +392,20 @@ function Active({ state, code, uid, teamId, name, team, now }: ControllerProps &
     </Panel>;
   }
   return <Panel className="play-card">{team.name}</Panel>;
+}
+
+/** Auszählung der Mehrheitsfrage auf dem Smartphone. */
+function VoteResult({ tally, majority, options, mine }: { tally: number[]; majority: number[]; options: string[]; mine: number | null }) {
+  const total = tally.reduce((sum, count) => sum + count, 0);
+  if (!total) return <p className="play-solution">Es wurden keine Stimmen abgegeben.</p>;
+  return <>
+    <p className="play-solution">Die Mehrheit wählte <strong>{majority.map(index => `${optionLetter(index)} · ${options[index]}`).join(' / ')}</strong>
+      {mine !== null && <span className={majority.includes(mine) ? 'is-right' : 'is-wrong'}>{majority.includes(mine) ? ' – du hast mit der Mehrheit gestimmt!' : ' – du lagst nicht bei der Mehrheit.'}</span>}</p>
+    <ul className="play-tally">{options.map((option, index) => <li key={index} className={cx(majority.includes(index) && 'is-majority', mine === index && 'is-mine')}>
+      <span>{optionLetter(index)} · {option}</span><b className="wk-num">{tally[index] ?? 0}</b>
+      <i style={{ '--share': (tally[index] ?? 0) / total } as Style} />
+    </li>)}</ul>
+  </>;
 }
 
 function TimerOrb({ fraction, seconds, paused }: { fraction: number; seconds: number; paused: boolean }) {

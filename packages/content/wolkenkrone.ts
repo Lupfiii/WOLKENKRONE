@@ -278,8 +278,8 @@ export const testShow: Project = {
         { id: 'zehn', prompt: 'Wie viele Finger haben zwei Hände?', answer: 10, min: 0, max: 100 },
       ] },
       { id: 'c1', kind: 'challenge', title: 'Livechallenge', timeLimitSec: 20, intro: 'Live.', goal: 'Die Spielleitung entscheidet.' },
-      { id: 'q2', kind: 'quiz', title: 'Letzte Frage', timeLimitSec: 15, intro: 'Eine Frage.', questions: [
-        { id: 'woche', prompt: 'Wie viele Tage hat eine Woche?', options: ['Fünf', 'Sechs', 'Sieben', 'Acht'], correct: 2 },
+      { id: 'v1', kind: 'vote', title: 'Letzte Abstimmung', timeLimitSec: 15, intro: 'Geheim abstimmen – die Mehrheit zählt.', questions: [
+        { id: 'urlaub', prompt: 'Wohin lieber in den Urlaub?', options: ['Ans Meer', 'In die Berge'] },
       ] },
     ]),
   ],

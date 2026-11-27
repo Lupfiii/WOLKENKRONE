@@ -48,11 +48,16 @@ function winTrial(state: GameState, winner: TeamId): GameState {
       state = run(state, { type: 'buzzer.judge', correct: true });
     } else {
       const question = trial.questions[state.challenge!.qIndex];
-      const good = trial.kind === 'quiz' ? (question as { correct: number }).correct : (question as { answer: number }).answer;
-      const bad = trial.kind === 'quiz' ? (good + 1) % (question as { options: string[] }).options.length : good + 1000;
       clock = Math.max(clock, state.challenge!.startsAt! + 2000); // Antworten kommen erst nach dem Countdown
       state = run(state, { type: 'question.close' });
-      state = run(state, { type: 'question.reveal', answers: answers(state, { [winner]: [good, good], [loser]: [bad, bad] }), teamSizes: { a: 2, b: 2 } });
+      let ballots: Partial<Record<TeamId, number[]>>;
+      if (trial.kind === 'vote') ballots = { [winner]: [0, 0], [loser]: [0, 1] }; // Mehrheit Option 0: 100 % gegen 50 %
+      else {
+        const good = trial.kind === 'quiz' ? (question as { correct: number }).correct : (question as { answer: number }).answer;
+        const bad = trial.kind === 'quiz' ? (good + 1) % (question as { options: string[] }).options.length : good + 1000;
+        ballots = { [winner]: [good, good], [loser]: [bad, bad] };
+      }
+      state = run(state, { type: 'question.reveal', answers: answers(state, ballots), teamSizes: { a: 2, b: 2 } });
     }
     const next = nextAction(state)!;
     if (next.type === 'trial.finish') return run(state, { type: 'trial.finish' });
@@ -146,6 +151,60 @@ test('Quiz: Trefferquote entscheidet, späte und doppelte Antworten zählen nich
   state = run(state, { type: 'trial.finish' });
   assert.equal(state.phase, 'CHALLENGE_RESULT');
   assert.equal(state.results['test-quiz'][0].winner, 'b');
+});
+
+test('Mehrheitsfrage: Mehrheit aller gültigen Stimmen zählt, Gleichstand und leere Runde ohne Punkt', () => {
+  const vote = testShow.islands[2].trials.find(trial => trial.kind === 'vote')!;
+  const show: Project = { ...testShow, islands: [{ ...testShow.islands[0], trials: [vote] }, ...testShow.islands.slice(1)] };
+  const start = () => {
+    let state = createGame(show, 'WKRZNE', clock);
+    for (let i = 0; i < 6; i++) state = advance(state);
+    assert.equal(state.challenge!.kind, 'vote');
+    return state;
+  };
+  let state = start();
+  assert.equal(jokerWindow(state, 'a').oracle, false, 'Kein Orakel bei der Mehrheitsfrage');
+  assert.equal(nextAction(state)!.label, 'Abstimmung schließen');
+  assert.deepEqual(toPublic(state).challenge!.question!.options, ['Ans Meer', 'In die Berge']);
+  state = run(state, { type: 'question.close' });
+  assert.equal(nextAction(state)!.label, 'Stimmen auszählen');
+  const closedAt = state.challenge!.closedAt!;
+  state = run(state, { type: 'question.reveal', teamSizes: { a: 2, b: 3 }, answers: [
+    { uid: 'a1', teamId: 'a', value: 0, at: closedAt - 100 },
+    { uid: 'a2', teamId: 'a', value: 1, at: closedAt - 100 },
+    { uid: 'a2', teamId: 'a', value: 0, at: closedAt - 50 }, // Duplikat zählt nicht
+    { uid: 'b1', teamId: 'b', value: 0, at: closedAt - 100 },
+    { uid: 'b2', teamId: 'b', value: 0, at: closedAt - 100 },
+    { uid: 'b3', teamId: 'b', value: 1, at: closedAt + 5000 }, // nach Schluss
+    { uid: 'b4', teamId: 'b', value: 7, at: closedAt - 100 }, // keine gültige Option
+  ] });
+  const result = state.challenge!.questionResults[0];
+  assert.deepEqual(result.tally, [3, 1]);
+  assert.deepEqual(result.majority, [0]);
+  assert.deepEqual(result.perTeam.a, { correct: 1, total: 2 });
+  assert.deepEqual(result.perTeam.b, { correct: 2, total: 3 });
+  assert.equal(result.winner, 'b', '67 % Mehrheitsstimmen schlagen 50 %');
+  assert.deepEqual(toPublic(state).challenge!.reveal!.tally, [3, 1]);
+  assert.deepEqual(gameStateSchema.parse(rtdb(JSON.parse(JSON.stringify(state)))).challenge!.questionResults[0].tally, [3, 1], 'Auszählung übersteht Firebase');
+  state = run(state, { type: 'trial.finish' });
+  assert.equal(state.results['test-quiz'][0].winner, 'b');
+
+  // Gleichstand der Optionen: alle gleichauf liegenden Optionen gelten als Mehrheit → beide Teams 100 % → kein Punkt.
+  let tie = start();
+  tie = run(tie, { type: 'question.close' });
+  tie = run(tie, { type: 'question.reveal', teamSizes: { a: 1, b: 1 }, answers: [
+    { uid: 'a1', teamId: 'a', value: 0, at: tie.challenge!.closedAt! - 100 },
+    { uid: 'b1', teamId: 'b', value: 1, at: tie.challenge!.closedAt! - 100 },
+  ] });
+  assert.deepEqual(tie.challenge!.questionResults[0].majority, [0, 1]);
+  assert.equal(tie.challenge!.questionResults[0].winner, null);
+
+  // Keine Stimmen: keine Mehrheit, kein Punkt.
+  let empty = start();
+  empty = run(empty, { type: 'question.reveal', teamSizes: { a: 2, b: 2 }, answers: [] });
+  assert.deepEqual(empty.challenge!.questionResults[0].tally, [0, 0]);
+  assert.deepEqual(empty.challenge!.questionResults[0].majority, []);
+  assert.equal(empty.challenge!.questionResults[0].winner, null);
 });
 
 test('Schätzen: Median des Teams, näher dran gewinnt', () => {

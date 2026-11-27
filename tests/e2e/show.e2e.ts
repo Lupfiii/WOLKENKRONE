@@ -290,12 +290,27 @@ try {
   await admin.getByTestId('decide-b').click();
   await confirmDialog(admin, 'Festlegen');
   await until(async () => (await phase()) === 'CHALLENGE_RESULT', 'Live-Challenge entschieden');
-  await primary(/Prüfung 3: Letzte Frage/, 'CHALLENGE_INTRO');
+  // Mehrheitsfrage: 3 Stimmen „Ans Meer“, 1 Stimme „In die Berge“ → Morgenwacht 2/2, Sonnenbund 1/2 mit der Mehrheit.
+  await primary(/Prüfung 3: Letzte Abstimmung/, 'CHALLENGE_INTRO');
   await primary(/Prüfung starten/, 'CHALLENGE_ACTIVE');
-  await answer('Ada', 'Sieben'); await answer('Cleo', 'Sieben'); await answer('Ben', 'Sechs'); await answer('Dario', 'Acht');
-  await primary(/Antworten schließen/);
-  await primary(/Auflösen/);
+  const vote = async (name: string, option: string) => {
+    const button = phones[name].getByRole('button', { name: new RegExp(option) });
+    await button.waitFor({ timeout: 10_000 });
+    await until(() => button.isEnabled(), `${name} kann abstimmen`);
+    await button.click();
+    await phones[name].getByText(/Stimme abgegeben/).waitFor();
+  };
+  await vote('Ada', 'Ans Meer'); await vote('Cleo', 'Ans Meer'); await vote('Ben', 'Ans Meer'); await vote('Dario', 'In die Berge');
+  await until(async () => /4/.test((await tv.locator('.tv-answered').first().textContent()) ?? ''), 'TV zählt 4 Stimmen');
+  await primary(/Abstimmung schließen/);
+  await primary(/Stimmen auszählen/);
+  await tv.locator('.tv-options--vote li.is-majority').waitFor();
+  assert.deepEqual(await db<number[]>(`rooms/${code}/public/challenge/reveal/tally`), [3, 1], 'Auszählung 3 : 1');
+  await phones.Ada.getByText(/mit der Mehrheit gestimmt/).waitFor();
+  await phones.Dario.getByText(/nicht bei der Mehrheit/).waitFor();
+  await snap(tv, 'e2e-16b-tv-vote', 1800); await snap(phones.Dario, 'e2e-16b-phone-vote');
   await primary(/Prüfungsergebnis zeigen/, 'CHALLENGE_RESULT');
+  log('Mehrheitsfrage ausgezählt (3 : 1)');
   await primary(/Testzitadelle erobern/, 'TERRITORY_CAPTURE');
   await primary(/Belohnung öffnen/, 'REWARD');
   const scores = { a: await db<number>(`rooms/${code}/public/teams/a/score`), b: await db<number>(`rooms/${code}/public/teams/b/score`) };

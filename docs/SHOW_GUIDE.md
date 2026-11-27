@@ -24,6 +24,7 @@ Die große Schaltfläche **„Weiter: …“** führt immer zum nächsten sinnvo
    - *Quiz/Schätzen:* Antworten kommen auf den Smartphones; Zähler „x / y geantwortet“. „Antworten schließen“ (oder Zeitablauf) → **Auflösen** → nächste Frage → **Prüfungsergebnis zeigen**.
    - *Buzzer:* Frage vorlesen (Spickzettel zeigt Frage und Lösung). Wer zuerst drückt, erscheint groß auf dem TV → **Richtig** / **Falsch** (Falsch sperrt das Team, der Buzzer öffnet für die anderen).
    - *Live-Challenge:* Timer läuft auf dem TV; danach Sieger-Team anklicken.
+   - *Mehrheitsfrage:* Alle stimmen geheim und **ohne Absprache** ab. „Abstimmung schließen“ → **Stimmen auszählen**: Das TV zeigt die Stimmverteilung, die Mehrheit gilt als richtig.
    - Joker *Zeitkristall* und *Orakel* können Teams während offener Runden anfragen.
 5. **Ergebnis** – bei Bedarf „Korrektur: Team …“. Verlierer können die *Zweite Chance* anfragen.
 6. **Eroberung → Belohnung** – Flagge, Truhe, Punkte.

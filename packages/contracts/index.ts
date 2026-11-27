@@ -41,6 +41,9 @@ export const estimateQuestionSchema = z.object({
   min: z.number().finite().optional(), max: z.number().finite().optional(),
 });
 
+/** Mehrheitsfrage: keine feste Lösung – die Mehrheit aller abgegebenen Stimmen gilt als richtig. */
+export const voteQuestionSchema = z.object({ id: slug, prompt: text(240), options: z.array(text(90)).min(2).max(4) });
+
 const trialBase = {
   id: slug, title: text(48), intro: z.string().trim().max(420),
   timeLimitSec: z.number().int().min(5).max(900),
@@ -50,10 +53,11 @@ export const trialSchema = z.discriminatedUnion('kind', [
   z.object({ ...trialBase, kind: z.literal('buzzer'), questions: z.array(buzzerQuestionSchema).min(1).max(15), target: z.number().int().min(1).max(10) }),
   z.object({ ...trialBase, kind: z.literal('estimate'), questions: z.array(estimateQuestionSchema).min(1).max(5) }),
   z.object({ ...trialBase, kind: z.literal('challenge'), goal: text(240) }),
+  z.object({ ...trialBase, kind: z.literal('vote'), questions: z.array(voteQuestionSchema).min(1).max(10) }),
 ]);
 export type Trial = z.infer<typeof trialSchema>;
 export type TrialKind = Trial['kind'];
-export const TRIAL_KINDS: readonly TrialKind[] = ['quiz', 'buzzer', 'estimate', 'challenge'];
+export const TRIAL_KINDS: readonly TrialKind[] = ['quiz', 'buzzer', 'estimate', 'challenge', 'vote'];
 
 export const islandSchema = z.object({
   id: slug, name: text(40), realm: realmSchema, chest: chestSchema,
@@ -166,6 +170,9 @@ export const questionResultSchema = z.object({
   qIndex: z.number().int().nonnegative(),
   winner: teamIdSchema.nullable().default(null),
   perTeam: teamRecord(z.object({ correct: z.number(), total: z.number(), value: z.number().optional(), delta: z.number().optional() })).default({}),
+  /** Nur Mehrheitsfrage: Stimmen je Option und die Mehrheitsoption(en). */
+  tally: z.array(z.number().int().nonnegative()).max(4).optional(),
+  majority: z.array(z.number().int().min(0).max(3)).max(4).optional(),
 });
 export type QuestionResult = z.infer<typeof questionResultSchema>;
 
@@ -174,7 +181,7 @@ export type BuzzClaim = z.infer<typeof buzzClaimSchema>;
 
 export const challengeSchema = z.object({
   key: z.string().regex(/^[a-z0-9-]{4,40}$/),
-  kind: z.enum(['quiz', 'buzzer', 'estimate', 'challenge']),
+  kind: z.enum(['quiz', 'buzzer', 'estimate', 'challenge', 'vote']),
   attempt: z.number().int().min(1),
   qIndex: z.number().int().nonnegative(),
   stage: stageSchema,
