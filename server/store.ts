@@ -6,7 +6,11 @@ import { projectSchema, sessionSchema, teamId } from '../packages/contracts/inde
 import { createSession } from '../packages/core/index.js';
 
 export const newId = () => randomBytes(16).toString('hex');
-export const newCode = () => String(randomInt(100000, 1000000));
+export function newCode(previous?: string): string {
+  let code: string;
+  do { code = String(randomInt(100000, 1000000)); } while (code === previous);
+  return code;
+}
 const storageSchema = z.object({
   version: z.literal(1), projects: z.array(projectSchema).min(1),
   session: sessionSchema, code: z.string().length(6),

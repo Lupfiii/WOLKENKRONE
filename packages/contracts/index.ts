@@ -51,6 +51,7 @@ export const viewSchema = z.object({
   version: z.literal(1), session: sessionSchema,
   scores: z.object({ a: z.number(), b: z.number() }),
   role: z.enum(['viewer', 'operator', 'player']),
+  lanAddresses: z.array(z.string().ip({version: "v4"})).optional(),
   projects: z.array(projectSchema).optional(), joinCode: z.string().length(6).optional(),
   player: z.object({ name, team: teamId, ready: z.boolean() }).optional(),
 });
@@ -61,7 +62,7 @@ const commandPayload = z.discriminatedUnion('type', [
   z.object({ type: z.literal('repeat') }),
   z.object({ type: z.literal('ready'), value: z.boolean() }),
   z.object({ type: z.literal('save'), project: projectSchema }),
-  z.object({ type: z.literal('new'), projectId: id }),
+  z.object({ type: z.literal('new'), projectId: id.optional(), confirmed: z.literal(true).optional() }),
   z.object({ type: z.literal('join'), name, team: teamId, code: z.string().length(6) }),
 ]);
 export const commandSchema = z.object({

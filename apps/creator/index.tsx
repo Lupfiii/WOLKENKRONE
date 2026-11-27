@@ -58,10 +58,10 @@ export function Creator({ live }: { live: Live }) {
         </fieldset>
         <div className="actions">
           <button className="primary" disabled={!editable}>Vorlage speichern</button>
-          <button type="button" disabled={!editable || !projects.some(item => item.id === project.id) || !['lobby', 'end'].includes(live.view.session.phase)}
+          <button type="button" disabled={!editable || !projects.some(item => item.id === project.id)}
             onClick={() => {
               if (window.confirm('Neue Lobby aus der gespeicherten Vorlage starten? Der bisherige Spielstand und Beitritte werden ersetzt.')) {
-                void live.command({ type: 'new', projectId: project.id }).then(accepted => { if (accepted) setMessage('Neue Lobby gestartet.'); });
+                void live.command({ type: 'new', projectId: project.id, confirmed: true }).then(accepted => { if (accepted) setMessage('Neue Lobby gestartet.'); });
               }
             }}>Neue Lobby starten</button>
         </div>

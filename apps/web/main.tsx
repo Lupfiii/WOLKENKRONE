@@ -40,7 +40,7 @@ function App() {
       </form>}
       {view?.role === 'operator' && route === 'creator' && <Creator live={live} />}
       {view?.role === 'operator' && route === 'director' && <Director live={live} />}
-      {view && route === 'companion' && <Companion live={live} />}
+      {view && route === 'companion' && <Companion key={view.session.id} live={live} />}
     </main>
   </div>;
 }

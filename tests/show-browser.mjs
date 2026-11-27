@@ -25,9 +25,10 @@ async function until(check,label,timeout=12000) {
   throw new Error('Zeitüberschreitung: '+label);
 }
 try {
-  server.http.listen(0,'127.0.0.1');
+  const host=process.env.NEXUS_TEST_IPV4 ?? '127.0.0.1';
+  server.http.listen(0,host);
   await once(server.http,'listening');
-  const base='http://127.0.0.1:'+server.http.address().port;
+  const base='http://'+host+':'+server.http.address().port;
   const profile=join(work,'browser');
   chrome=spawn(process.env.NEXUS_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',[
     '--headless','--disable-gpu','--no-first-run','--disable-background-networking','--disable-extensions',
@@ -125,6 +126,27 @@ try {
   assert.equal(await evaluate("document.querySelector('.victor').textContent"),view.session.project.teams.b.name);
   assert.equal(view.scores.b,27);
   await screenshot('07-ceremony');
+  await evaluate('sessionStorage.setItem("nexus-key",'+JSON.stringify(key)+')');
+  await call('Page.navigate',{url:base+'/director'});
+  await loaded('.director-grid');
+  const oldSession=view.session.id;
+  const reset="Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='Neue Lobby starten').click()";
+  await evaluate("window.confirm=()=>false;"+reset);
+  assert.equal(view.session.id,oldSession);
+  await evaluate("window.confirm=()=>true;"+reset);
+  await loaded('[aria-label="Smartphone-Beitritt"] svg');
+  const invite=new URL(await evaluate("document.querySelector('[aria-label=Smartphone-Beitritt] a').href"));
+  assert.notEqual(view.session.id,oldSession);
+  assert.equal(new URLSearchParams(invite.hash.slice(1)).get('code'),view.joinCode);
+  if(host!=='127.0.0.1') assert.equal(invite.hostname,host);
+  else invite.hostname=host; // Loopback-only fixture.
+  await call('Page.navigate',{url:invite.href});
+  await loaded('input[inputmode=numeric]');
+  assert.equal(await evaluate("document.querySelector('input[inputmode=numeric]').value"),view.joinCode);
+  await evaluate("document.querySelector('form input').focus()");
+  await call('Input.insertText',{text:'Testgast'});
+  await evaluate("document.querySelector('form').requestSubmit()");
+  await until(()=>evaluate("document.querySelector('.panel h2')?.textContent==='Testgast'"),'Beitritt');
   assert.deepEqual(errors,[]);
   console.log('Chrome: Start, Profilwechsel, Reload, zwei Teams, Karte, Eroberung, Hochformat und Siegerehrung geprüft. Bilder unter '+output);
 } finally {

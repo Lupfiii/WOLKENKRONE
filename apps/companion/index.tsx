@@ -6,7 +6,11 @@ import { phases, Scoreboard } from '../web/shared.js';
 export function Companion({ live }: { live: Live }) {
   const [name, setName] = useState('');
   const [team, setTeam] = useState<TeamId>('a');
-  const [code, setCode] = useState('');
+  const [code, setCode] = useState(() => {
+    const invite = new URLSearchParams(location.hash.slice(1));
+    const value = invite.get('code') ?? '';
+    return invite.get('session') === live.view?.session.id && /^\d{6}$/.test(value) ? value : '';
+  });
   const { view } = live;
   if (!view) return null;
   const { player, session } = view;

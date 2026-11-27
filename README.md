@@ -39,6 +39,8 @@ Neue Installationen starten mit der Vorlage **WOLKENKRONE · 7 Reiche**. Die Rei
 
 Reguläre Inseln verwenden Best of Three und das Finale Best of Five. Eine sichere Mehrheit beendet standardmäßig die Insel. Bei Gesamtgleichstand entscheidet eine separate Prüfung ohne zusätzliche Inselpunkte. Die beiden Optionen lassen sich in Creator ändern. Änderungen greifen beim Start einer neuen Lobby.
 
+In Director startet „Neue Lobby starten“ nach Bestätigung aus jeder Phase eine neue Sitzung mit den Teams und Einstellungen der aktuellen Show. Creator verwendet dafür die ausgewählte gespeicherte Vorlage. Der Server erzeugt einen neuen Session-Code und setzt Punkte, Eroberungen und Spielerzuordnungen zurück. Director zeigt den Beitrittslink und den lokal erzeugten QR-Code an. Nach dem Öffnen oder Scannen wählen Spieler ihren Namen und ihr Team. Der Code ist bereits eingetragen.
+
 ## Cineastischer Show Screen
 
 „Präsentation starten“ aktiviert auf dem Ausgabegerät die Lobbykamera und fordert Vollbild an. Director startet mit „Intro starten“ die Vorstellung der zwei Teams. Bei einem späten Beitritt öffnet der Show Screen direkt die laufende Szene. Auf der Karte lassen sich freigeschaltete Reiche für ihren Punktwert auswählen. Beim Eintritt in eine Prüfung fährt die Kamera zum aktuellen Reich. Nach der Eroberung steigt dessen Flagge in Teamfarbe.
@@ -66,4 +68,4 @@ Der Integrationstest verwendet einen temporären Projektunterordner und einen lo
 
 ## Offen
 
-Geräte-Generalprobe mit zwei Smartphones und Beamer, QR-Join, Spielmodule für Quiz/Buzzer/Challenge, Timer und detaillierte Prüfungsphasen, Joker, Audio und Automatisierung. SQLite, Migrationen und automatische Backups folgen. Frei drehbare Echtzeit-3D-Szenen, vertonte Filmsequenzen und belastbare Hardwaremessungen stehen aus. Creator bietet bisher Vorlagenverwaltung und die Bearbeitung vorhandener Inseln. Visueller Builder, Verwaltung von Prüfungen und Medien sowie getrennte Creator- und Director-Zugänge folgen.
+Geräte-Generalprobe mit zwei Smartphones und Beamer, Spielmodule für Quiz/Buzzer/Challenge, Timer und detaillierte Prüfungsphasen, Joker, Audio und Automatisierung. SQLite, Migrationen und automatische Backups folgen. Frei drehbare Echtzeit-3D-Szenen, vertonte Filmsequenzen und belastbare Hardwaremessungen stehen aus. Creator bietet bisher Vorlagenverwaltung und die Bearbeitung vorhandener Inseln. Visueller Builder, Verwaltung von Prüfungen und Medien sowie getrennte Creator- und Director-Zugänge folgen.

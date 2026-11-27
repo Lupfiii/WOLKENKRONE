@@ -68,11 +68,12 @@ test('Live-Snapshots, Rollen, Deduplizierung, Projekt-Snapshot und Neustart', as
   }
   async function start() {
     server = createNexus(file, 'test-key');
-    server.http.listen(0, '127.0.0.1');
+    const host = process.env.NEXUS_TEST_IPV4 ?? '127.0.0.1';
+    server.http.listen(0, host);
     await once(server.http, 'listening');
     const address = server.http.address();
     assert(address && typeof address !== 'string');
-    return 'http://127.0.0.1:' + address.port;
+    return 'http://' + host + ':' + address.port;
   }
   async function connect(url: string, auth = {}) {
     const socket = io(url, { auth, autoConnect: false, transports: ['websocket'] });
@@ -138,6 +139,23 @@ test('Live-Snapshots, Rollen, Deduplizierung, Projekt-Snapshot und Neustart', as
     assert.equal(view.get(returning)!.player?.name, 'Demo');
     await accepted(recovered, { type: 'advance' });
     assert.equal(view.get(recovered)!.session.active, 1);
+    await accepted(recovered, { type: 'pause' });
+    const before = view.get(recovered)!;
+    assert.equal((await send(recovered, packet(recovered, {type:'new'}))).accepted, false);
+    assert.equal((await send(returning, packet(returning, {type:'new', confirmed:true}))).accepted, false);
+    await accepted(recovered, {type:'new', confirmed:true});
+    const after = view.get(recovered)!;
+    assert.notEqual(after.session.id, before.session.id);
+    assert.notEqual(after.joinCode, before.joinCode);
+    assert.deepEqual(after.session, createSession(after.session.id, before.session.project));
+    assert.deepEqual(after.scores, {a:0,b:0});
+    assert.deepEqual(after.projects, before.projects);
+    const formerPlayer = await connect(restarted, {playerToken});
+    assert.equal(view.get(formerPlayer)!.role, 'viewer');
+    const join = {type:'join', name:'Demo', team:'b', code} as const;
+    assert.equal((await send(formerPlayer, packet(formerPlayer, join))).accepted, false);
+    await accepted(formerPlayer, {...join, code:after.joinCode!});
+    assert.equal(view.get(formerPlayer)!.player?.team, 'b');
   } finally {
     for (const client of clients) client.disconnect();
     await server?.io.close();

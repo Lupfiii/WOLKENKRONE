@@ -1,3 +1,4 @@
+import { networkInterfaces } from 'node:os';
 import { createServer } from 'node:http';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync, createReadStream, statSync } from 'node:fs';
@@ -46,6 +47,13 @@ export function createNexus(file: string, operatorKey: string) {
       }
     },
   });
+  function lanAddresses() {
+    const interfaces = Object.entries(networkInterfaces()).sort(([a], [b]) =>
+      Number(b === 'en0') - Number(a === 'en0'));
+    return interfaces.flatMap(([, addresses]) => (addresses ?? [])
+      .filter(address => address.family === 'IPv4' && !address.internal)
+      .map(address => address.address));
+  }
   function snapshot(socket: Socket): View {
     const player = state.players[socket.data.playerHash];
     const operator = socket.data.operator === true;
@@ -53,7 +61,7 @@ export function createNexus(file: string, operatorKey: string) {
     return {
       version: 1, session: { ...session, ready: {} }, scores: score(state.session),
       role: operator ? 'operator' : player ? 'player' : 'viewer',
-      ...(operator ? { projects: state.projects, joinCode: state.code, session: { ...session, ready } } : {}),
+      ...(operator ? { projects: state.projects, lanAddresses: lanAddresses(), joinCode: state.code, session: { ...session, ready } } : {}),
       ...(player ? { player: { name: player.name, team: player.team, ready: ready[player.id] ?? false } } : {}),
     };
   }
@@ -125,10 +133,10 @@ export function createNexus(file: string, operatorKey: string) {
             } else next.projects.push(action.project);
             break;
           case 'new': {
-            if (!['lobby', 'end'].includes(next.session.phase)) throw new Error('Die laufende Show muss zuerst beendet werden.');
-            const project = next.projects.find(item => item.id === action.projectId);
+            if (!['lobby', 'end'].includes(next.session.phase) && !action.confirmed) throw new Error('Bitte das Beenden der laufenden Show bestätigen.');
+            const project = action.projectId === undefined ? next.session.project : next.projects.find(item => item.id === action.projectId);
             if (!project) throw new Error('Projekt nicht gefunden.');
-            next = { ...next, session: createSession(newId(), project), code: newCode(), players: {} };
+            next = { ...next, session: createSession(newId(), project), code: newCode(state.code), players: {} };
             break;
           }
           default:
