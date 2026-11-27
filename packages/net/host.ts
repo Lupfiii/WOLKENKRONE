@@ -95,7 +95,8 @@ export class HostRuntime {
       void (async () => {
         if (parsed.success) {
           const result = await this.dispatch({ type: 'joker.request', request: parsed.data }, 'system');
-          if (!result.ok) this.notice(`Joker-Anfrage von ${parsed.data.name} abgelehnt: ${result.error}`);
+          // Doppelte Anfragen (mehrfach getippt) still verwerfen – die erste ist bereits vorgemerkt.
+          if (!result.ok && result.code !== 'DUPLICATE') this.notice(`Joker-Anfrage von ${parsed.data.name} abgelehnt: ${result.error}`);
         }
         await remove(snapshot.ref).catch(() => undefined);
       })();

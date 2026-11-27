@@ -56,6 +56,19 @@ const base = (server.resolvedUrls?.local[0] ?? 'http://127.0.0.1:4180/').replace
 const browser: Browser = await chromium.launch(process.env.NEXUS_CHROME ? { executablePath: process.env.NEXUS_CHROME } : {});
 
 try {
+  // ── Layout: kein horizontales Überlaufen auf kleinen Displays ───────────
+  for (const path of ['/', '/admin/', '/play/', '/tv/']) {
+    for (const width of [320, 390]) {
+      const page = await device(`Layout ${path} ${width}`, { width, height: 760 }, true);
+      await page.goto(`${base}${path}?${EMULATOR}`);
+      await page.waitForTimeout(400);
+      const { scroll, inner } = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, inner: innerWidth }));
+      assert(scroll <= inner, `${path} läuft bei ${width} px horizontal über (${scroll} > ${inner})`);
+      await page.close();
+    }
+  }
+  log('Layout ohne horizontales Überlaufen (320/390 px)');
+
   // ── Regie: Konto, Freischaltung (nur Emulator), Raum ────────────────────
   const admin = await device('Regie', { width: 1440, height: 900 });
   await admin.goto(`${base}/admin/?${EMULATOR}`);

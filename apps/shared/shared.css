@@ -1,20 +1,4 @@
 /* Oberflächenübergreifende Stile, aufbauend auf packages/ui/ui.css */
-.wk-team-crest {
-  --size: 40px; display: inline-grid; place-items: center; flex: none; width: var(--size); height: var(--size);
-  background:
-    radial-gradient(circle at 35% 30%, #ffffff3d, transparent 55%),
-    linear-gradient(160deg, color-mix(in srgb, var(--team) 92%, #fff 8%), color-mix(in srgb, var(--team) 60%, #000 40%));
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-  box-shadow: inset 0 0 0 2px #0007;
-  position: relative;
-}
-.wk-team-crest::after { content: ''; position: absolute; inset: 3px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); border: 1.5px solid #fff0c4aa; pointer-events: none; }
-.wk-team-crest .wk-icon { filter: drop-shadow(0 1px 2px #000a); }
-
-.wk-panel__title { display: flex; align-items: center; gap: var(--wk-2); }
-.wk-panel__heading { font: 700 1rem/1.2 var(--wk-font-display); letter-spacing: .08em; color: var(--wk-gold-0); flex: 1; min-width: 0; }
-.wk-panel__actions { display: flex; gap: var(--wk-2); align-items: center; }
-
 .wk-error-panel { width: min(560px, 100%); text-align: left; }
 .wk-error-body p { line-height: 1.55; margin: 0 0 .8em; }
 .wk-error-body code { background: #0008; padding: .1em .35em; border: 1px solid var(--wk-line); font-size: .9em; }
