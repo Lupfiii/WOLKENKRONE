@@ -36,6 +36,8 @@ const rules = {
   rules: {
     '.read': false,
     '.write': false,
+    // Leerer, öffentlich lesbarer Knoten für die Startprüfung der Apps: 200 = Regeln veröffentlicht, 401 = Standardregeln.
+    ping: { '.read': true },
     admins: {
       $uid: { '.read': and(signedIn, 'auth.uid === $uid') },
     },

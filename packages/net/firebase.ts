@@ -15,16 +15,22 @@ let databaseUrl: string | undefined;
 /** Ergebnis der Startprüfung: null = alles bereit, sonst ein Einrichtungsproblem des Firebase-Projekts. */
 export type SetupProblem = 'database-missing' | null;
 
+/** true, wenn die Startprüfung eine Datenbank fand, deren veröffentlichte Regeln nicht die der WOLKENKRONE sind. */
+let foreignRules = false;
+export const rulesLookUnpublished = () => foreignRules;
+
 const DB_CACHE_KEY = `wk-db-url:${productionConfig.projectId}`;
 
-async function probe(url: string): Promise<'exists' | 'missing' | 'unknown'> {
+async function probe(url: string): Promise<'ready' | 'exists' | 'missing' | 'unknown'> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 6000);
   try {
-    // Ohne Anmeldung antwortet eine vorhandene Datenbank mit 401 (Regeln) oder 200, eine fehlende mit 404.
-    const response = await fetch(`${url}/.json?shallow=true`, { signal: controller.signal, cache: 'no-store' });
+    // /ping ist laut WOLKENKRONE-Regeln öffentlich lesbar (200). 401 = Datenbank vorhanden, aber andere (z. B. gesperrte
+    // Standard-)Regeln; 404 = keine Datenbank in dieser Region.
+    const response = await fetch(`${url}/ping.json`, { signal: controller.signal, cache: 'no-store' });
     if (response.status === 404) return 'missing';
-    return response.ok || response.status === 401 || response.status === 403 ? 'exists' : 'unknown';
+    if (response.ok) return 'ready';
+    return response.status === 401 || response.status === 403 ? 'exists' : 'unknown';
   } catch {
     return 'unknown';
   } finally { clearTimeout(timer); }
@@ -41,12 +47,18 @@ export async function prepareFirebase(): Promise<SetupProblem> {
     const cached = localStorage.getItem(DB_CACHE_KEY);
     if (cached && candidates.includes(cached)) { databaseUrl = cached; return null; }
   } catch { /* Speicher gesperrt: ohne Cache weiter */ }
-  const results = await Promise.all(candidates.map(probe));
-  const found = candidates.find((_, index) => results[index] === 'exists');
-  if (found) {
-    databaseUrl = found;
-    try { localStorage.setItem(DB_CACHE_KEY, found); } catch { /* ignorieren */ }
-    return null;
+  // Nacheinander in Empfehlungsreihenfolge: im Normalfall genügt eine einzige Anfrage.
+  const results: Awaited<ReturnType<typeof probe>>[] = [];
+  for (const url of candidates) {
+    const result = await probe(url);
+    results.push(result);
+    if (result === 'ready' || result === 'exists') {
+      databaseUrl = url;
+      foreignRules = result === 'exists';
+      // Erst mit veröffentlichten Regeln merken – sonst prüft der nächste Start erneut.
+      if (result === 'ready') try { localStorage.setItem(DB_CACHE_KEY, url); } catch { /* ignorieren */ }
+      return null;
+    }
   }
   return results.every(result => result === 'missing') ? 'database-missing' : null;
 }

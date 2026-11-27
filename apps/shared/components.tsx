@@ -1,9 +1,11 @@
 // Oberflächenübergreifende Bausteine (Wappen, Status, Lade-/Fehler-/Einrichtungsansichten).
 import type { ReactNode } from 'react';
 import { Button, Icon, Panel, Spinner, TeamCrest, cx, type Style } from '../../packages/ui/index.js';
+import type { TrialKind } from '../../packages/contracts/index.js';
 import type { PublicState, PublicTeam } from '../../packages/core/index.js';
 import { consoleUrl } from '../../packages/net/config.js';
-import { isEmulator } from '../../packages/net/firebase.js';
+import { isEmulator, rulesLookUnpublished } from '../../packages/net/firebase.js';
+import { kindIcon } from './labels.js';
 import './shared.css';
 
 export function Loading({ label = 'Verbindung zur Wolkenkrone …' }: { label?: string }) {
@@ -19,9 +21,23 @@ export function ErrorScreen({ title = 'Etwas ist schiefgelaufen', message, actio
   </main>;
 }
 
+/** Anleitung, falls die Datenbank existiert, die WOLKENKRONE-Regeln aber noch nicht veröffentlicht sind. */
+export function RulesHint() {
+  return <>
+    <p>Die Datenbank ist angelegt, aber die <b>Sicherheitsregeln der WOLKENKRONE sind noch nicht veröffentlicht</b> (neue Datenbanken starten gesperrt).</p>
+    <ol className="wk-setup-steps">
+      <li><a href={consoleUrl('database')} target="_blank" rel="noreferrer">Firebase-Konsole → Realtime Database</a> → Registerkarte <b>Regeln</b>.</li>
+      <li>Den gesamten Inhalt durch die Datei <code>database.rules.json</code> aus dem Repository ersetzen → <b>Veröffentlichen</b>.</li>
+      <li>Diese Seite neu laden.</li>
+    </ol>
+  </>;
+}
+
 /** Hilfe, wenn das Firebase-Projekt (noch) nicht eingerichtet ist. */
 export function SetupHint({ error }: { error: string }) {
-  return <ErrorScreen title="Verbindung nicht möglich" message={<>
+  // Nur wenn die Startprüfung fremde (gesperrte Standard-)Regeln fand – sonst ist eine Ablehnung ein normaler Regelentscheid.
+  const rules = rulesLookUnpublished() && /Sicherheitsregeln/.test(error);
+  return <ErrorScreen title={rules ? 'Regeln noch nicht veröffentlicht' : 'Verbindung nicht möglich'} message={rules ? <RulesHint /> : <>
     <p>{error}</p>
     {!isEmulator() && <p className="wk-muted">Einrichtung: <code>docs/FIREBASE_SETUP.md</code> im Repository (Realtime Database anlegen, Anmeldung „Anonym“ und „E-Mail/Passwort“ aktivieren, Regeln veröffentlichen).</p>}
   </>} action={<Button variant="ember" icon="refresh" onClick={() => location.reload()}>Erneut versuchen</Button>} />;
@@ -66,7 +82,6 @@ export function ScoreStrip({ state, compact }: { state: PublicState; compact?: b
   </div>;
 }
 
-export function KindBadge({ kind, label }: { kind: 'quiz' | 'buzzer' | 'estimate' | 'challenge'; label: string }) {
-  const icon = { quiz: 'scroll', buzzer: 'bolt', estimate: 'target', challenge: 'flag' } as const;
-  return <span className="wk-chip"><Icon name={icon[kind]} size={16} />{label}</span>;
+export function KindBadge({ kind, label }: { kind: TrialKind; label: string }) {
+  return <span className="wk-chip"><Icon name={kindIcon[kind]} size={16} />{label}</span>;
 }

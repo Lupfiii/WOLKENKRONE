@@ -5,10 +5,10 @@ import { get, onValue, ref, remove, serverTimestamp, set } from 'firebase/databa
 import { projectSchema, type Project } from '../../packages/contracts/index.js';
 import { templates } from '../../packages/content/wolkenkrone.js';
 import { HostRuntime } from '../../packages/net/host.js';
-import { explainError, firebase, grantEmulatorAdmin, isEmulator, logout, registerAdmin, resetPassword, signInAdmin } from '../../packages/net/firebase.js';
+import { explainError, firebase, grantEmulatorAdmin, isEmulator, logout, registerAdmin, resetPassword, rulesLookUnpublished, signInAdmin } from '../../packages/net/firebase.js';
 import { isRoomCode, paths } from '../../packages/net/paths.js';
 import { Button, Field, Icon, Panel, TextArea, TextInput, useUi } from '../../packages/ui/index.js';
-import { Loading } from '../shared/components.js';
+import { Loading, RulesHint } from '../shared/components.js';
 import { initialRoom, rememberRoom, useAuthUser } from '../shared/hooks.js';
 import { Control } from './Control.js';
 import './admin.css';
@@ -61,8 +61,10 @@ function AdminGate({ user }: { user: User }) {
   const [code, setCode] = useState<string | null>(() => { const value = initialRoom(ROOM_KEY); return value && isRoomCode(value) ? value : null; });
   useEffect(() => onValue(ref(firebase().db, paths.admin(user.uid)), snapshot => setAllowed(snapshot.val() === true), reason => setError(explainError(reason))), [user.uid]);
   const open = (value: string | null) => { setCode(value); rememberRoom(ROOM_KEY, value); };
-  if (error) return <main className="admin-center"><Panel variant="header" title="Keine Verbindung zur Datenbank" icon="info" className="admin-narrow">
-    <p>{error}</p><p className="wk-muted">Ist die Realtime Database angelegt und sind die Regeln veröffentlicht? Siehe <code>docs/FIREBASE_SETUP.md</code>.</p>
+  const rulesProblem = rulesLookUnpublished() && /Sicherheitsregeln/.test(error);
+  if (error) return <main className="admin-center"><Panel variant="header" title={rulesProblem ? 'Regeln noch nicht veröffentlicht' : 'Keine Verbindung zur Datenbank'} icon="info" className="admin-narrow">
+    {rulesProblem ? <RulesHint />
+      : <><p>{error}</p><p className="wk-muted">Ist die Realtime Database angelegt und sind die Regeln veröffentlicht? Siehe <code>docs/FIREBASE_SETUP.md</code>.</p></>}
     <Button onClick={() => location.reload()} icon="refresh">Erneut versuchen</Button>
   </Panel></main>;
   if (allowed === undefined) return <Loading label="Regierechte werden geprüft …" />;

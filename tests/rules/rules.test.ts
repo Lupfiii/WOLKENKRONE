@@ -76,6 +76,14 @@ function openBuzzer() {
 }
 const lobby = () => { const state = createGame(testShow, CODE, Date.now()); state.rev = 1; return state; };
 
+test('Startprüfung: /ping ist öffentlich lesbar, aber nicht beschreibbar; sonst ist ohne Anmeldung nichts lesbar', async () => {
+  await allowed(db().ref('ping').once('value'), 'Lesen von /ping ohne Anmeldung');
+  await denied(db().ref('ping').set(true), 'Schreiben auf /ping ohne Anmeldung');
+  await denied(db('random-user').ref('ping').set(true), 'Schreiben auf /ping mit Anmeldung');
+  await denied(db().ref().once('value'), 'Wurzel lesen ohne Anmeldung');
+  await denied(db().ref(`rooms/${CODE}/public`).once('value'), 'Raum lesen ohne Anmeldung');
+});
+
 test('Nur Admins legen Räume an; Raumanlage als ein atomarer Multi-Path-Write', async () => {
   await env.withSecurityRulesDisabled(async context => { await context.database().ref('admins/host-uid').set(true); });
   const state = lobby();
