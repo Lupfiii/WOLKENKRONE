@@ -1,24 +1,30 @@
-# Test- und Abnahmeplan
-Unit: Best of Three/Five, Punktvergabe genau einmal, Gleichstand, Jokerverbrauch, erlaubte Übergänge, Timerpause. Integration: ungültige Rollen/Befehle, doppelte Command-ID, veraltete Revision, private Antworten, Wiederverbindung, SQLite-Rollback, Neustart. UI: Touch, 16:9, Vollbild, reduzierte Bewegung, Audio-Freigabe. Performance: Framezeit, Speicher, Asset-Ladezeit auf realer Zielhardware messen. Keine behaupteten Benchmarks ohne Messung.
+# Test- und Abnahmeplan (v2)
 
-## Generalprobe 0.1
-1. Server starten, Projekt öffnen, Session erzeugen.
-2. Zwei Smartphones per QR verbinden, Teams zuweisen, Show Screen auf zweitem Display öffnen.
-3. Intro und erste Insel starten, Quiz/Buzzer/Challenge spielen, Sieger bestätigen.
-4. Doppelte Eingabe senden: keine doppelte Wertung. Spieler trennen und wieder verbinden.
-5. Insel erobern, Flagge/Punkte auf allen Geräten prüfen. Zweite Insel freischalten.
-6. Server kontrolliert neu starten; gespeicherten Stand wiederherstellen, Timer prüfen.
-7. Finale und Siegerehrung durchführen, Gesamtsieger gegen manuelle Rechnung prüfen.
-8. Regie-Override, Pause, Notfallansicht und lokale Sicherung testen.
+## Testebenen
 
-Abnahme: keine verlorenen oder doppelten Punkte, konsistente Zustände, keine unberechtigten Aktionen, vollständiger Ablauf ohne Internet. Die Geräte-Generalprobe steht aus.
+| Ebene | Befehl | Inhalt | Stand 27.11.2026 |
+|---|---|---|---|
+| Lint | `npm run lint` | ESLint (TS, React-Hooks) + Aktualität der Regeln | ✅ grün |
+| Typen | `npm run check` | TypeScript strict | ✅ grün |
+| Unit | `npm test` | 12 Tests: Vorlagen, komplette 7-Reiche-Reise (28 Punkte, Finale nach 3 Siegen), ungültige Übergänge, Pause/Timer, Quiz-Quote inkl. Duplikat/Spätantwort, Schätz-Median, Buzzer-Sperre/neuer Slot, Best of Three ±vorzeitig, Gleichstände/Stechen, Joker (Fenster, Freigabe, Verfall, Wirkung, Einmalverbrauch), Gesamtgleichstand (Entscheidung/geteilt) + Korrekturen, Projektion ohne Lösungen, Firebase-Rundreise + Determinismus | ✅ 12/12 |
+| Regeln | `npm run test:rules` | 8 Gruppen gegen den Database-Emulator: Raumanlage nur Admin, Revision/Befehls-ID/fremde Admins, Spielerfelder, Lobby-Sperre/Spätbeitritt/Teamwechsel/Rauswurf, Antworten (Slot, einmalig, Frist, Pause, privat), Buzzer atomar + Sperre, Joker-Fenster, Präsenz/TV nur lesend | ✅ 8/8 |
+| E2E | `npm run test:e2e` | Kompletter Showabend: TV + Regie + 4 Spieler + entfernte Nachzüglerin, getrennte Browser-Kontexte, Produktionsbuild | ✅ (2D: 83 s, Kino/3D: 155 s) |
 
-## Prüfstand Auftrag 001
+### E2E-Szenario (tests/e2e/show.e2e.ts)
 
-Auf macOS Monterey 12.7.6 (Intel) mit Node.js 22 waren Typprüfung und Produktionsbuild erfolgreich. Drei automatisierte Tests decken Spielphasen, Best-of-Regeln, Pause, Gleichstände, Rollen, doppelte und veraltete Befehle, Live-Snapshots, Wiederverbindung, Projektvorlagen und Neustart ab. HTTP- und Socket-Smoke-Tests waren auf beiden Betriebsports erfolgreich. Visuelle Abnahme im Browser, Tests mit echten Smartphones und Beamer sowie Performance-Messungen stehen aus.
+Regie-Konto + Emulator-Freischaltung → Raum → TV aktivieren → **unautorisierte Schreibversuche** (anonymes Konto: `public/phase`, Punkte, `/admins` → 401) → 5 Spieler beitreten/bereit, **Präsenz** 5 online → Rauswurf → Intro/Teams/Karte → **Doppelkrone** (Smartphone-Anfrage, Regie-Freigabe, TV-Overlay) → Quiz mit **Doppelklick** (genau 4 Antworten) → Auflösung → Eroberung → Belohnung (Punkte ×2) → **Reload Spieler + TV** (Endzustand ohne Wiederholung) → Buzzer mit **gleichzeitigem Drücken** (genau ein Sieger), Falsch → **Teamsperre**, anderes Team richtig → **Korrektur +3 und Rückgängig** → Finale-Freischaltung → **Pause/Fortsetzen** → **Timer +10 s** → Schätzen → Live-Challenge (Regieentscheid) → Quiz → Gesamtpunkte gegen manuelle Rechnung → Siegerehrung (TV-Name, Smartphone-Meldung) → Abspann → Protokoll (> 40 Einträge, Undo enthalten) → **keine Konsolen-/Laufzeitfehler**.
 
-## Prüfstand Cinematic World
+## Manuelle Generalprobe (noch ausstehend)
 
-Auf Monterey 12.7.6 (Intel) mit Node 22.23.5 wurden Typprüfung, Vite-Produktionsbuild, Serverbuild und sechs automatisierte Tests ausgeführt. Die Tests decken zusätzlich das Einlesen eines alten laufenden Spielstands, das Ergänzen der Vorlagenbibliothek, ungültige Grafikparameter und die vollständige Sieben-Reiche-Reise ab.
+1. Firebase gemäß `docs/FIREBASE_SETUP.md` eingerichtet, Pages-Deployment erfolgreich.
+2. Echter Beamer/TV über HDMI, Safari- und Chrome-Vollbild, Ton über TV-Lautsprecher.
+3. 6–12 echte Smartphones (iOS/Android) im WLAN, inkl. Bildschirmsperre und App-Wechsel.
+4. Intel-Mac als TV-Rechner: Kino-Profil Bildrate beobachten (dynamische Auflösung greift < 30 fps), ggf. „Sparsam“.
+5. WLAN-Unterbrechung am TV und an einem Smartphone; Neustart des Regie-Laptops mitten in einer Prüfung.
+6. Ganze 7-Reiche-Show mit Zeitmessung; Requisiten der Live-Challenges.
 
-Der lokale Chrome-Abnahmetest verwendet einen eigenen Server mit temporärer Datendatei. Er öffnet den gebauten Show Screen bei 1440 × 810, startet die Präsentation, wechselt das Profil, lädt die Seite neu und verfolgt echte Regiebefehle über Socket.IO. Er prüft zwei Teamauftritte, die Zahl freigeschalteter Inseln, die Eroberung, das Hochformat bei 390 × 844 und den Gesamtsieg. Die Screenshots dokumentieren sieben Stationen vom Titel bis zur Krönung. Der Lauf erfolgt im Headless-Modus mit deaktivierter GPU. Die Beamerabnahme, reale WLAN-Smartphones, Safari-Vollbild und die Messung der Bildrate auf dem Ausgabegerät stehen aus.
+Abnahme: keine verlorenen oder doppelten Punkte, alle Geräte synchron, keine unberechtigten Aktionen möglich, Show vom Intro bis zur Krönung ohne technische Eingriffe durchspielbar.
+
+## Nicht automatisiert getestet
+
+Echte Hardware-Performance (Messung auf Zielhardware), Audio-Ausgabe (Headless ohne Ton), Vollbild-API (Headless), iOS-Safari-Besonderheiten (Wake-Lock, Vibration), Live-Firebase-Projekt (nicht eingerichtet; Tests laufen gegen den Emulator).

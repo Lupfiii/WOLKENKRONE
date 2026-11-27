@@ -2,6 +2,8 @@
 
 Stand: 27.11.2026 · Grundlage: Master Development Directive (Auftrag „NEXUS STUDIO – WOLKENKRONE“) · Vorgängerplan v1.0 vom 26.11.2026 (Git-Stand `0744110`).
 
+**Umsetzungsstand (27.11.2026):** Phasen 1–7 implementiert und automatisiert getestet (Lint, Typen, 12 Unit-, 8 Regel-, E2E-Test mit 6 Geräten). Offen: Firebase-Einrichtung in der Konsole, GitHub-Schreibzugriff/Merge für das Pages-Deployment, Generalprobe auf Zielhardware. Details und Blocker: [PROGRESS.md](PROGRESS.md).
+
 Statuslegende: **[K]** kritisch für eine spielbare Show · **[P]** professionelle Verbesserung · **[O]** optionale Erweiterung.
 
 ---

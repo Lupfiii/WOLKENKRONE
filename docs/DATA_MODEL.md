@@ -1,26 +1,38 @@
-# Datenmodell und lokale Speicherung
-SQLite als vorgeschlagene lokale Datenbank; Medien als Dateien mit relativen Pfaden. Projektvorlage und Session strikt getrennt. Schema-Version und Migrationen. Keine Cloud-Synchronisation vorgesehen.
+# Datenmodell (Realtime Database, Schema 2)
 
-| Entität | Wesentliche Felder |
+Quelle der Wahrheit je Raum ist `rooms/{CODE}/host/state` (nur Host). TV und Spieler lesen ausschließlich die abgeleitete Projektion `rooms/{CODE}/public`. Typen: `packages/contracts`; Regeln: `database.rules.json`.
+
+```
+admins/{uid}: true                                    nur Konsole; Allowlist der Spielleitung
+hosts/{uid}/projects/{id}: { json, updatedAt }        eigene Vorlagen (JSON, Schema 2)
+hosts/{uid}/rooms/{CODE}: createdAt                   Raumliste der Spielleitung
+rooms/{CODE}/
+  meta:        { hostUid, createdAt, schemaVersion: 2, title }
+  public:      PublicState (rev, phase, teams, islands, trial, challenge, timer, fx, audio, …)
+  host/state:  GameState ohne Projekt (rev, phase, Ergebnisse, Eroberungen, Joker, Timer, …)
+  host/project: Projekt (Vorlage inkl. Lösungen)
+  host/history/{rev}: frühere GameStates (Undo, max. 40)
+  log/{commandId}: { rev, type, actor: host|system, summary, at }
+  live/answered/{qkey}: Anzahl
+  players/{uid}: { name, teamId, ready, joinedAt, kicked? }
+  presence/{uid}: { online, role: tv|player|host, lastSeen }
+  answers/{qkey}/{uid}: { v, t, at }
+  buzz/{bkey}/winner: { uid, teamId, name, at }   ·   buzz/{bkey}/attempts/{uid}: at
+  jokerRequests/{id}: { uid, teamId, jokerId, name, at }
+```
+
+## Versionierung und Migration
+
+* `schemaVersion: 2` in Projekt, Zustand und `meta`. v1-Daten (lokale Datei `data/studio.json`) werden nicht automatisch übernommen; v1-Vorlagen (nur Inseln/Teams) lassen sich bei Bedarf manuell in eine Schema-2-JSON überführen und im Regie-Import laden.
+* Firebase entfernt leere Arrays/Objekte und `null`; die Schemas setzen beim Lesen Defaults (Unit-Test „Firebase-Rundreise“).
+
+## Integrität
+
+| Eigenschaft | Umsetzung |
 |---|---|
-| Project | id, name, schemaVersion, settings, updatedAt |
-| TeamTemplate | id, projectId, name, color, emblemAssetId |
-| Island | id, projectId, order, name, points, isFinal, sceneId |
-| GameTemplate | id, type, pluginVersion, config, rules |
-| Trial | id, islandId, order, gameTemplateId |
-| Asset | id, relativePath, mime, hash, license |
-| Session | id, projectSnapshot, status, phase, revision, activeIsland, activeTrial, deadline |
-| Player | id, sessionId, teamId, displayName, tokenHash |
-| TrialResult | sessionId, trialId, winnerTeamId, status |
-| Capture | sessionId, islandId, winnerTeamId, awardedPoints |
-| JokerUse | sessionId, teamId, jokerId, trialId, usedAt |
-| Event | sessionId, revision, commandId, actorId, type, payload, createdAt |
-| AutomationRule | projectId, action, mode, parameters |
-
-Unique constraints: session+island capture, session+trial result, session+team+joker use, session+revision, session+commandId. Scores aus Capture und protokollierten Korrekturen ableiten. Transaktion für Event und Snapshot. Wiederherstellung nach Neustart; aktive Timer standardmäßig pausieren und Regie bestätigen lassen (Vorschlag). Lokale Backups vor Migration und in konfigurierbaren Intervallen; Wiederherstellung testen. Medienpfade auf Projektverzeichnis begrenzen. Keine echten Spielerdaten in Testfixtures.
-
-## Erweiterung für Cinematic World
-
-Projektversion 1 akzeptiert optionale Darstellungsdaten. Jede Insel hat einen Motivschlüssel. Optional sind Kartenkoordinaten in Prozent, Lichtfarbe und eine Farbtonverschiebung in Grad. `scenery` bündelt das Bildprofil, die Schmuckfarbe, die Kameradauer und Vergrößerung, die Dauer von Teamauftritt und Flaggenhissung sowie Stärke und Zyklus der Atmosphäre. Die gemeinsamen Verträge begrenzen Zahlenbereiche und validieren Farbwerte.
-
-Der Server ergänzt fehlende mitgelieferte Vorlagen anhand ihrer IDs in der Projektbibliothek. Beim nächsten regulären Speichervorgang werden sie mitgesichert. Der aktive Session-Snapshot bleibt an die beim Sitzungsstart gewählten Inseln, Teams, Regeln und Darstellungsdaten gebunden. Fehlen Darstellungsfelder aus älteren Versionen, verwendet der Renderer die Grafikvorgaben und berechnet Kartenpositionen aus der Reihenfolge.
+| Eindeutige Ereignisse | `log/{commandId}` einmalig (Regel), UUID je Befehl |
+| Keine verlorenen Updates | `rev` exakt +1 für `public` und `host/state`; Protokoll-Revision muss passen |
+| Punkte genau einmal | Punkte werden aus Eroberungen + Korrekturen abgeleitet, nie inkrementell gespeichert |
+| Joker einmalig | Verbrauch im Host-Zustand; Anfrage nur bei offenem Fenster (Regel + Engine) |
+| Antworten/Buzzer einmalig | `!data.exists()` je Slot; neue Slot-Schlüssel je Frage/Runde (aus der Befehls-ID) |
+| Datenschutz | Antworten nur für Host und Absender lesbar; keine Lösungen in `public` vor Auflösung |

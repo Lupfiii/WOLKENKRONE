@@ -1,71 +1,90 @@
 # NEXUS STUDIO · WOLKENKRONE
 
-Lokaler Prototyp für eine Gameshow mit zwei Teams. Entwickelt und gebaut auf macOS Monterey 12.7.6, Intel x86_64 und Node.js 22.23.5. Alle Befehle im Projektordner ausführen. Die Installation benötigt Zugriff auf die npm-Registry. Der Showbetrieb läuft offline im lokalen Netz.
+Interaktive Multiplayer-Gameshow über den Wolken: Zwei (bis vier) Teams erobern in Quiz-, Buzzer-, Schätz- und Live-Challenges schwebende Reiche, setzen Joker ein und kämpfen im Finale um die Wolkenkrone.
 
-## Start
-
-```bash
-npm ci --cache .npm-cache
-npm run dev
-```
-
-Für die Show mit einem einzigen lokalen Server und vorab gebauten Browserdateien:
-
-```bash
-npm run build
-npm start
-```
-
-Mit dem **Regieschlüssel aus dem Terminal** Creator und Director öffnen. Standardmäßig wird der Schlüssel bei jedem Serverstart neu erzeugt. Er kann bei Bedarf über die Umgebungsvariable `NEXUS_OPERATOR_KEY` gesetzt werden. Entwicklungs- und Produktionsserver verwenden dieselben Daten und denselben Backend-Port. Jeweils einen Server starten und mit Strg+C beenden.
-
-| Oberfläche | Entwicklung | Produktion |
+| Gerät | Rolle | URL (GitHub Pages) |
 |---|---|---|
-| Creator Studio | [localhost:5173/creator](http://localhost:5173/creator) | [localhost:3000/creator](http://localhost:3000/creator) |
-| Director Studio | [localhost:5173/director](http://localhost:5173/director) | [localhost:3000/director](http://localhost:3000/director) |
-| Show Screen | [localhost:5173/show](http://localhost:5173/show) | [localhost:3000/show](http://localhost:3000/show) |
-| Companion | [localhost:5173/companion](http://localhost:5173/companion) | [localhost:3000/companion](http://localhost:3000/companion) |
-| Health | [localhost:5173/health](http://localhost:5173/health) | [localhost:3000/health](http://localhost:3000/health) |
+| Fernseher / Beamer | **Show-Display**: Bühne, Inszenierung, einzige Tonquelle | `https://lupfiii.github.io/WOLKENKRONE/tv/` |
+| Laptop / Tablet | **Regie** (Gamemaster Control Center) | `https://lupfiii.github.io/WOLKENKRONE/admin/` |
+| Smartphones | **Mitspielen** (Controller, ohne App-Installation) | `https://lupfiii.github.io/WOLKENKRONE/play/` |
 
-Smartphones mit demselben WLAN verbinden. Die lokale IP des Macs in den Netzwerkeinstellungen ablesen und `http://<Mac-IP>:3000/companion` öffnen. Im Entwicklungsmodus Port 5173 verwenden. Den sechsstelligen Session-Code zeigt Director in der Lobby an. Den Show Screen auf dem Ausgabedisplay öffnen und „Präsentation starten“ wählen. Weitere Vollbild- und Grafikoptionen liegen oben rechts im Bildschirmsymbol. HTTP ist für den Betrieb in einem vertrauenswürdigen lokalen Netz vorgesehen. Keine öffentliche Portfreigabe. Bei Verbindungsproblemen Firewall und WLAN-Client-Isolation prüfen.
+Technik: React 19 · TypeScript (strict) · Vite (Multi-Page, statisch) · Firebase Authentication + Realtime Database · three.js (lazy, nur TV) · Web Audio. Kein eigener Server – die Autorität liegt in der Regie (Host-Engine) und in serverseitig geprüften Security Rules. Details: [MASTERPLAN.md](MASTERPLAN.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Erste Show
+## Schnellstart: lokal ohne Cloud (Emulator)
 
-1. **Creator** öffnen. Vorlage auswählen, Namen, Teamfarben, Inselnamen, steigende Punktwerte und Prototyp-Regeln bearbeiten und speichern. „Neue Lobby starten“ übernimmt die gespeicherte Vorlage in eine eigene Sitzung.
-2. **Companion** öffnen. Mit Name, Team und Session-Code beitreten und Bereitschaft melden. Beim erneuten Öffnen im selben Browser wird dieselbe Spielerverbindung wiederhergestellt.
-3. **Director** öffnen. Intro, Karte und Prüfungen starten. Für jede manuell moderierte Prüfung den Sieger bestätigen. Bei Gleichstand kann die Regie die Prüfung wiederholen. Die Show lässt sich pausieren und fortsetzen.
-4. Bei einer Eroberung erscheinen Teamflagge und Inselpunkte auf dem **Show Screen**. Die Regie schaltet die nächste Insel frei. Die Karteninseln lassen sich für Details auswählen. Die letzte Insel ist das Finale. Die Gesamtwertung bestimmt die Siegerehrung.
+Voraussetzungen: Node.js 22, Java 17+ (für die Firebase-Emulatoren). Getestet unter Linux x86_64; macOS (auch Intel) wird unterstützt.
 
-Neue Installationen starten mit der Vorlage **WOLKENKRONE · 7 Reiche**. Die Reise führt von Avalon über Anubis, Sakura, Asgard, Xibalba und Olympus zur goldenen Himmelszitadelle. Die vorgeschlagenen Inselpunkte steigen von 1 bis 7. Die ursprüngliche Drei-Reiche-Vorlage enthält Avalon (1), Anubis (2) und Himmelszitadelle (3). Bei einem Update läuft die gespeicherte Sitzung weiter. Für die lange Reise im Creator „WOLKENKRONE · 7 Reiche“ auswählen und aus der gespeicherten Vorlage eine neue Lobby starten.
+```bash
+npm ci
+```
 
-Reguläre Inseln verwenden Best of Three und das Finale Best of Five. Eine sichere Mehrheit beendet standardmäßig die Insel. Bei Gesamtgleichstand entscheidet eine separate Prüfung ohne zusätzliche Inselpunkte. Die beiden Optionen lassen sich in Creator ändern. Änderungen greifen beim Start einer neuen Lobby.
+```bash
+npm run dev:local
+```
 
-In Director startet „Neue Lobby starten“ nach Bestätigung aus jeder Phase eine neue Sitzung mit den Teams und Einstellungen der aktuellen Show. Creator verwendet dafür die ausgewählte gespeicherte Vorlage. Der Server erzeugt einen neuen Session-Code und setzt Punkte, Eroberungen und Spielerzuordnungen zurück. Director zeigt den Beitrittslink und den lokal erzeugten QR-Code an. Nach dem Öffnen oder Scannen wählen Spieler ihren Namen und ihr Team. Der Code ist bereits eingetragen.
+Dann im Browser `http://localhost:5173/admin/?emulator=1` öffnen → **Neues Konto anlegen** → **Im Emulator freischalten** → Show-Vorlage wählen → **Raum anlegen** → **TV öffnen**. Smartphones im selben WLAN öffnen die Regie über die IP des Rechners (die Konsole zeigt sie an), dann zeigt der QR-Code die richtige Adresse.
 
-## Cineastischer Show Screen
+Der Emulator speichert nichts dauerhaft: Ein Neustart beginnt leer. Für den echten Showabend die Firebase-Variante nutzen.
 
-„Präsentation starten“ aktiviert auf dem Ausgabegerät die Lobbykamera und fordert Vollbild an. Director startet mit „Intro starten“ die Vorstellung der zwei Teams. Bei einem späten Beitritt öffnet der Show Screen direkt die laufende Szene. Auf der Karte lassen sich freigeschaltete Reiche für ihren Punktwert auswählen. Beim Eintritt in eine Prüfung fährt die Kamera zum aktuellen Reich. Nach der Eroberung steigt dessen Flagge in Teamfarbe.
+## Live-Betrieb mit Firebase und GitHub Pages
 
-Unter „Darstellung“ pro Insel lassen sich Bauwerk, Motivfarbton, Insellicht und Kartenposition bearbeiten. Unter „Inszenierung“ stehen Schmuckfarbe, Dauer von Kamera-, Team- und Flaggenanimationen, Zoom, Atmosphärenstärke und Schwebezyklus zur Verfügung. Projektweite Änderungen gehen beim Start einer neuen Lobby in die Show ein. Oben rechts im Show Screen lässt sich das Grafikprofil für diesen Browser überschreiben. „Kino“ aktiviert alle Effekte, „Sparsam“ reduziert bewegte Ebenen, „Standbild“ zeigt die aktuelle Szene mit ruhender Kamera. Die Bewegungseinstellung des Betriebssystems wird berücksichtigt.
+1. **Firebase einrichten** (einmalig, kostenlos): [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md) – Authentication, Realtime Database (europe-west1), Regeln, Admin-Freischaltung.
+2. **GitHub Pages**: Repository → Settings → Pages → *Source: GitHub Actions*. Jeder Push auf `main` prüft, baut und veröffentlicht automatisch (`.github/workflows/pages.yml`).
+3. Showabend: Leitfaden in [docs/SHOW_GUIDE.md](docs/SHOW_GUIDE.md).
 
-Die Architektur verwendet sieben lokal vorgerenderte 3D-Modelle auf einer räumlich gestaffelten Karte. Für Bilder und Animationen sind weder ein Online-Dienst noch ein WebGL-Kontext erforderlich. Die Bildquellen und der reproduzierbare Generator liegen in `tools/art`. Geometrie und Materialpaletten werden dort bearbeitet. Die Kamera unterstützt Schwenk und Zoom in der vorgegebenen Ansicht.
+Die Firebase-Web-Konfiguration ist öffentlich (kein Geheimnis); geschützt wird über Auth und Regeln. Abweichende Werte lassen sich als Repository-Variablen `VITE_FIREBASE_*` setzen.
 
-## Lokale Daten
+## Spielablauf (Kurzfassung)
 
-Der Server speichert die Projektbibliothek, den aktiven Spielstand, Spielerzuordnungen und das Ereignisprotokoll in `data/studio.json`. Ein Neustart lädt diesen Zustand automatisch. Eine neue Lobby ersetzt die aktive Sitzung und erzeugt einen neuen Session-Code. Zur manuellen Sicherung die Datei bei gestopptem Server kopieren. Reconnect-Tokens werden serverseitig gehasht gespeichert. Das Verzeichnis `data/` ist von Git ausgeschlossen.
+Lobby → Intro → Teamvorstellung → Weltkarte → je Insel: Inselintro (Doppelkrone möglich) → Prüfungen (Best of Three, Finale Best of Five) → Eroberung mit Flaggenhissung → Belohnungstruhe → nächste Insel … → Finale-Freischaltung → Finale → (bei Gleichstand Entscheidung) → Siegerehrung mit Krönung → Abspann.
+
+- **Prüfungsarten:** Quiz (Trefferquote je Team), Buzzer (erster Druck gewinnt serverseitig, Fehlversuch sperrt das Team), Schätzen (Median je Team), Live-Challenge (Spielleitung entscheidet).
+- **Joker** (je Team einmal): Zeitkristall (+30 s), Orakel (50:50 bzw. Hinweis), Zweite Chance (verlorene Prüfung wiederholen), Doppelkrone (Inselpunkte ×2). Anfrage am Smartphone, Freigabe durch die Regie.
+- **Regie:** eine Hauptaktion „Weiter: …“, Spickzettel mit Lösungen, Timer (±, Pause), Ergebnis-Korrektur, Punktkorrektur mit Begründung, Rückgängig, Spieler verschieben/entfernen, Lobby sperren, Audio, Aktionsprotokoll, Show-Editor (Teams, Farben, Regeln, JSON-Export/Import).
+
+Spielregeln im Detail: [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md).
 
 ## Entwicklung und Prüfung
 
 ```bash
-npm run check
-npm test
-npm run build
-npm run test:browser
+npm run lint        # ESLint + Aktualität der Security Rules
+npm run check       # TypeScript
+npm test            # Unit-Tests der Engine
+npm run test:rules  # Security-Rules-Tests (startet Emulatoren)
+npm run build       # Typprüfung + Produktionsbuild nach dist/web
+npm run test:e2e    # Ende-zu-Ende: TV + Regie + 4 Spieler (startet Emulatoren, braucht Build)
 ```
 
-Der Browsertest verwendet den Produktionsbuild und einen lokalen Chrome mit eigenem temporären Profil. Über `NEXUS_CHROME` kann der Pfad zur Browserdatei gesetzt werden. Screenshots liegen danach im ignorierten Projektordner `.nexus-test-visual/`.
+Weitere Werkzeuge:
 
-Der Integrationstest verwendet einen temporären Projektunterordner und einen lokalen TCP-Port. Die Module und Zuständigkeiten sind in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) beschrieben.
+| Befehl | Zweck |
+|---|---|
+| `npm run emulators` | Nur die Emulatoren (Auth :9099, Database :9000) |
+| `npm run rules` | `database.rules.json` aus `tools/rules/build-rules.mjs` erzeugen |
+| `npm run assets` | Laufzeit-Assets aus den lokalen Originalpaketen neu erzeugen ([tools/assets/README.md](tools/assets/README.md)) |
+| `node --import tsx tools/dev/scene-gallery.ts` | Alle TV-Szenen fotografieren (Emulator + `npx vite preview --port 4173`) |
 
-## Offen
+Screenshots der Tests landen in `.nexus-test-visual/` (nicht versioniert). Ohne GPU läuft der E2E-Test im TV-Profil „Sparsam“; mit `E2E_TV_QUALITY=cinema` werden die 3D-Szenen mitgeprüft.
 
-Geräte-Generalprobe mit zwei Smartphones und Beamer, Spielmodule für Quiz/Buzzer/Challenge, Timer und detaillierte Prüfungsphasen, Joker, Audio und Automatisierung. SQLite, Migrationen und automatische Backups folgen. Frei drehbare Echtzeit-3D-Szenen, vertonte Filmsequenzen und belastbare Hardwaremessungen stehen aus. Creator bietet bisher Vorlagenverwaltung und die Bearbeitung vorhandener Inseln. Visueller Builder, Verwaltung von Prüfungen und Medien sowie getrennte Creator- und Director-Zugänge folgen.
+## Projektstruktur
+
+```
+apps/{landing,tv,admin,play,shared}   Oberflächen je Rolle (eigene Vite-Einstiege)
+packages/contracts                    Zod-Schemas (Schema 2): Vorlage, Zustand, Befehle, Eingaben
+packages/core                         Deterministische Engine + öffentliche Projektion
+packages/content                      Show-Vorlagen (7 Reiche, Kurzshow, Testshow)
+packages/net                          Firebase: Auth, Host-Runtime, Präsenz, Serverzeit, Eingaben
+packages/ui                           Designsystem (Cinder UI, Tokens, Komponenten)
+packages/graphics                     Atlas, Partikel, 3D-Szenen (three.js), Inselmotive, Modelle
+packages/audio                        Audio-Engine, prozedurale Musik, Soundeffekte
+tools/{assets,rules,dev,art}          Asset-Pipeline, Regelgenerator, Emulator-/Galerie-Werkzeuge, Inselrenderer
+tests/{unit,rules,e2e}                Testebenen
+```
+
+## Lizenzen und Assets
+
+Herkunft, Lizenz und Verwendung aller Assets: [ASSET_MANIFEST.md](ASSET_MANIFEST.md). Die Originalpakete sind nicht im Repository; eingecheckt sind nur für WOLKENKRONE optimierte Laufzeitdateien, deren Weiterverwendung außerhalb des Projekts nicht gestattet ist. UI: Cinder UI by Ashbloom Games.
+
+## Stand
+
+Fortschritt, offene Punkte und Übergabe: [PROGRESS.md](PROGRESS.md).

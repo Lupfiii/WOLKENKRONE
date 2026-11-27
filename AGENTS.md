@@ -4,7 +4,8 @@
 - Prüfe OS, Architektur, vorhandene Node-/Git-Versionen und kompatible Abhängigkeiten vor Installation. Keine globalen Installationen oder destruktiven Befehle ohne Zustimmung. Keine Geheimnisse committen.
 - TypeScript strict, gemeinsame validierte Schemas, serverseitige Autorität. Clients dürfen keine Punkte, Rollen oder Ergebnisse eigenmächtig setzen. Keine unvalidierten Netzwerkdaten.
 - Spiellogik von UI, Rendering, Audio und Persistenz trennen. Keine fest codierten Inselnamen, Punktwerte oder Teamfarben im Core. Versionierte Projekt- und Ereignisschemas.
-- Keine Cloud-Abhängigkeit für die Show. Medien lokal; keine unlizenzierte Musik oder Modelle. Keine externen Dienste ohne Freigabe.
+- Medien lokal; keine unlizenzierte Musik oder Modelle. Keine externen Dienste ohne Freigabe. Freigegeben (Auftraggeber, 27.11.2026): Firebase (Auth + Realtime Database, Spark-Tarif) und GitHub Pages; der Offline-Betrieb bleibt über die Firebase-Emulatoren möglich (siehe MASTERPLAN §0).
+- Assets: Originalpakete nie einchecken (nur Laufzeit-Ableitungen aus tools/assets); Herkunft und Lizenz in ASSET_MANIFEST.md pflegen. Fortschritt und Übergabe in PROGRESS.md.
 - Teste Zustandsübergänge, doppelte Befehle, Wiederverbindung, Speicherung, Rollenrechte und Gleichstände. Führe verfügbare Checks aus; nicht ausgeführte Tests offen nennen.
 - Git: kleine nachvollziehbare Commits, keine fremden Änderungen überschreiben, keine History-Rewrites. Dokumentation bei Architekturänderungen aktualisieren.
 - Platzhalter deutlich kennzeichnen. Keine erfundenen Testergebnisse. Bei widersprüchlichen Anforderungen nachfragen.

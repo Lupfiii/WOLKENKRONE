@@ -1,50 +1,74 @@
-# Systemarchitektur
-## Vorgeschlagener Stack
-React + TypeScript + Vite; Node.js; Socket.IO; SQLite; Three.js als erster Renderer; Web Audio API; Git. Blender und FFmpeg optional für Assets. Konkrete Versionen nach Hardwareprüfung festlegen. Unreal/andere Renderer später über Adapter, keine Abhängigkeit des Core.
+# Systemarchitektur (v2)
 
-## Monorepo-Zielstruktur
+Stand 27.11.2026. Die v1-Architektur (lokaler Node-/Socket.IO-Server) ist in der Git-Historie (`0744110`) dokumentiert; Begründung des Wechsels in [MASTERPLAN.md §0](../MASTERPLAN.md).
+
+## Überblick
+
 ```
-apps/{creator,director,show,companion}
-packages/{core,contracts,graphics,audio,games,automation}
-server/
-projects/wolkenkrone/
- tests/
- docs/
+GitHub Pages (statisch)          Firebase (Spark, kostenlos)
+┌───────────────────────┐        ┌──────────────────────────────────────────┐
+│ /tv/    TV-Bühne       │──────▶│ Authentication: anonym (TV/Spieler),     │
+│ /admin/ Regie + Host   │◀─────▶│   E-Mail/Passwort + /admins (Regie)      │
+│ /play/  Controller     │──────▶│ Realtime Database + Security Rules       │
+└───────────────────────┘        └──────────────────────────────────────────┘
 ```
-## Zuständigkeiten
-Core: deterministische Regeln und Zustandsmaschine. Server: Rollen, Validierung, Befehlsverarbeitung, Persistenz und Broadcast. Renderer: Szenen aus Zustandsdaten, meldet Abschluss mit Szenen-ID; Timeout/Fallback. Audio: lokale Assets, Mixer, Cues. Game Plugins: versionierte Schnittstelle für Setup, Eingaben, Auswertung, Darstellung und Cleanup. Creator bearbeitet Projektvorlagen, Director aktive Sessions.
 
-## Netzwerk
-HTTP für Assets und Projektzugriff, Socket.IO für Befehle und Events. Join per QR-Code mit lokaler URL und Session-Code. Rollen: Admin/Creator, Director, Show (read-only), Player (eigene Eingaben). Server prüft Berechtigungen und Phase. Zufällige Session-/Reconnect-Tokens, Rate Limits, keine öffentlichen Ports. Private Antworten nur an berechtigte Clients; öffentliche Ansicht separat projizieren.
+* **Keine Serverlogik:** Die Engine (`packages/core`) läuft im Browser der Regie (Host-Runtime). Die Security Rules machen den Host zur einzigen Instanz, die Spielzustand schreibt, und validieren alle Spielereingaben serverseitig.
+* **Ein Code-Pfad offline:** Im LAN ohne Internet laufen dieselben Seiten gegen die Firebase-Emulatoren (`?emulator=<host>`), inklusive Regeln.
 
-## Protokoll (Entwurf)
-Command: id, sessionId, expectedRevision, type, payload. Actor aus authentifizierter Verbindung. Event: id, revision, type, timestamp, payload. Ack: commandId, accepted, revision, errorCode. Server dedupliziert IDs, verarbeitet seriell, speichert atomar und sendet autorisierte Projektionen. Bei Reconnect Snapshot + Revision, danach neue Events. Timer über serverseitige Deadline; Pause speichert Restzeit. Buzzer nach serverseitigem Eingang, Latenzgrenzen transparent, keine behauptete absolute Fairness.
+## Pakete
 
-## Zustandsmaschine
-Lobby → Intro → Karte → Inselintro → Regeln → Bereitschaft → Countdown → Prüfung → Auswertung → Ergebnis → weitere Prüfung oder Eroberung → Karte → Finale → Siegerehrung → Ende. Pause als übergeordneter Zustand; Regie kann erlaubte Übergänge erzwingen, protokolliert. Animationen blockieren nie unbegrenzt. Session-Abbruch und Wiederaufnahme explizit.
+| Paket | Verantwortung | Abhängigkeiten |
+|---|---|---|
+| `contracts` | Zod-Schemas Schema 2: Projekt/Vorlage, Spielzustand (Firebase-sichere Defaults), Befehle, Eingaben, Präsenz, Protokoll | zod |
+| `core` | Reiner Reducer `apply(state, command, ctx)`, Phasen-Graph, `nextAction`, Joker-Fenster, Punkte, `toPublic` | contracts |
+| `content` | Mitgelieferte Vorlagen | contracts |
+| `net` | Firebase-Init + Emulator, Serverzeit, Pfade, Host-Runtime, Client-API (Präsenz, Beitritt, Antworten, Buzzer, Joker) | firebase, core |
+| `ui` | Designsystem (CSS + React-Komponenten), Sprites, Schriften | react |
+| `graphics` | Atlas (2D-Kamera), Partikel (Canvas), 3D-Szenen (three.js, dynamischer Import), Inselmotive | three |
+| `audio` | Audio-Engine (Busse, Kompressor, Hall, SFX), prozedurale Musik, FX→Klang | – |
+| `apps/*` | Oberflächen je Rolle, gemeinsame Hooks | alle |
+
+Abhängigkeitsrichtung: `apps → net/ui/graphics/audio → core → contracts`. Die Engine kennt weder Firebase noch React.
+
+## Datenfluss eines Regiebefehls
+
+1. UI ruft `runtime.dispatch(command)` (serialisiert; Doppelklicks laufen nacheinander und scheitern an der Engine oder an den Regeln).
+2. `apply()` erzeugt den neuen Zustand (Serverzeit = `Date.now() + .info/serverTimeOffset`, Befehls-ID = UUID).
+3. **Ein** Multi-Path-Update schreibt `host/state` (ohne Projekt), `public` (Projektion), `log/{id}` und `host/history/{rev}`.
+4. Regeln prüfen: Schreiber = `meta/hostUid`, `rev` exakt +1, `log/{id}` neu, Protokoll-Revision = öffentliche Revision. Scheitert eine Prüfung, wird nichts geschrieben.
+5. TV und Spieler empfangen `public` per Listener; die Regie den Host-Zustand.
+
+## Spielereingaben
+
+| Eingabe | Pfad | Regelprüfung |
+|---|---|---|
+| Beitritt | `players/{uid}` | Lobby oder Spätbeitritt, Lobby offen, Team existiert, Name 1–24, Felder whitelisted |
+| Antwort | `answers/{qkey}/{uid}` | einmalig, `qkey` = aktuelle Frage, Runde offen, nicht pausiert, `startsAt ≤ now ≤ endsAt+1,5 s`, Team = eigenes |
+| Buzzer | `buzz/{bkey}/winner` | einmalig (erster gewinnt atomar), Runde offen, Team nicht gesperrt, Name/Team = eigene |
+| Joker | `jokerRequests/{id}` | Fenster des eigenen Teams offen (laut `public/teams/{t}/jokers/{j}/open`) |
+
+Die Host-Runtime übersetzt Buzzer und Joker automatisch in Engine-Befehle (`buzzer.claim`, `joker.request`), zählt Antworten (`live/answered`) und schließt Runden bei Zeitablauf. Bei „Auflösen“ liest sie die Antworten (nur Host darf sie lesen) und übergibt sie im Befehl – dadurch bleibt die Auswertung deterministisch und protokolliert.
+
+## Zeit
+
+Countdown und Timer sind absolute Serverzeitpunkte (`startsAt`, `endsAt`). Jeder Client rechnet mit seinem Serverzeit-Offset; Pause speichert die Restzeit, Fortsetzen setzt neue Zielzeiten. Ein kurzer Ausfall der Regie stoppt keinen Countdown.
+
+## Robustheit
+
+* **Reconnect:** Firebase verbindet automatisch neu; Präsenz per `onDisconnect`; anonyme UID bleibt im Browser → gleicher Spieler nach Reload.
+* **Wiederherstellung:** Zustand liegt vollständig in der Datenbank; TV setzt nach Reload ohne Klick fort und zeigt bereits gesehene Szenen im Endzustand (Effekt-IDs + Szenenspeicher).
+* **Undo:** Ring der letzten 40 Zustände, mehrfach, nie vor den Showbeginn (`epoch`). Wiedergeöffnete Buzzer erhalten einen leeren Slot.
+* **Konkurrenz:** Zwei Regiegeräte können sich nicht überschreiben (Revisionsregel); die Meldung fordert zum erneuten Versuch auf.
 
 ## Rendering
-Adapter: loadScene, transition, updateState, playCue, dispose; Fehler liefern Fallback. WebGL-Platzhalter zuerst, später hochwertige glTF-Modelle, LOD, Texturkompression, vorberechnete Sequenzen. 1080p/30 fps als vorläufiges Ziel auf ausgewählter Zielhardware, erst messen. Low-Profil und statische Notfallansicht. MacBook 2015 nicht als AAA-Zielhardware voraussetzen.
 
-## Audio und Automatisierung
-Busse Master/Musik/SFX/Sprache/Ambiente, Lautstärke, Mute, Ducking, Crossfade. Adaptive Intensität aus Timer und Spielphase. Audio-Freigabe durch Benutzerinteraktion. Smart Director pro Aktion auto/confirm/manual; reale Ergebnisse bestätigen, automatische Auswertung nur bei geeigneten Spieltypen. Regie-Override hat Vorrang; keine doppelten Timer oder Cues.
+2D-Bühne (DOM/CSS, Canvas-Partikel) als Basis; three.js nur auf dem TV und nur für Höhepunkte (dynamischer Import). Qualitätsprofile: Kino (3D, alle Effekte), Sparsam (2D), Standbild (keine Bewegung); `prefers-reduced-motion` wird beachtet; 3D senkt bei < 30 fps die Auflösung. Alle Bühnenmaße sind relativ zur Bühnenbreite (`--u`) → gleiche Komposition auf Laptop, Beamer und 4K-TV.
 
-## Stand des ersten Entwicklungsauftrags
+## Audio
 
-Der gemeinsame Vite-Einstieg in `apps/web` bündelt vier getrennte Oberflächenmodule. In Entwicklung leitet Vite HTTP-Health und Socket.IO an den Node-Server weiter. In Produktion liefert der Node-Server auch den Vite-Build aus. Beide Betriebsarten verwenden dieselbe Origin für Seiten und Socket.IO. Die Installation nutzt ein gemeinsames npm-Lockfile im Projektordner.
+Nur das TV spielt Ton. Busse Master/Musik/Effekte, Kompressor, generierter Hall, Ducking bei Fanfaren, Crossfade zwischen Stimmungen, Spannung steigt mit ablaufendem Timer. Die Regie steuert Pegel, Stummschaltung, Stimmung und Einzel-Cues.
 
-`packages/contracts` validiert Vorlagen, Verbindungsdaten, Befehle, Bestätigungen und Snapshots. `packages/core` enthält die deterministischen Übergänge und leitet Inselpunkte aus Eroberungen ab. `server` entscheidet über Rollen, Sequenz und Persistenz. Creator und Director teilen im Prototyp einen Regieschlüssel. Spieler treten mit Session-Code bei und erhalten ein zufälliges Reconnect-Token. Öffentlich werden der Showzustand und die Summen übertragen. Session-Code, Vorlagenbibliothek und Bereitschaftsübersicht sind der Regie vorbehalten. Eigene Spielerdaten erhält nur der jeweilige Spieler.
+## Build und Auslieferung
 
-Die erste Zustandsmaschine umfasst Lobby, Intro, Karte, manuelle Prüfungen, Eroberung, optionale Entscheidungsprüfung, Siegerehrung und Ende. Pause sperrt die spielbezogenen Übergänge. Die nächste Insel wird erst nach Abschluss der vorherigen sichtbar. Der Server verarbeitet Befehle seriell und sendet nach erfolgreicher Speicherung einen rollenabhängigen Snapshot. Revision und Befehls-ID erlauben die Erkennung veralteter und wiederholter Befehle.
-
-Die lokale Speicherung verwendet im ersten Slice eine versionierte JSON-Datei mit atomarem Ersetzen auf demselben Dateisystem für Zustand und Ereignisprotokoll. Der Betrieb ist auf eine Serverinstanz pro Datendatei ausgelegt. SQLite und Migrationen bleiben Folgeschritte. Die Projektvorlage ist in `projects/wolkenkrone/project.json` hinterlegt, der beim Sitzungsstart kopierte Projektstand wird separat gespeichert.
-
-`packages/graphics` definiert den Kartenrenderer als austauschbare React-Komponente mit einer Szenenprojektion und einem Auswahlereignis. Der CSS-Renderer stellt Inseln, Freischaltung und Teamflaggen dar. Die Show bleibt bei deaktivierten Animationen bedienbar. Ein künftiger WebGL-Renderer kann dieselbe Projektion verwenden. Der erweiterte Adapter für Szenenübergänge und Medien-Cues bleibt Teil der Zielarchitektur.
-
-## Cinematic World
-
-`packages/graphics/Atlas.tsx` projiziert die Inseln des Session-Snapshots auf eine gemeinsame Kartenfläche. Wege, Flaggen und Inselmotive fahren in derselben Kamera mit. Show und Regievorschau verwenden diesen Renderer. Beim Start im Show Screen wirken Vollbild und Grafikprofil lokal. Teamvorstellung, Freischaltung, Eroberung und Krönung folgen ausschließlich dem Serverzustand.
-
-`tools/art/raster.mjs` projiziert Dreiecke mit Tiefenpuffer, gerichteter Beleuchtung und Schattenkarte. `node tools/art/kingdoms.mjs` erzeugt sieben freigestellte PNG-Motive. `node tools/art/sky.mjs` erzeugt den atmosphärischen Hintergrund. Beide Befehle laufen im Projektordner mit Node.js. Im Showbetrieb lädt Vite die vorgerenderten Bilder als versionierte Assets. Der statische Modus verwendet dieselbe Kameraposition und blendet jede neue Phase direkt ein. Der Browser muss keine Geometrie berechnen.
-
-Die zusätzlichen Felder `scenery`, `islands[].accent` und `islands[].position` sind optionale Erweiterungen von Schema 1. Alle alten Realm-Werte bleiben gültig. Für Projekte ohne Grafikfelder bestimmen validierte Standardwerte und eine aus der Inselzahl abgeleitete Anordnung das Bild. Die Bibliothek ergänzt fehlende mitgelieferte Vorlagen anhand ihrer ID. Sie schreibt ihre Ergänzungen mit der nächsten atomaren Speicherung. Bestehende Vorlagen und die aktive Sitzung sind separat versionierte Daten innerhalb derselben Datei.
+Vite Multi-Page mit relativer Basis (`./`), eigene Chunks für React, Firebase und three.js, keine Base64-Einbettung. `404.html` leitet Kurzlinks (`/tv/CODE`, `/play/CODE`) weiter. CI/CD: `.github/workflows/pages.yml`.
