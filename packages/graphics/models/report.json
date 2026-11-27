@@ -1,0 +1,253 @@
+[
+ {
+  "name": "chest-classic",
+  "bytes": 120604,
+  "triangles": 20272,
+  "animations": [
+   "Open_NoKey",
+   "Open_NoKey"
+  ]
+ },
+ {
+  "name": "chest-royal",
+  "bytes": 141472,
+  "triangles": 23226,
+  "animations": [
+   "Open_NoKey",
+   "Open_NoKey"
+  ]
+ },
+ {
+  "name": "chest-pirate",
+  "bytes": 152844,
+  "triangles": 27182,
+  "animations": [
+   "Open_NoKey",
+   "Open_NoKey"
+  ]
+ },
+ {
+  "name": "chest-crystal",
+  "bytes": 149756,
+  "triangles": 23790,
+  "animations": [
+   "Open_NoKey",
+   "Open_NoKey"
+  ]
+ },
+ {
+  "name": "chest-ancient",
+  "bytes": 152552,
+  "triangles": 27006,
+  "animations": [
+   "Open_NoKey",
+   "Open_NoKey"
+  ]
+ },
+ {
+  "name": "chest-void",
+  "bytes": 152636,
+  "triangles": 26334,
+  "animations": [
+   "Open_NoKey",
+   "Open_NoKey"
+  ]
+ },
+ {
+  "name": "chest-jungle",
+  "bytes": 170896,
+  "triangles": 31680,
+  "animations": [
+   "Open_NoKey",
+   "Open_NoKey"
+  ]
+ },
+ {
+  "name": "chest-ice",
+  "bytes": 156616,
+  "triangles": 26548,
+  "animations": [
+   "Open_NoKey",
+   "Open_NoKey"
+  ]
+ },
+ {
+  "name": "chest-lava",
+  "bytes": 157648,
+  "triangles": 28030,
+  "animations": [
+   "Open_NoKey",
+   "Open_NoKey"
+  ]
+ },
+ {
+  "name": "chest-magic",
+  "bytes": 151520,
+  "triangles": 25068,
+  "animations": [
+   "Open_NoKey",
+   "Open_NoKey"
+  ]
+ },
+ {
+  "name": "chest-royal-key",
+  "bytes": 153856,
+  "triangles": 24100,
+  "animations": [
+   "Open_WithKey",
+   "Open_WithKey"
+  ]
+ },
+ {
+  "name": "key-classic",
+  "bytes": 7220,
+  "triangles": 1350,
+  "animations": []
+ },
+ {
+  "name": "key-royal",
+  "bytes": 8548,
+  "triangles": 868,
+  "animations": []
+ },
+ {
+  "name": "key-pirate",
+  "bytes": 8696,
+  "triangles": 1090,
+  "animations": []
+ },
+ {
+  "name": "key-crystal",
+  "bytes": 11712,
+  "triangles": 1884,
+  "animations": []
+ },
+ {
+  "name": "key-ancient",
+  "bytes": 8172,
+  "triangles": 1248,
+  "animations": []
+ },
+ {
+  "name": "key-void",
+  "bytes": 11472,
+  "triangles": 1792,
+  "animations": []
+ },
+ {
+  "name": "key-jungle",
+  "bytes": 11684,
+  "triangles": 1829,
+  "animations": []
+ },
+ {
+  "name": "key-ice",
+  "bytes": 15048,
+  "triangles": 2468,
+  "animations": []
+ },
+ {
+  "name": "key-lava",
+  "bytes": 10440,
+  "triangles": 1289,
+  "animations": []
+ },
+ {
+  "name": "key-magic",
+  "bytes": 9696,
+  "triangles": 1208,
+  "animations": []
+ },
+ {
+  "name": "coin",
+  "bytes": 4144,
+  "triangles": 248,
+  "animations": []
+ },
+ {
+  "name": "coin-spin",
+  "bytes": 5076,
+  "triangles": 248,
+  "animations": [
+   "Coin_Spin"
+  ]
+ },
+ {
+  "name": "coin-pile",
+  "bytes": 23916,
+  "triangles": 4712,
+  "animations": []
+ },
+ {
+  "name": "coins-scattered",
+  "bytes": 10416,
+  "triangles": 1736,
+  "animations": []
+ },
+ {
+  "name": "money-pouch",
+  "bytes": 60628,
+  "triangles": 11927,
+  "animations": []
+ },
+ {
+  "name": "gold-sack",
+  "bytes": 159908,
+  "triangles": 38329,
+  "animations": []
+ },
+ {
+  "name": "treasure-safe",
+  "bytes": 274316,
+  "triangles": 67426,
+  "animations": []
+ },
+ {
+  "name": "gold-barrel",
+  "bytes": 192888,
+  "triangles": 40872,
+  "animations": []
+ },
+ {
+  "name": "coin-crate",
+  "bytes": 230392,
+  "triangles": 49426,
+  "animations": []
+ },
+ {
+  "name": "gold-ingot",
+  "bytes": 3416,
+  "triangles": 120,
+  "animations": []
+ },
+ {
+  "name": "treasure-cauldron",
+  "bytes": 408016,
+  "triangles": 88631,
+  "animations": []
+ },
+ {
+  "name": "crown",
+  "bytes": 17580,
+  "triangles": 3760,
+  "animations": []
+ },
+ {
+  "name": "goblet",
+  "bytes": 19056,
+  "triangles": 4356,
+  "animations": []
+ },
+ {
+  "name": "dungeon-wall",
+  "bytes": 60932,
+  "triangles": 1048,
+  "animations": []
+ },
+ {
+  "name": "dungeon-brazier",
+  "bytes": 163040,
+  "triangles": 1340,
+  "animations": []
+ }
+]

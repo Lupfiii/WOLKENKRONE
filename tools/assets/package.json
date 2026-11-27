@@ -1,0 +1,19 @@
+{
+  "name": "wolkenkrone-asset-tools",
+  "private": true,
+  "type": "module",
+  "description": "Offline-Pipeline: erzeugt optimierte Laufzeit-Assets aus den lizenzierten Originalpaketen in ../../assets-src (nicht im Repository).",
+  "scripts": {
+    "ui": "node build-ui.mjs",
+    "models": "node build-models.mjs",
+    "audio": "node build-audio.mjs",
+    "all": "node build-ui.mjs && node build-models.mjs && node build-audio.mjs"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "4.2.1",
+    "@gltf-transform/extensions": "4.2.1",
+    "@gltf-transform/functions": "4.2.1",
+    "meshoptimizer": "0.25.0",
+    "sharp": "0.34.5"
+  }
+}

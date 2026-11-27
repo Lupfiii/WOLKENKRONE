@@ -17,3 +17,7 @@ data/
 .DS_Store
 coverage/
 .vite/
+
+# Lizenzierte Original-Assetpakete (nur lokal, siehe tools/assets/README.md)
+assets-src/
+*-debug.log
