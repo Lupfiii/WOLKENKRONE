@@ -8,10 +8,10 @@ import { preload3D } from '../../packages/graphics/Scene3D.js';
 import { skyArt } from '../../packages/graphics/scenery.js';
 import { serverNow } from '../../packages/net/clock.js';
 import { isRoomCode, normalizeRoomCode } from '../../packages/net/paths.js';
-import { Button, Field, Icon, TeamCrest, TextInput, cx, preloadSprites, type Style } from '../../packages/ui/index.js';
+import { Button, Field, Icon, TeamCrest, TeamIconProvider, TextInput, cx, preloadSprites, type Style } from '../../packages/ui/index.js';
 import { ErrorScreen, Loading, SetupHint } from '../shared/components.js';
 import {
-  initialRoom, rememberRoom, timerView, useAnonymousUser, useConnection, useFxQueue, usePlayers, usePresence, usePublic, useServerNow, useWakeLock,
+  initialRoom, rememberRoom, timerView, useTeamIcons, useAnonymousUser, useConnection, useFxQueue, usePlayers, usePresence, usePublic, useServerNow, useWakeLock,
 } from '../shared/hooks.js';
 import { phaseLabel } from '../shared/labels.js';
 import {
@@ -33,6 +33,7 @@ export function Tv() {
   const [code, setCode] = useState<string | null>(() => { const value = initialRoom(ROOM_KEY); return value && isRoomCode(value) ? value : null; });
   const { state, error } = usePublic(code, !!user);
   const players = usePlayers(code, !!user);
+  const teamIcons = useTeamIcons(code, !!user);
   const online = useConnection();
   // Nach Reload/Absturz ohne erneuten Klick weiterlaufen (Ton folgt beim nächsten Klick/Tastendruck).
   const [armed, setArmed] = useState(() => { try { return preview || sessionStorage.getItem('wk-tv-armed') === '1'; } catch { return preview; } });
@@ -63,7 +64,7 @@ export function Tv() {
   if (state === undefined) return <Loading label={`Raum ${code} wird geladen …`} />;
   if (state === null) return <ErrorScreen title="Raum nicht gefunden" message={`Zum Code ${code} existiert keine Show (mehr).`} action={<Button onClick={() => open(null)}>Anderen Code eingeben</Button>} />;
   if (!armed) return <Activation state={state} code={code} onStart={() => void start()} />;
-  return <Theatre state={state} players={players} code={code} online={online} windowed={windowed} soundLocked={soundLocked && !preview} />;
+  return <TeamIconProvider value={teamIcons}><Theatre state={state} players={players} code={code} online={online} windowed={windowed} soundLocked={soundLocked && !preview} /></TeamIconProvider>;
 }
 
 async function enterFullscreen() {
@@ -252,7 +253,7 @@ function FxOverlay({ fx, state, quality }: { fx: Fx; state: PublicState; quality
   }
   if (fx.kind === 'score' && team) {
     return <div className="tv-overlay tv-overlay--score" style={{ '--team': team.color } as Style}>
-      <TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={70} /><span>{team.name}</span><b className="wk-num">{(fx.points ?? 0) > 0 ? '+' : ''}{fx.points}</b>
+      <TeamCrest teamId={team.id} crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={70} /><span>{team.name}</span><b className="wk-num">{(fx.points ?? 0) > 0 ? '+' : ''}{fx.points}</b>
     </div>;
   }
   return null;

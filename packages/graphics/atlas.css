@@ -45,3 +45,5 @@
 .atlas-settled .atlas-camera, .atlas-settled .realm, .atlas-settled .realm-float img { transition:none !important; animation-delay:0s; }
 .atlas-close .realm-double { display:none; }
 .atlas-settled .realm:not(.veiled) .realm-float img { animation:none; }
+.standard__emblem { position: absolute !important; left: 8%; top: -2%; width: 70% !important; height: auto !important; aspect-ratio: 1; --size: 100% !important; z-index: 1; }
+.realm .standard__emblem .wk-icon, .realm .standard__emblem .wk-crest-glyph { width: 55%; height: 55%; }

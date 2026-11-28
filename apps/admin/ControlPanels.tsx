@@ -4,7 +4,9 @@ import { ref, serverTimestamp, set } from 'firebase/database';
 import { ALL_CRESTS, CRESTS, audioMoodSchema, type AudioMood, type Crest, type CrestShape, type GameState, type JokerId, type Player, type Presence, type Project, type TeamId } from '../../packages/contracts/index.js';
 import { jokerWindow, jokersLeft, sceneKey, scores, type PublicState } from '../../packages/core/index.js';
 import { SCENE_FX, timelineFor } from '../../packages/graphics/cinema.js';
-import { useServerNow } from '../shared/hooks.js';
+import { useIconPolicy, useServerNow } from '../shared/hooks.js';
+import { TeamIconEditor } from '../shared/TeamIconEditor.js';
+import { ICON_POLICY_LABEL, setIconPolicy, type IconPolicy } from '../../packages/net/teamIcons.js';
 import { parseBackup, planRestore } from '../../packages/net/restore.js';
 import type { DispatchResult, HostRuntime } from '../../packages/net/host.js';
 import { explainError, firebase } from '../../packages/net/firebase.js';
@@ -33,7 +35,7 @@ export function ScoreDesk({ state, runtime, act, busy }: { state: GameState; run
   };
   return <Panel variant="header" title="Punkte" icon="coin" className="desk-scores">
     {state.project.teams.map(team => <div key={team.id} className="desk-score" style={{ '--team': team.color } as Style}>
-      <TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={34} />
+      <TeamCrest teamId={team.id} crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={34} />
       <b className="desk-score__name" title={team.name}>{team.name}</b>
       <small className="wk-muted desk-score__meta">{state.project.islands.filter(island => state.captures[island.id] === team.id).map(island => island.name).join(', ') || 'noch kein Gebiet'}</small>
       <strong className="wk-num" data-testid={`score-${team.id}`}>{totals[team.id]}</strong>
@@ -71,7 +73,7 @@ export function JokerDesk({ state, runtime, act, busy }: { state: GameState; run
         const left = jokersLeft(state, team.id);
         const window = jokerWindow(state, team.id);
         return <tr key={team.id} style={{ '--team': team.color } as Style}>
-          <th><TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={20} /> {team.name}</th>
+          <th><TeamCrest teamId={team.id} crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={20} /> {team.name}</th>
           {state.project.jokers.map(joker => <td key={joker.id}>
             <span className={cx('desk-joker-left', left[joker.id] === 0 && 'is-used')}>{left[joker.id]}×</span>
             <Button size="s" disabled={busy || !window[joker.id]} onClick={() => void confirm({ title: `${joker.name} für ${team.name} einsetzen?`, body: joker.description, confirm: 'Einsetzen' })
@@ -85,11 +87,19 @@ export function JokerDesk({ state, runtime, act, busy }: { state: GameState; run
 
 export function PlayersPanel({ state, runtime, players, presence, view }: { state: GameState; runtime: HostRuntime; players: Record<string, Player>; presence: Record<string, Presence>; view: PublicState }) {
   const { confirm, toast } = useUi();
+  const [editing, setEditing] = useState<TeamId | null>(null);
+  const policy = useIconPolicy(runtime.code);
   const groups = useMemo(() => state.project.teams.map(team => ({ team, members: Object.entries(players).filter(([, player]) => player.teamId === team.id).sort((a, b) => a[1].name.localeCompare(b[1].name, 'de')) })), [players, state.project.teams]);
   const run = (task: Promise<void>, message: string) => void task.then(() => toast(message, 'ok')).catch(error => toast(explainError(error), 'error'));
   return <Panel variant="header" title={`Spieler (${Object.values(players).filter(player => !player.kicked).length})`} icon="group" className="desk-players">
+    <label className="desk-icon-policy"><span className="wk-eyebrow">Team-Icons ändern dürfen</span>
+      <Select value={policy} onChange={event => void setIconPolicy(runtime.code, event.target.value as IconPolicy).then(() => toast('Gespeichert.', 'ok')).catch(error => toast(explainError(error), 'error'))} aria-label="Team-Icon-Berechtigung" data-testid="icon-policy">
+        {(Object.keys(ICON_POLICY_LABEL) as IconPolicy[]).map(id => <option key={id} value={id}>{ICON_POLICY_LABEL[id]}</option>)}
+      </Select></label>
     {groups.map(({ team, members }) => <div key={team.id} className="desk-team" style={{ '--team': team.color } as Style}>
-      <h3><TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={22} /> {team.name} <span className="wk-muted">({members.filter(([, player]) => !player.kicked).length})</span></h3>
+      <h3><TeamCrest teamId={team.id} crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={22} /> {team.name} <span className="wk-muted">({members.filter(([, player]) => !player.kicked).length})</span>
+        <Button size="s" variant="ghost" icon="quill" onClick={() => setEditing(editing === team.id ? null : team.id)} aria-expanded={editing === team.id} data-testid={`host-icon-${team.id}`}>Team-Icon</Button></h3>
+      {editing === team.id && <TeamIconEditor code={runtime.code} uid={runtime.uid} team={team} onDone={() => setEditing(null)} />}
       {members.length === 0 && <p className="wk-muted">Noch niemand.</p>}
       <ul>{members.map(([uid, player]) => {
         const online = presence[uid]?.online;
@@ -176,7 +186,7 @@ function TeamDesigner({ item, onChange }: { item: Project['teams'][number]; onCh
   return <fieldset className="team-designer" style={{ '--team': item.color } as Style}>
     <legend>Team {item.id.toUpperCase()}</legend>
     <div className="team-designer__preview" aria-label="Vorschau">
-      <TeamCrest crest={item.crest} color={item.color} secondary={item.secondary} shape={shape} size={84} />
+      <TeamCrest teamId={item.id} crest={item.crest} color={item.color} secondary={item.secondary} shape={shape} size={84} />
       <div><b className="wk-display">{item.name || 'Teamname'}</b>{item.motto && <i>„{item.motto}“</i>}</div>
     </div>
     <Field label="Name"><TextInput value={item.name} maxLength={32} onChange={event => onChange({ name: event.target.value })} /></Field>
@@ -189,7 +199,7 @@ function TeamDesigner({ item, onChange }: { item: Project['teams'][number]; onCh
     <div className="team-designer__shapes" role="radiogroup" aria-label="Schildform">
       {(Object.keys(shapeLabel) as CrestShape[]).map(value => <button key={value} type="button" role="radio" aria-checked={shape === value} title={shapeLabel[value]}
         className={cx('team-designer__pick', shape === value && 'is-active')} onClick={() => onChange({ shape: value })}>
-        <TeamCrest crest={item.crest} color={item.color} secondary={item.secondary} shape={value} size={34} /></button>)}
+        <TeamCrest teamId={item.id} crest={item.crest} color={item.color} secondary={item.secondary} shape={value} size={34} /></button>)}
     </div>
     <TextInput value={filter} onChange={event => setFilter(event.target.value.toLowerCase())} placeholder={`Symbol suchen (${ALL_CRESTS.length}), z. B. „Wolf“`} aria-label="Symbol suchen" />
     <div className="team-designer__icons" role="radiogroup" aria-label="Wappensymbol">

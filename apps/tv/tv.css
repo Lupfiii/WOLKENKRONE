@@ -497,3 +497,6 @@ html, body { background: #000; overflow: hidden; }
 .tv-cg-result .wk-countup { font-size: calc(var(--u) * 2.6); }
 .tv-cg-result small { opacity: .75; }
 .q-static .tv-cg-ambient__island, .q-static .tv-cg-timer.is-warn { animation: none; }
+.tv-intro__teams { display: flex; justify-content: center; gap: calc(var(--u) * 2); opacity: 0; animation: tv-rise-in 1.2s ease 8.2s both; }
+.tv-intro.is-settled .tv-intro__teams, .q-static .tv-intro__teams { opacity: 1; animation: none; }
+.tv-capture__crest { margin: calc(var(--u) * .4) auto; animation: tv-pop 1s var(--wk-ease-spring) .4s both; }

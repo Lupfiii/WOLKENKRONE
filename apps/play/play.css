@@ -167,3 +167,4 @@
 .play-companion__team { margin-top: 8px; }
 .play-vote { display: grid; gap: 8px; }
 .play-vote .play-option { display: flex; align-items: center; gap: 10px; border-left: 6px solid var(--team); }
+.play-icon { margin: 6px 0 10px; }

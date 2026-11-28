@@ -5,6 +5,7 @@ Format: neueste Einträge oben. Versionen folgen `package.json`.
 ## 2.0.0 – fortlaufend (27.–28.11.2026)
 
 ### 28.11.2026
+- **Team-Icons:** Teamfotos aus Galerie/Kamera mit Zuschnitt, Kompression (≤ 512 px, ≤ 150 KB), animiertem Rahmen, Echtzeit-Sync über die Realtime Database und Berechtigungsregeln; überall im Spiel sichtbar.
 - **Eigenes Spiel (Custom Game Mode):** universeller Spielmodus für beliebige externe/physische Spiele – Spiele-Studio mit Assistent, 12 Vorlagen, Zuweisung zu Inseln, Regiepanel, TV-Ansichten (inkl. externer Bildschirm), Smartphone-Begleiter, manuelle Joker, begrenztes Stechen.
 - **Fragendatenbank: Ziel erreicht** – 1.004 automatisch quellgeprüfte Fragen in 20 Kategorien.
 - **Fragendatenbank:** +225 weitere quellgeprüfte Fragen (Sport, Essen, Kunst, Mythologie, Sprache, Logik, Kurioses, Feste, Bauwerke, Allgemeinwissen) – jetzt 915.

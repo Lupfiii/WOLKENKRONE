@@ -111,6 +111,34 @@ const rules = {
           answered: { $qkey: { '.validate': and('newData.isNumber()', 'newData.val() >= 0', 'newData.val() <= 1000') } },
           $other: { '.validate': false },
         },
+        // Team-Icons (Fotos als Data-URL, ≤ 150 KB Ziel, harte Grenze 210.000 Zeichen): Host immer,
+        // Teammitglieder nur für das eigene Team und nur gemäß Richtlinie (Standard: nur in der Lobby).
+        teamIcons: {
+          '.read': signedIn,
+          $team: {
+            '.write': and(signedIn, `${room}.child('meta').exists()`, '$team.matches(/^[a-d]$/)', `${room}.child('public/teams').child($team).exists()`, or(
+              isHost,
+              and(activePlayer, `${playerTeam} === $team`, or(
+                `${room}.child('settings/iconPolicy').val() === 'members'`,
+                and(or(`!${room}.child('settings/iconPolicy').exists()`, `${room}.child('settings/iconPolicy').val() === 'lobby'`), `${pub('phase')}.val() === 'LOBBY'`),
+              )),
+            )),
+            '.validate': "newData.hasChildren(['data', 'by', 'at', 'v'])",
+            ...only([
+              ['data', and('newData.isString()', 'newData.val().length >= 100', 'newData.val().length <= 210000',
+                or("newData.val().beginsWith('data:image/webp;base64,')", "newData.val().beginsWith('data:image/jpeg;base64,')"))],
+              ['by', 'newData.val() === auth.uid'],
+              ['at', 'newData.val() === now'],
+              ['v', and('newData.isNumber()', 'newData.val() >= 1', 'newData.val() <= 1000000')],
+            ]),
+          },
+        },
+        settings: {
+          '.read': signedIn,
+          '.write': isHost,
+          iconPolicy: { '.validate': and('newData.isString()', "newData.val().matches(/^(members|lobby|host)$/)") },
+          $other: { '.validate': false },
+        },
         players: {
           '.read': signedIn,
           $uid: {

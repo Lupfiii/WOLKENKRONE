@@ -57,9 +57,9 @@ export function DatabaseMissing() {
   </>} action={<Button variant="ember" icon="refresh" onClick={() => location.reload()}>Erneut prüfen</Button>} />;
 }
 
-export function TeamChip({ team, children }: { team: Pick<PublicTeam, 'name' | 'color' | 'crest' | 'secondary' | 'shape'>; children?: ReactNode }) {
+export function TeamChip({ team, children }: { team: Pick<PublicTeam, 'name' | 'color' | 'crest' | 'secondary' | 'shape'> & { id?: string }; children?: ReactNode }) {
   return <span className="wk-chip wk-chip--team" style={{ '--team': team.color } as Style}>
-    <TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={20} />{team.name}{children}
+    <TeamCrest teamId={team.id} crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={20} />{team.name}{children}
   </span>;
 }
 
@@ -74,7 +74,7 @@ export function ScoreStrip({ state, compact }: { state: PublicState; compact?: b
     {state.teamOrder.map(id => {
       const team = state.teams[id]!;
       return <div key={id} className="wk-score-strip__team" style={{ '--team': team.color } as Style}>
-        <TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={compact ? 26 : 34} />
+        <TeamCrest teamId={team.id} crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={compact ? 26 : 34} />
         <span className="wk-score-strip__name">{team.name}</span>
         <strong className="wk-num">{team.score}</strong>
       </div>;

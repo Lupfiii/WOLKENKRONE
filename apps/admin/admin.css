@@ -463,3 +463,6 @@ body { background:
 .cg-desk__joker p { margin: 0 0 6px; }
 .cg-desk__intro { display: grid; gap: 8px; }
 .cg-desk__intro summary { cursor: pointer; font-weight: 600; }
+.desk-icon-policy { display: grid; gap: 4px; margin-bottom: 8px; }
+.desk-team h3 .wk-btn { margin-left: auto; }
+.desk-team h3 { display: flex; align-items: center; gap: 6px; }

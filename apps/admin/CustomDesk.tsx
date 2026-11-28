@@ -75,7 +75,7 @@ export function CustomDesk({ state, view, now, trial, runtime, act, busy }: { st
       <tbody>{teams.map(item => {
         const out = runtimeState.eliminated.includes(item.id);
         return <tr key={item.id} className={cx(out && 'is-out', preview === item.id && 'is-leading')} style={{ '--team': item.color } as Style}>
-          <th><TeamCrest crest={item.crest} color={item.color} secondary={item.secondary} shape={item.shape} size={24} /> {item.name}{out ? ' (raus)' : ''}</th>
+          <th><TeamCrest teamId={item.id} crest={item.crest} color={item.color} secondary={item.secondary} shape={item.shape} size={24} /> {item.name}{out ? ' (raus)' : ''}</th>
           <td className="wk-num">{runtimeState.roundWins[item.id] ?? 0}</td>
           <td className="wk-num cg-desk__value" data-testid={`custom-score-${item.id}`}>{challenge.scores[item.id] ?? 0}</td>
           {scoring && <td><div className="cg-desk__quick">

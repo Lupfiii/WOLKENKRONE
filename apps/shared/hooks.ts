@@ -4,6 +4,7 @@ import { onAuthStateChanged, type User } from 'firebase/auth';
 import type { Fx, Presence } from '../../packages/contracts/index.js';
 import type { PublicState } from '../../packages/core/index.js';
 import { serverNow, startClock } from '../../packages/net/clock.js';
+import { DEFAULT_ICON_POLICY, watchIconPolicy, watchTeamIcons, type IconPolicy, type TeamIcons } from '../../packages/net/teamIcons.js';
 import { ensureAnonymous, explainError, firebase } from '../../packages/net/firebase.js';
 import {
   registerPresence, watchAnswered, watchConnection, watchPlayers, watchPresence, watchPublic, type Players, type PresenceMap,
@@ -165,4 +166,17 @@ export function appUrl(path: 'tv/' | 'admin/' | 'play/' | '', params: Record<str
   if (emulator) url.searchParams.set('emulator', emulator === '1' || emulator === 'local' ? location.hostname : emulator);
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
   return url.href;
+}
+
+/** Team-Icons (Fotos) eines Raums in Echtzeit. */
+export function useTeamIcons(code: string | null, enabled = true): TeamIcons {
+  const [icons, setIcons] = useState<TeamIcons>({});
+  useEffect(() => { setIcons({}); return code && enabled ? watchTeamIcons(code, setIcons) : undefined; }, [code, enabled]);
+  return icons;
+}
+/** Wer darf Team-Icons ändern (Raumeinstellung der Regie). */
+export function useIconPolicy(code: string | null, enabled = true): IconPolicy {
+  const [policy, setPolicy] = useState<IconPolicy>(DEFAULT_ICON_POLICY);
+  useEffect(() => (code && enabled ? watchIconPolicy(code, setPolicy) : undefined), [code, enabled]);
+  return policy;
 }

@@ -35,9 +35,29 @@ export function GameIcon({ name, size = 40, color, className }: { name: string; 
   return <svg className={cx('wk-game-icon', className)} width={size} height={size} style={color ? { fill: color } : undefined} aria-hidden="true"><use href={`${crestSprite}#${name}`} /></svg>;
 }
 
-/** Teamwappen: Schild (Raute, Wappenschild, Kreis, Sechseck) in Team- und Zweitfarbe mit goldenem Symbol. */
-export function TeamCrest({ crest, color, secondary, shape = 'diamond', size = 40, className }: { crest: Crest; color: string; secondary?: string; shape?: CrestShape; size?: number; className?: string }) {
-  return <span className={cx('wk-team-crest', `wk-team-crest--${shape}`, className)} style={{ '--team': color, ...(secondary ? { '--team2': secondary } : {}), '--size': `${size}px` } as Style} aria-hidden="true">
+/** Team-Icons (Fotos) des aktuellen Raums: Teamkennung → Data-URL. Ohne Provider gibt es keine Fotos (Standardwappen). */
+const TeamIcons = createContext<Partial<Record<string, string>>>({});
+export const TeamIconProvider = TeamIcons.Provider;
+export const useTeamIcon = (teamId?: string) => { const icons = useContext(TeamIcons); return teamId ? icons[teamId] : undefined; };
+
+/**
+ * Teamwappen: Schild (Raute, Wappenschild, Kreis, Sechseck) in Team- und Zweitfarbe mit goldenem Symbol –
+ * oder, falls das Team ein Foto hat, das Foto in der Schildform mit animiertem Rahmen in der Teamfarbe.
+ */
+export function TeamCrest({ crest, color, secondary, shape = 'diamond', size = 40, className, teamId, photo }: {
+  crest: Crest; color: string; secondary?: string; shape?: CrestShape; size?: number; className?: string;
+  /** Team-Kennung: Foto aus dem Raum (Kontext) verwenden, falls vorhanden. */
+  teamId?: string;
+  /** Foto direkt (z. B. Vorschau im Editor); `null` erzwingt das Standardwappen. */
+  photo?: string | null;
+}) {
+  const fromRoom = useTeamIcon(teamId);
+  const src = photo === null ? undefined : photo ?? fromRoom;
+  const style = { '--team': color, ...(secondary ? { '--team2': secondary } : {}), '--size': `${size}px` } as Style;
+  if (src) return <span className={cx('wk-team-crest wk-team-crest--photo', `wk-team-crest--${shape}`, className)} style={style} aria-hidden="true">
+    <i className="wk-team-crest__ring" /><img src={src} alt="" draggable={false} />
+  </span>;
+  return <span className={cx('wk-team-crest', `wk-team-crest--${shape}`, className)} style={style} aria-hidden="true">
     {crest.startsWith('gi-') ? <CrestGlyph crest={crest} size={Math.round(size * (shape === 'diamond' ? 0.5 : 0.56))} />
       : <Icon name={crestIcon(crest)} tone="gold" size={Math.round(size * (shape === 'diamond' ? 0.56 : 0.6))} />}
   </span>;

@@ -18,6 +18,8 @@ export const paths = {
   presence: (code: string, uid?: string) => uid ? `rooms/${code}/presence/${uid}` : `rooms/${code}/presence`,
   answers: (code: string, qkey: string, uid?: string) => uid ? `rooms/${code}/answers/${qkey}/${uid}` : `rooms/${code}/answers/${qkey}`,
   buzz: (code: string, bkey: string) => `rooms/${code}/buzz/${bkey}`,
+  teamIcons: (code: string, teamId?: string) => teamId ? `rooms/${code}/teamIcons/${teamId}` : `rooms/${code}/teamIcons`,
+  settings: (code: string) => `rooms/${code}/settings`,
   jokerRequests: (code: string, id?: string) => id ? `rooms/${code}/jokerRequests/${id}` : `rooms/${code}/jokerRequests`,
 };
 

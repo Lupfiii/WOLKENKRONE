@@ -4,6 +4,7 @@ import type { CSSProperties } from 'react';
 import type { Phase, Scenery, TeamId } from '../contracts/index.js';
 import type { PublicIsland, PublicTeam } from '../core/index.js';
 import { artwork, motifs, position } from './scenery.js';
+import { TeamCrest } from '../ui/index.js';
 
 type Style = CSSProperties & Record<`--${string}`, string | number>;
 
@@ -58,7 +59,9 @@ export function Atlas({ islands, teams, phase, islandIndex, scenery, focus = fal
             <i className="realm-light" aria-hidden="true" />
             <img src={artwork(island.realm)} alt="" draggable={false} />
             {i === islandIndex && !locked && <i className="stone-glint" aria-hidden="true" style={{ '--cutout': `url("${artwork(island.realm)}")` } as Style} />}
-            {owner && <i className={`standard ${hoist && i === islandIndex && !settled ? 'hoist' : ''}`} aria-label={`Flagge ${owner.name}`} />}
+            {owner && <i className={`standard ${hoist && i === islandIndex && !settled ? 'hoist' : ''}`} aria-label={`Flagge ${owner.name}`}>
+              <TeamCrest teamId={owner.id} crest={owner.crest} color={owner.color} secondary={owner.secondary} shape={owner.shape} size={28} className="standard__emblem" />
+            </i>}
             {island.doubled?.length ? <i className="realm-double" aria-label="Doppelkrone aktiv" /> : null}
           </span>
           {!focus && <span className="realm-caption">{locked ? (island.isFinal ? 'Finale' : '◇') : island.name}<small>{locked ? '' : `${island.points}`}</small></span>}

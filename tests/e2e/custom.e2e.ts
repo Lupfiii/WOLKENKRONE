@@ -131,6 +131,33 @@ try {
     phones[name] = page;
   }
   await until(async () => Object.keys(await db<Record<string, unknown>>(`rooms/${code}/players`) ?? {}).length === 2, '2 Spieler');
+
+  // ── Team-Icons: Foto vom Smartphone (Galerie), Zuschnitt, Kompression, Echtzeit auf TV; Regie ändert/entfernt fremdes Icon ──
+  await phones.Ada.getByTestId('team-icon-open').click();
+  await phones.Ada.getByTestId('icon-file').setInputFiles(resolve('packages/graphics/art/sky.png'));
+  const cropBox = await phones.Ada.getByTestId('icon-crop').boundingBox();
+  await phones.Ada.getByRole('slider', { name: 'Zoom' }).fill('1.6');
+  await phones.Ada.mouse.move(cropBox!.x + 130, cropBox!.y + 130); await phones.Ada.mouse.down();
+  await phones.Ada.mouse.move(cropBox!.x + 90, cropBox!.y + 110, { steps: 4 }); await phones.Ada.mouse.up();
+  await phones.Ada.getByTestId('icon-save').click();
+  const iconA = await until(async () => db<{ data: string; by: string } | null>(`rooms/${code}/teamIcons/a`), 'Team-Icon a gespeichert');
+  const bytes = Math.floor(iconA.data.split(',')[1].length * 3 / 4);
+  assert.ok(/^data:image\/(webp|jpeg);base64,/.test(iconA.data) && bytes <= 150 * 1024, `Komprimiert: ${Math.round(bytes / 1024)} KB`);
+  await tv.locator('.tv-lobby .wk-team-crest--photo').first().waitFor();
+  await admin.locator('.desk-players .wk-team-crest--photo').first().waitFor();
+  log(`Team-Icon per Smartphone: ${Math.round(bytes / 1024)} KB, in Echtzeit auf TV und Regie`);
+  await admin.getByTestId('host-icon-b').click();
+  await admin.getByTestId('icon-file').setInputFiles(resolve('packages/graphics/art/forest.png'));
+  await admin.getByTestId('icon-save').click();
+  await until(async () => db(`rooms/${code}/teamIcons/b`), 'Team-Icon b durch die Regie');
+  await phones.Ben.locator('.wk-team-crest--photo').first().waitFor();
+  await admin.getByTestId('host-icon-b').click();
+  await admin.getByTestId('icon-remove').click();
+  await confirmDialog(admin, 'Entfernen');
+  await until(async () => (await db(`rooms/${code}/teamIcons/b`)) === null, 'Team-Icon b entfernt');
+  await tv.screenshot({ path: resolve(out, 'icons-01-tv-lobby.png') });
+  await phones.Ada.screenshot({ path: resolve(out, 'icons-02-phone.png') });
+  log('Regie ändert und entfernt fremdes Team-Icon; Standardwappen wieder aktiv');
   for (const [label, next] of [[/Intro starten/, 'INTRO'], [/Teams vorstellen/, 'TEAM_INTRO'], [/Weltkarte öffnen/, 'WORLD_MAP'], [/Kurs auf Quizinsel/, 'ISLAND_INTRO'], [/Prüfung 1: Becherturm-Duell/, 'CHALLENGE_INTRO']] as const) await primary(label, next);
   await tv.locator('.tv-cg-intro', { hasText: 'Becherturm-Duell' }).waitFor();
   await phones.Ada.getByText('Becherturm-Duell').first().waitFor();
@@ -141,7 +168,8 @@ try {
   // ── 4. Insel 1 spielen ─────────────────────────────────────────────────
   await primary(/Prüfung starten/, 'CHALLENGE_ACTIVE');
   await click('custom-round-start');
-  await tv.locator('.tv-cg--ambient').waitFor(); // Standardansicht des Spiels (aus der Vorlage „Komplett freies Spiel“)
+  await tv.locator('.tv-cg--ambient').waitFor();
+  assert.equal(await phones.Ada.getByTestId('team-icon-open').count(), 0, 'Nach der Lobby: Mitglieder dürfen (Standard) nicht mehr ändern'); // Standardansicht des Spiels (aus der Vorlage „Komplett freies Spiel“)
   await phones.Ben.locator('.play-companion').waitFor();
   // Manueller Joker: Ada fragt das Orakel an, Regie bestätigt, setzt manuell um.
   await phones.Ada.getByRole('button', { name: /Orakel: jetzt einsetzbar/ }).click();
@@ -178,6 +206,8 @@ try {
   await tv.screenshot({ path: resolve(out, 'custom-03-tv-result.png') });
   await primary(/Quizinsel erobern/, 'TERRITORY_CAPTURE');
   assert.equal(await db(`rooms/${code}/public/teams/a/score`), 1, 'Inselpunkte genau einmal');
+  await tv.waitForTimeout(2500);
+  await tv.screenshot({ path: resolve(out, 'icons-03-tv-capture.png') });
   await primary(/Belohnung öffnen/, 'REWARD');
   assert.equal(await db(`rooms/${code}/public/teams/a/score`), 1);
   log('Insel 1: Best of 3 gewonnen, erobert, Belohnung genau einmal');

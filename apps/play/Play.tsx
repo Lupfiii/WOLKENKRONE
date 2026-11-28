@@ -8,10 +8,12 @@ import type { PublicState, PublicTeam } from '../../packages/core/index.js';
 import { explainError, firebase } from '../../packages/net/firebase.js';
 import { isRoomCode, normalizeRoomCode, paths } from '../../packages/net/paths.js';
 import { buzz, changeTeam, joinRoom, leaveRoom, requestJoker, setReady, submitAnswer } from '../../packages/net/room.js';
-import { Bar, Button, CountUp, Field, Icon, Panel, Pips, TeamCrest, TextInput, cx, useUi, type Style } from '../../packages/ui/index.js';
+import { Bar, Button, CountUp, Field, Icon, Panel, Pips, TeamCrest, TeamIconProvider, TextInput, cx, useUi, type Style } from '../../packages/ui/index.js';
 import { ConnectionBadge, ErrorScreen, Loading, SetupHint } from '../shared/components.js';
+import { TeamIconEditor } from '../shared/TeamIconEditor.js';
 import {
   initialRoom, rememberRoom, timerView, useAnonymousUser, useConnection, usePlayers, usePresence, usePublic, useServerNow, useWakeLock,
+  useTeamIcons, useIconPolicy,
 } from '../shared/hooks.js';
 import { formatNumber, jokerIcon, jokerRarity, jokerWhen, kindHowTo, kindIcon, kindLabel, optionLetter, phaseLabel, pointsLabel } from '../shared/labels.js';
 import './play.css';
@@ -25,6 +27,7 @@ export function Play() {
   const [code, setCode] = useState<string | null>(() => { const value = initialRoom(ROOM_KEY); return value && isRoomCode(value) ? value : null; });
   const { state, error } = usePublic(code, !!user);
   const players = usePlayers(code, !!user);
+  const teamIcons = useTeamIcons(code, !!user);
   const online = useConnection();
   const me = user ? players[user.uid] : undefined;
   usePresence(code, user?.uid, 'player', !!me && !me.kicked);
@@ -42,7 +45,7 @@ export function Play() {
   if (me?.kicked) return <ErrorScreen title="Entfernt" message="Die Spielleitung hat dich aus dieser Show entfernt." action={<Button onClick={() => enter(null)}>Anderen Raum betreten</Button>} />;
 
   const team = me ? state.teams[me.teamId] : undefined;
-  return <div className="play" style={team ? { '--team': team.color } as Style : undefined}>
+  return <TeamIconProvider value={teamIcons}><div className="play" style={team ? { '--team': team.color } as Style : undefined}>
     <header className="play-top">
       <div className="play-top__brand"><span className="wk-display wk-gilded">Wolkenkrone</span><span className="wk-eyebrow">{code}</span></div>
       <div className="play-top__tools">
@@ -53,7 +56,7 @@ export function Play() {
     {!me ? <Join state={state} code={code} uid={user.uid} players={players} onLeave={() => enter(null)} />
       : <Controller state={state} code={code} uid={user.uid} name={me.name} teamId={me.teamId} ready={me.ready} players={players} onLeave={() => enter(null)} />}
     {!online && <div className="play-offline" role="alert">Verbindung unterbrochen – deine Eingaben bleiben erhalten, wir verbinden automatisch neu.</div>}
-  </div>;
+  </div></TeamIconProvider>;
 }
 
 function EnterCode({ onEnter }: { onEnter: (code: string) => void }) {
@@ -110,7 +113,7 @@ function Join({ state, code, uid, players, onLeave }: { state: PublicState; code
           const team = state.teams[id]!;
           return <button type="button" key={id} role="radio" aria-checked={teamId === id} className={cx('play-team-card', teamId === id && 'is-selected')}
             style={{ '--team': team.color } as Style} onClick={() => { setTeamId(id); vibrate(15); }}>
-            <TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={54} />
+            <TeamCrest teamId={team.id} crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={54} />
             <strong>{team.name}</strong>
             <span className="wk-muted">{counts[id] ?? 0} {counts[id] === 1 ? 'Mitglied' : 'Mitglieder'}</span>
           </button>;
@@ -161,10 +164,11 @@ function Controller(props: ControllerProps) {
   if (!team) return <ErrorScreen message="Dein Team existiert in dieser Show nicht mehr. Bitte neu beitreten." action={<Button onClick={() => void leaveRoom(props.code, props.uid).catch(() => undefined)}>Neu beitreten</Button>} />;
   return <main className="play-main">
     <section className="play-identity" aria-label="Dein Team">
-      <TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={44} />
+      <TeamCrest teamId={team.id} crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={44} />
       <div><strong>{name}</strong><span>{team.name}</span></div>
       <div className="play-identity__score"><span className="wk-eyebrow">Punkte</span><CountUp value={team.score} /></div>
     </section>
+    {state.phase !== 'LOBBY' && <TeamIconSection state={state} code={props.code} uid={props.uid} teamId={teamId} />}
     {state.paused ? <Panel variant="header" title="Pause" icon="pause" className="play-card"><p>Die Show ist kurz pausiert. Gleich geht es weiter.</p></Panel>
       : <PhaseView {...props} team={team} now={now} />}
     <JokerTray state={state} code={props.code} uid={props.uid} teamId={teamId} name={name} />
@@ -263,6 +267,7 @@ function Lobby({ state, code, uid, teamId, ready, players, onLeave }: Controller
       <small>{ready ? 'Tippen zum Zurücknehmen' : 'Tippen, sobald du startklar bist'}</small>
     </button>
     <h3 className="wk-eyebrow play-sub">Dein Team</h3>
+    <TeamIconSection state={state} code={code} uid={uid} teamId={teamId} />
     <ul className="play-mates">{mates.map(([id, player]) => <li key={id}><Icon name={player.ready ? 'check' : 'hourglass'} size={16} tone={player.ready ? 'gold' : 'white'} />{player.name}{id === uid ? ' (du)' : ''}</li>)}</ul>
     <div className="play-row">
       {state.teamOrder.filter(id => id !== teamId).map(id => <Button key={id} icon="refresh" teamColor={state.teams[id]!.color}
@@ -271,6 +276,19 @@ function Lobby({ state, code, uid, teamId, ready, players, onLeave }: Controller
         .then(async ok => { if (ok) { await leaveRoom(code, uid); onLeave(); } }).catch(error => toast(explainError(error), 'error'))}>Verlassen</Button>
     </div>
   </Panel>;
+}
+
+/** Team-Icon des eigenen Teams ändern – nur wenn die Regie es erlaubt (die Security Rules prüfen zusätzlich). */
+function TeamIconSection({ state, code, uid, teamId }: { state: PublicState; code: string; uid: string; teamId: TeamId }) {
+  const policy = useIconPolicy(code);
+  const [open, setOpen] = useState(false);
+  const team = state.teams[teamId];
+  const allowed = policy === 'members' || (policy === 'lobby' && state.phase === 'LOBBY');
+  if (!team || !allowed) return null;
+  return <div className="play-icon">
+    {open ? <TeamIconEditor code={code} uid={uid} team={team} onDone={() => setOpen(false)} />
+      : <Button icon="quill" onClick={() => setOpen(true)} data-testid="team-icon-open">Team-Icon ändern (Foto)</Button>}
+  </div>;
 }
 
 /** Eigene Antwort zur aktuellen Frage (aus der Datenbank → übersteht Reloads). */
@@ -470,7 +488,7 @@ function CustomCompanion({ state, teamId, team, now, answered, busy, onVote }: {
       const other = state.teams[id]!;
       return <button key={id} type="button" className={cx('play-option', answered === index && 'is-picked')} style={{ '--team': other.color } as Style}
         disabled={busy || id === teamId || answered !== null || !challenge.qkey} onClick={() => onVote(index)} data-testid={`vote-team-${id}`}>
-        <TeamCrest crest={other.crest} color={other.color} secondary={other.secondary} shape={other.shape} size={30} /> {other.name}{id === teamId ? ' (ihr)' : ''}
+        <TeamCrest teamId={other.id} crest={other.crest} color={other.color} secondary={other.secondary} shape={other.shape} size={30} /> {other.name}{id === teamId ? ' (ihr)' : ''}
       </button>;
     })}</div>
     {answered !== null && <p className="play-hint"><Icon name="check" size={18} /> Stimme abgegeben.</p>}
@@ -519,6 +537,7 @@ function JokerBurst({ state, teamId }: { state: PublicState; teamId: TeamId }) {
   return <div className={`play-burst play-burst--${active.jokerId}`} role="status" key={active.id}>
     <i className="play-burst__ring" /><i className="play-burst__ring play-burst__ring--late" />
     <span className="play-burst__icon"><Icon name={jokerIcon[active.jokerId]} size={96} /></span>
+    {state.teams[teamId] && <TeamCrest teamId={teamId} crest={state.teams[teamId]!.crest} color={state.teams[teamId]!.color} secondary={state.teams[teamId]!.secondary} shape={state.teams[teamId]!.shape} size={64} />}
     <b className="wk-display">{def?.name ?? 'Joker'}</b>
     <small>{def?.description}</small>
   </div>;

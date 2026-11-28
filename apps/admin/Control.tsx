@@ -5,9 +5,9 @@ import { QRCodeSVG } from 'qrcode.react';
 import type { GameState, TeamId, Trial } from '../../packages/contracts/index.js';
 import { currentIsland, currentTrial, islandOutcome, nextAction, scores, stechenInfo, tieOpen, toPublic } from '../../packages/core/index.js';
 import type { HostRuntime } from '../../packages/net/host.js';
-import { Button, Check, Icon, Panel, Pips, TeamCrest, cx, useUi, type Style } from '../../packages/ui/index.js';
+import { Button, Check, Icon, Panel, Pips, TeamCrest, TeamIconProvider, cx, useUi, type Style } from '../../packages/ui/index.js';
 import { ConnectionBadge, ErrorScreen, Loading } from '../shared/components.js';
-import { appUrl, timerView, useAnswered, useConnection, usePlayers, usePresenceMap, useServerNow, usePresence } from '../shared/hooks.js';
+import { appUrl, timerView, useAnswered, useConnection, usePlayers, usePresenceMap, useServerNow, usePresence, useTeamIcons } from '../shared/hooks.js';
 import { formatNumber, kindIcon, kindLabel, optionLetter, phaseLabel, pointsLabel } from '../shared/labels.js';
 import { AudioDesk, CinemaDesk, DangerZone, Devices, JokerDesk, LogPanel, PlayersPanel, SceneDesk, ScoreDesk, ShowEditor } from './ControlPanels.js';
 import { NoticeCenter } from './NoticeCenter.js';
@@ -18,10 +18,11 @@ import { useAct, useHost } from './useHost.js';
 export function Control({ code, user, onExit }: { code: string; user: User; onExit: () => void }) {
   const { runtime, state, error } = useHost(code, user.uid);
   const online = useConnection();
+  const teamIcons = useTeamIcons(code);
   usePresence(code, user.uid, 'host', !!state);
   if (error) return <ErrorScreen title={`Raum ${code}`} message={error} action={<Button onClick={onExit}>Zur Raumübersicht</Button>} />;
   if (!state) return <Loading label={`Raum ${code} wird geladen …`} />;
-  return <Desk code={code} runtime={runtime} state={state} online={online} onExit={onExit} />;
+  return <TeamIconProvider value={teamIcons}><Desk code={code} runtime={runtime} state={state} online={online} onExit={onExit} /></TeamIconProvider>;
 }
 
 function Desk({ code, runtime, state, online, onExit }: { code: string; runtime: HostRuntime; state: GameState; online: boolean; onExit: () => void }) {
@@ -181,7 +182,7 @@ function Context({ state, runtime, code, act, busy, players }: { state: GameStat
           <b className="wk-num">{timer.countdown > 0 ? timer.countdown : `${Math.floor(timer.seconds / 60)}:${String(timer.seconds % 60).padStart(2, '0')}`}</b>
         </div>
         {challenge.questionKey && <div className="desk-answers"><span className="wk-eyebrow">Antworten</span><b className="wk-num">{answered} / {activePlayers}</b></div>}
-        <div className="desk-trial-score">{teams.map(team => <span key={team.id} style={{ '--team': team.color } as Style}><TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={20} />{challenge.scores[team.id] ?? 0}</span>)}</div>
+        <div className="desk-trial-score">{teams.map(team => <span key={team.id} style={{ '--team': team.color } as Style}><TeamCrest teamId={team.id} crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={20} />{challenge.scores[team.id] ?? 0}</span>)}</div>
       </div>
       <div className="admin-row">
         <Button size="s" disabled={busy || state.timer.status === 'idle'} onClick={() => void act(() => runtime.dispatch({ type: 'timer.add', seconds: -10 }))}>−10 s</Button>

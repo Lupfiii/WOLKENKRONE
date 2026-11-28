@@ -242,3 +242,32 @@ test('Präsenz: nur eigener Eintrag; Rolle „host“ nur für den Host; TV lies
   await denied(db('tv-1').ref(`rooms/${CODE}/live/answered/x`).set(1));
   await denied(db('tv-1').ref(`rooms/${CODE}/somewhere`).set(1));
 });
+
+test('Team-Icons: Host jedes Team, Mitglieder nur das eigene gemäß Richtlinie; Format- und Größengrenzen', async () => {
+  const lobby = createGame(testShow, CODE, Date.now());
+  await seed(lobby, { ada: { name: 'Ada', teamId: 'a' }, ben: { name: 'Ben', teamId: 'b' }, eve: { name: 'Eve', teamId: 'a', kicked: true } });
+  const icon = (uid: string, data = 'data:image/webp;base64,' + 'A'.repeat(2000)) => ({ data, by: uid, at: TS, v: 1 });
+  const path = (team: string) => `rooms/${CODE}/teamIcons/${team}`;
+  await allowed(db('ada').ref(path('a')).set(icon('ada')), 'Mitglied ändert eigenes Team in der Lobby');
+  await denied(db('ada').ref(path('b')).set(icon('ada')), 'Fremdes Team');
+  await denied(db('eve').ref(path('a')).set(icon('eve')), 'Entfernte Spielerin');
+  await denied(db('stranger').ref(path('a')).set(icon('stranger')), 'Nicht im Raum');
+  await denied(db('ada').ref(path('a')).set(icon('ben')), 'Falscher Urheber');
+  await denied(db('ada').ref(path('a')).set(icon('ada', 'data:image/svg+xml;base64,' + 'A'.repeat(2000))), 'SVG verboten');
+  await denied(db('ada').ref(path('a')).set(icon('ada', 'data:image/webp;base64,' + 'A'.repeat(210_001))), 'Zu groß');
+  await denied(db('ada').ref(path('a')).set({ ...icon('ada'), extra: 1 }), 'Zusatzfelder');
+  await denied(db('ada').ref(path('c')).set(icon('ada')), 'Team existiert nicht');
+  await allowed(db('host-uid').ref(path('b')).set(icon('host-uid')), 'Host ändert jedes Team');
+  await allowed(db('ben').ref(path('a')).once('value'), 'Alle Angemeldeten lesen');
+  await denied(db('ada').ref(`rooms/${CODE}/settings/iconPolicy`).set('members'), 'Nur der Host setzt die Richtlinie');
+  // Nach der Lobby: Standardrichtlinie „nur Lobby“ sperrt Mitglieder, Host bleibt berechtigt.
+  await env.withSecurityRulesDisabled(async context => { await context.database().ref(`rooms/${CODE}/public/phase`).set('WORLD_MAP'); });
+  await denied(db('ada').ref(path('a')).set(icon('ada')), 'Mitglied nach der Lobby (Standard)');
+  await allowed(db('host-uid').ref(path('a')).remove(), 'Host entfernt Foto');
+  await allowed(db('host-uid').ref(`rooms/${CODE}/settings/iconPolicy`).set('members'), 'Host erlaubt Änderungen jederzeit');
+  await allowed(db('ada').ref(path('a')).set(icon('ada')), 'Mitglied mit Richtlinie „jederzeit“');
+  await allowed(db('ada').ref(path('a')).remove(), 'Mitglied entfernt eigenes Foto');
+  await allowed(db('host-uid').ref(`rooms/${CODE}/settings/iconPolicy`).set('host'), 'Nur Host');
+  await denied(db('ada').ref(path('a')).set(icon('ada')), 'Richtlinie „nur Spielleitung“');
+  await denied(db('host-uid').ref(`rooms/${CODE}/settings/iconPolicy`).set('alle'), 'Ungültiger Wert');
+});

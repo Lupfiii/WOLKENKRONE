@@ -38,7 +38,7 @@ export function CustomIntro({ state, game, quality, compact = false }: { state: 
       {island && <li><Icon name="coin" size={30} /> Belohnung: {pointsLabel(island.points)}</li>}
     </ul>
     {game.materials.length > 0 && !compact && <p className="tv-cg-intro__materials">Material: {game.materials.join(' · ')}</p>}
-    <div className="tv-cg-intro__teams">{state.teamOrder.map(id => { const team = state.teams[id]!; return <span key={id} style={{ '--team': team.color } as Style}><TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={compact ? 50 : 70} />{team.name}</span>; })}</div>
+    <div className="tv-cg-intro__teams">{state.teamOrder.map(id => { const team = state.teams[id]!; return <span key={id} style={{ '--team': team.color } as Style}><TeamCrest teamId={team.id} crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={compact ? 50 : 70} />{team.name}</span>; })}</div>
   </div>;
 }
 
@@ -73,7 +73,7 @@ export function CustomScene({ state, now, quality, answered, total }: { state: P
       <p className="tv-eyebrow">Externes Spiel läuft</p>
       <h1 className="wk-display">{game.name}</h1>
       <p className="tv-sub">WOLKENKRONE wartet im Hintergrund – Stand, Zeit und Joker werden weiter geführt.</p>
-      <div className="tv-cg-mini">{state.teamOrder.map(id => <span key={id} style={{ '--team': state.teams[id]!.color } as Style}><TeamCrest crest={state.teams[id]!.crest} color={state.teams[id]!.color} shape={state.teams[id]!.shape} size={40} />
+      <div className="tv-cg-mini">{state.teamOrder.map(id => <span key={id} style={{ '--team': state.teams[id]!.color } as Style}><TeamCrest teamId={state.teams[id]!.id} crest={state.teams[id]!.crest} color={state.teams[id]!.color} shape={state.teams[id]!.shape} size={40} />
         {showScores ? <b className="wk-num">{challenge.scores[id] ?? 0}</b> : <b className="wk-num">{custom.roundWins[id] ?? 0}</b>}</span>)}</div>
       {timerBox}
     </div>
@@ -94,7 +94,7 @@ export function CustomScene({ state, now, quality, answered, total }: { state: P
       {quality !== 'static' && <Particles kind={game.av.particles === 'embers' ? 'embers' : 'gold'} density={0.35} />}
       <div className="tv-cg-ambient__panel">
         <b className="wk-display">{game.name}</b>
-        <div className="tv-cg-mini">{state.teamOrder.map(id => <span key={id} style={{ '--team': state.teams[id]!.color } as Style}><TeamCrest crest={state.teams[id]!.crest} color={state.teams[id]!.color} shape={state.teams[id]!.shape} size={34} />
+        <div className="tv-cg-mini">{state.teamOrder.map(id => <span key={id} style={{ '--team': state.teams[id]!.color } as Style}><TeamCrest teamId={state.teams[id]!.id} crest={state.teams[id]!.crest} color={state.teams[id]!.color} shape={state.teams[id]!.shape} size={34} />
           <b className="wk-num">{showScores ? challenge.scores[id] ?? 0 : custom.roundWins[id] ?? 0}</b></span>)}</div>
         {timerBox}
       </div>
@@ -116,7 +116,7 @@ export function CustomScene({ state, now, quality, answered, total }: { state: P
           const team = state.teams[id]!;
           const out = custom.eliminated.includes(id);
           return <section key={id} className={cx('tv-cg-team', leader === id && !out && 'is-leading', custom.turn === id && 'is-turn', out && 'is-out')} style={{ '--team': team.color } as Style}>
-            <TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={130} />
+            <TeamCrest teamId={team.id} crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={130} />
             <h2 className="wk-display">{team.name}</h2>
             {showScores && <p className="tv-cg-team__score"><CountUp value={challenge.scores[id] ?? 0} /><small>{game.scoring.unit}</small></p>}
             {(custom.planned ?? 0) > 1 || game.winner.rule === 'mostRounds' ? <Pips total={Math.max(1, game.flow.model === 'bestOf' ? Math.floor(game.flow.rounds / 2) + 1 : custom.planned ?? 1)} filled={custom.roundWins[id] ?? 0} color={team.color} label={`${team.name}: ${custom.roundWins[id] ?? 0} Rundensiege`} />
@@ -138,7 +138,7 @@ export function CustomResultBoard({ state }: { state: PublicState }) {
   const order = [...state.teamOrder].sort((a: TeamId, b: TeamId) => (info.scores[b] ?? 0) - (info.scores[a] ?? 0));
   return <div className="tv-cg-result">
     {order.map((id, index) => { const team = state.teams[id]!; return <span key={id} className={cx(state.lastResult?.winner === id && 'is-winner')} style={{ '--team': team.color, '--delay': `${0.6 + index * 0.5}s` } as Style}>
-      <TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={56} />
+      <TeamCrest teamId={team.id} crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={56} />
       <b>{team.name}</b>
       {info.showScores ? <><CountUp value={info.scores[id] ?? 0} ms={1800} /><small>{info.unit}</small></> : <small>{info.roundWins[id] ?? 0} Rundensiege</small>}
     </span>; })}
