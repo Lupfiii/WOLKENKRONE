@@ -10,6 +10,7 @@ import { ConnectionBadge, ErrorScreen, Loading } from '../shared/components.js';
 import { appUrl, timerView, useAnswered, useConnection, usePlayers, usePresenceMap, useServerNow, usePresence } from '../shared/hooks.js';
 import { formatNumber, kindIcon, kindLabel, optionLetter, phaseLabel, pointsLabel } from '../shared/labels.js';
 import { AudioDesk, DangerZone, Devices, JokerDesk, LogPanel, PlayersPanel, SceneDesk, ScoreDesk, ShowEditor } from './ControlPanels.js';
+import { NoticeCenter } from './NoticeCenter.js';
 import { useAct, useHost } from './useHost.js';
 
 export function Control({ code, user, onExit }: { code: string; user: User; onExit: () => void }) {
@@ -26,6 +27,7 @@ function Desk({ code, runtime, state, online, onExit }: { code: string; runtime:
   const { act, busy } = useAct();
   const players = usePlayers(code);
   const presence = usePresenceMap(code);
+  const answered = useAnswered(code, state.phase === 'CHALLENGE_ACTIVE' ? state.challenge?.questionKey : undefined);
   const next = nextAction(state);
   const view = useMemo(() => toPublic(state), [state]);
   const tvUrl = appUrl('tv/', { room: code });
@@ -47,6 +49,7 @@ function Desk({ code, runtime, state, online, onExit }: { code: string; runtime:
       <div className="desk-top__actions">
         <ConnectionBadge online={online} />
         <span className="wk-chip wk-num" title="Revision des Spielstands">Rev {state.rev}</span>
+        <NoticeCenter state={state} runtime={runtime} players={players} presence={presence} answered={answered} act={act} busy={busy} />
         <Button icon="eye" onClick={() => window.open(tvUrl, 'wolkenkrone-tv')}>TV öffnen</Button>
         <Button icon={state.paused ? 'play' : 'pause'} disabled={busy || ['LOBBY', 'GAME_OVER'].includes(state.phase)}
           onClick={() => void act(() => runtime.dispatch({ type: state.paused ? 'resume' : 'pause' }))}>{state.paused ? 'Fortsetzen' : 'Pause'}</Button>

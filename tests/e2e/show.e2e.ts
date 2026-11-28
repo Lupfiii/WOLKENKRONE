@@ -157,11 +157,17 @@ try {
   // Doppelkrone per Smartphone anfragen, Regie bestätigt.
   await phones.Ada.getByRole('button', { name: /Doppelkrone: jetzt einsetzbar/ }).click();
   await confirmDialog(phones.Ada, 'Joker einsetzen');
+  // Globale Regie-Benachrichtigung: Aktionskarte mit Buttons, unabhängig von der Scrollposition.
+  const jokerCard = admin.locator('.notice--action', { hasText: 'JOKER ANGEFRAGT' });
+  await jokerCard.waitFor();
+  assert(await jokerCard.getByRole('button', { name: 'Bestätigen' }).isVisible(), 'Bestätigen direkt in der Meldung');
   await admin.getByTestId('joker-approve').click();
+  await jokerCard.waitFor({ state: 'detached' });
+  await admin.locator('.notice--success', { hasText: 'JOKER AKTIVIERT' }).waitFor();
   await until(async () => (await db<string[]>(`rooms/${code}/public/islands/0/doubled`))?.[0] === 'a', 'Doppelkrone aktiv');
   await tv.locator('.tv-overlay--joker').waitFor();
   await snap(tv, 'e2e-05-tv-joker', 900);
-  log('Joker Doppelkrone angefragt, bestätigt, auf dem TV gezeigt');
+  log('Joker Doppelkrone angefragt, bestätigt, auf dem TV gezeigt; Regie-Meldungen korrekt');
 
   // ── Insel 1: Quiz ───────────────────────────────────────────────────────
   await primary(/Prüfung 1: Schnellquiz/, 'CHALLENGE_INTRO'); await tvPhase('CHALLENGE_INTRO'); await snap(tv, 'e2e-06-tv-arena', 2600);

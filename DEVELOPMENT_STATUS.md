@@ -19,7 +19,7 @@ Stand: 28.11.2026 · Branch `claude/wonderful-allen-hu4qtw` = `main` (Fast-Forwa
 | Stechen-System (Direktive §07) | ✅ | Engine-seitig begrenzt: `rules.maxTiebreaks` (Standard 3, 0–9), Zähler `state.stechen` je Insel/Gesamtentscheidung, danach nur Regieentscheidung (`TIEBREAK_LIMIT`); Insel kann nicht doppelt erobert werden; Anzeige auf TV, Smartphone, Regie (Grund, Runde, Rest, Schlussregel); Unit-Test mit wiederholten Gleichständen. |
 | 1 Audio Engine | 🟡 vorhanden, Ausbau offen | Busse (Musik/SFX), Kompressor, Hall, Stimmungen je Phase mit Crossfade, prozedurale Musik, Ducking, Event-Cues mit Fx-IDs (keine Doppelwiedergabe nach Reload). Offen: weitere Kanäle (Ambience/UI/Publikum), Prioritäten/Cooldowns explizit, Smartphone-Sounds, recherchierte CC0-Musik. |
 | 2 Animation/Game Feel | 🟡 | Szenen-Animationen, Partikel, 3D-Höhepunkte, Qualitätsprofile, Reduced Motion. Offen: Joker-spezifische Inszenierungen (je Joker eigene Effekte), hochzählende Punkte überall, Screen-Shake-Einstellung. |
-| 3 Host Command Center | 🟡 | Hauptaktion, Kontextsteuerung, Joker-Freigabe, Protokoll, Einblendungen, JSON-Sicherung, Toasts. Offen: globale Notification Engine mit Queue/Prioritäten/Historie, Joker-Ereigniskarten, feste Regie-Leiste. |
+| 3 Host Command Center | 🟡 Notification Engine ✅ | **Globale Benachrichtigungen** (`apps/admin/notices.ts` rein + `NoticeCenter.tsx`): 5 Prioritäten, Deduplizierung über Ereignisschlüssel, Gruppierung (Beitritte), Auto-Ausblenden unwichtiger Meldungen, Entscheidungskarten bleiben bis erledigt, Historie mit Glocke. Ereignisse: Joker angefragt (Bestätigen/Ablehnen in der Karte) und angewendet, Buzzer (Richtig/Falsch), alle geantwortet (Schließen), Zeit abgelaufen (Auflösen), Gleichstand/Stechen/Entscheidung nötig, Beitritt, Verbindungsverlust/-rückkehr (TV kritisch), Eroberung, Finale, Punktekorrektur, Sieger. Offen: feste Regie-Leiste (Hauptaktion bleibt im Mittelteil; Kopfzeile mit Pause/Undo ist fixiert). |
 | 4 Island Creator | 🔴 offen | Heute: Show-Editor (Teams, Regeln, JSON-Import/Export, Vorlagen). Visueller Editor/Generator fehlt. |
 | 5 Creator Engine (Node-Editor) | 🔴 offen | Datengetriebene Shows per Zod-Schema existieren (3 Vorlagen); Node-Editor fehlt. |
 | 6 Team Customization | 🔴 offen | 8 Wappen-Symbole, Farbe, Name. |
@@ -27,12 +27,12 @@ Stand: 28.11.2026 · Branch `claude/wonderful-allen-hu4qtw` = `main` (Fast-Forwa
 | 8 Content Engine | 🔴 offen | 7 Reiche, ~70 Fragen in 5 Typen (Quiz, Buzzer, Schätzen, Live, Mehrheitsfrage). Fragenmanager/Datenbank fehlt. |
 | 9 Multiplayer/Sicherheit | ✅ Basis | Host-autoritativ, atomare Multi-Path-Writes, Revisionsregel, einmalige Befehls-IDs, Regeln-getestet, Reconnect. |
 | 10 Assets | 🟡 | Pipeline + Manifest; Registry als Code-Module, keine zentrale Asset-Registry-Datei. |
-| 11 QA | ✅ fortlaufend | Lint, Typen, 15 Unit-, 9 Regeltests, E2E (TV + Regie + 4 Spieler + Nachzüglerin). |
+| 11 QA | ✅ fortlaufend | Lint, Typen, 18 Unit-, 9 Regeltests, E2E (TV + Regie + 4 Spieler + Nachzüglerin). |
 | 12 Deployment | ✅ | GitHub Actions → Pages, grün. Firebase: Auth ✅, DB ✅, Regeln (ältere Fassung) ✅. |
 
 ## Als Nächstes (Reihenfolge laut Direktive §17, an Abhängigkeiten angepasst)
 
-1. **Host Notification Engine** (Queue, Prioritäten, Deduplizierung, Historie; Joker-/Verbindungs-/Timer-Ereignisse) + feste Regie-Leiste.
+1. Feste Regie-Leiste (Hauptaktion + Timer ±, immer sichtbar).
 2. **Audio-Ausbau** (Kanäle, Prioritäten/Cooldowns, Smartphone-Feedback-Sounds, Lizenz-recherchierte Assets).
 3. **Joker-Inszenierung** je Joker (TV + Smartphone), Punkte-Hochzählen.
 4. **Team-Customization** (große Symbolbibliothek, Sekundärfarbe, Motto, Kontrastprüfung).
