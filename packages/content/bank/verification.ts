@@ -102,6 +102,170 @@ export const verification: Record<string, Verification> = {
   "checkedAt": "2026-11-28",
   "ok": true
  },
+ "fil-berlinale-baer": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil-est-oscars-titanic": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil-frozen-schwester": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil-herr-der-ringe-ring": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil-hogwarts-schulleiter": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil-hp-autorin": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil-hp-haeuser": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil-hp-sport": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil-james-bond-nummer": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil-koenig-der-loewen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil-micky-erster": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil-open-hobbit-held": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil-open-hp-eule": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil-oscar-statue": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil-schneewittchen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil-sesamstrasse-kekse": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil-simpsons-stadt": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil-star-wars-vater": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil-tf-mickey-name": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil-titanic-regie": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam-donkey-kong-tier": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam-est-pokemon-erste-generation": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam-game-boy-jahr": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam-kirby-farbe": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam-mario-beruf": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam-mario-bruder": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam-minecraft-entwickler": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam-open-erfinder-mario": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam-open-tetris-steine": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam-pacman-geister": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam-pikachu-typ": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam-playstation-hersteller": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam-pokemon-erstes": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam-pong": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam-sonic-farbe": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam-switch": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam-tetris-herkunft": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam-tf-mario-schnurrbart": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam-xbox": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam-zelda-held": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam-zelda-land": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "geo-amazonas-muendung": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -394,6 +558,154 @@ export const verification: Record<string, Verification> = {
   "checkedAt": "2026-11-28",
   "ok": true
  },
+ "koe-blut-farbe": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe-blutgruppen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe-est-blutmenge": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe-est-koerpertemperatur": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe-groesstes-organ": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe-herz-kammern": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe-insulin-organ": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe-kleinster-knochen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe-knochen-erwachsen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe-lungenflugel": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe-open-knie": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe-open-laengster-knochen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe-skorbut": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe-staerkster-muskel": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe-tf-fingernaegel-tod": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe-tf-gehirn-10-prozent": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe-vitamin-sonne": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe-zaehne-erwachsen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus-abba-herkunft": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus-bach-stadt": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus-beatles-stadt": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus-beethoven-taub": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus-esc-lena": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus-est-beethoven-sinfonien": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus-geige-saiten": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus-gitarre-saiten": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus-king-of-pop": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus-king-rocknroll": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus-klavier-tasten": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus-mozart-geburtsort": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus-noten-linien": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus-ode-freude": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus-open-hymne-deutschland": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus-queen-saenger": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus-tf-saxophon-holz": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus-vier-jahreszeiten": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus-zauberfloete": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "nat-ameisen-staat": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -511,6 +823,90 @@ export const verification: Record<string, Verification> = {
   "ok": true
  },
  "nat-wal-saeugetier": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec-auto-benz": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec-bertha-benz": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec-binaer": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec-byte": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec-dampfmaschine": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec-diesel": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec-erste-eisenbahn-deutschland": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec-est-bits-byte-werte": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec-gluehbirne": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec-iphone-jahr": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec-kuehlschrank-linde": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec-lilienthal": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec-nipkow": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec-open-pc-maus-erfinder": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec-telefon": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec-tf-qwertz": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec-usb": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec-wlan": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec-world-wide-web": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec-wright": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec-zuse": {
   "checkedAt": "2026-11-28",
   "ok": true
  },
