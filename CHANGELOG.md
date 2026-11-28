@@ -5,6 +5,7 @@ Format: neueste Einträge oben. Versionen folgen `package.json`.
 ## 2.0.0 – fortlaufend (27.–28.11.2026)
 
 ### 28.11.2026
+- **Fragendatenbank:** +264 neue, quellgeprüfte Fragen (Geografie, Geschichte, Natur, Weltraum, Wissenschaft, Körper, Technik, Gaming, Film, Musik) – jetzt 690.
 - **Game Feel:** hochzählende Punkte (TV, Smartphone), Joker-Inszenierung auf dem Smartphone.
 - **Spielstand wiederherstellen:** JSON-Sicherung in den Raum einspielen (geprüft, angehalten, Timer eingefroren).
 - **Asset-Registry:** zentrale Lizenz-/Dateiübersicht mit Test, Regie-Tab „Assets“, Abspann und Startseite aus der Registry.

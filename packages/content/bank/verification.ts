@@ -170,6 +170,114 @@ export const verification: Record<string, Verification> = {
   "checkedAt": "2026-11-28",
   "ok": true
  },
+ "all2-astronaut-gerst": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-ceres-ort": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-est-iss-umlaufzeit": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-est-jupiter-erden": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-fernster-planet": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-galaxie-nachbar": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-gezeiten": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-grosser-roter-fleck": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-hund-all": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-james-webb": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-mars-rover": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-mondphasen-dauer": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-olympus-mons": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-open-nasa-mondprogramm": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-open-saturnmond-titan": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-perseiden": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-planet-meiste-monde": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-raumstation-mir": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-sonne-art": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-sonnenwind-polarlicht": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-sputnik": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-sternschnuppen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-tf-sterne-funkeln": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-tf-venus-tag-laenger-jahr": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-tf-weltraum-lautlos": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-uranus-achse": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all2-zwergplanet-groesster": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "bau-akropolis": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -454,6 +562,102 @@ export const verification: Record<string, Verification> = {
   "checkedAt": "2026-11-28",
   "ok": true
  },
+ "fil2-batman-stadt": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil2-dorie": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil2-est-star-wars-jahr": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil2-et-heimweh": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil2-findet-nemo-fisch": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil2-friends-cafe": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil2-game-of-thrones-kontinent": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil2-iron-man": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil2-jurassic-park-regie": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil2-marvel-hammer": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil2-maus-farbe": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil2-open-zauberer-oz": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil2-pippi-pferd": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil2-shrek-wesen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil2-spiderman": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil2-star-wars-schoepfer": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil2-star-wars-yoda": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil2-stranger-things-ort": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil2-superman-planet": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil2-tf-oscar-walt-disney": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil2-tf-simpsons-gelb": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil2-toy-story-cowboy": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil2-toy-story-erster": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil2-zurueck-zukunft-auto": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "gam-donkey-kong-tier": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -535,6 +739,98 @@ export const verification: Record<string, Verification> = {
   "ok": true
  },
  "gam-zelda-land": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam2-among-us": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam2-animal-crossing-waschbaer": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam2-est-minecraft-jahr": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam2-fortnite": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam2-gta-entwickler": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam2-halo-held": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam2-lara-croft": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam2-mario-gegner": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam2-mario-kart-panzer": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam2-mario-prinzessin": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam2-minecraft-gegner": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam2-nes": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam2-open-link-fee": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam2-pokemon-ball": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam2-pokemon-feuer-starter": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam2-portal-firma": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam2-sonic-freund": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam2-sonic-gegner": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam2-tetris-musik": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam2-tf-luigi-groesser": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam2-tf-pacman-pizza": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam2-wii-jahr": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam2-zelda-boese": {
   "checkedAt": "2026-11-28",
   "ok": true
  },
@@ -694,6 +990,138 @@ export const verification: Record<string, Verification> = {
   "checkedAt": "2026-11-28",
   "ok": true
  },
+ "geo2-aequator-afrika": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-bundesland-hauptstadt-niedersachsen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-bundesland-hauptstadt-nrw": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-bundesland-hauptstadt-sachsen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-est-hoehe-mont-blanc": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-fluss-london": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-fluss-paris": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-fluss-wien": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-golfstrom": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-groesste-insel-mittelmeer": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-hauptstadt-aegypten": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-hauptstadt-argentinien": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-hauptstadt-indien": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-hauptstadt-kenia": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-hauptstadt-norwegen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-hauptstadt-peru": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-hauptstadt-polen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-hauptstadt-portugal": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-hauptstadt-suedkorea": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-hauptstadt-thailand": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-hauptstadt-ungarn": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-hoechster-berg-afrika": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-hoechster-berg-europa-alpen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-kontinent-meiste-laender": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-land-tausend-seen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-meer-ohne-kueste": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-nordsee-insel-groesste": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-open-hauptstadt-spanien": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-open-laengster-fluss-europa": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-tf-afrika-groesser-usa": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-tf-kanada-mehr-seen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-tf-rom-hauptstadt-vatikan": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo2-totes-meer": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "ges-buchdruck": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -830,6 +1258,134 @@ export const verification: Record<string, Verification> = {
   "checkedAt": "2026-11-28",
   "ok": true
  },
+ "ges2-amerikanische-unabhaengigkeit": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-dreissigjaehriger-krieg-ende": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-ende-zweiter-weltkrieg-europa": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-erste-bundeskanzlerin": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-erste-pyramide": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-erster-us-praesident": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-est-dauer-hundertjaehriger-krieg": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-frauenwahlrecht": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-gruendung-brd": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-gutenberg-stadt": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-himmelsscheibe": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-inka-hauptstadt": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-luftbruecke": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-marco-polo": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-mauerbau-jahr": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-maya-kalender": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-oetzi": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-open-kanzler-einheit": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-open-letzter-zar": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-reichsgruendung": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-ritterorden-malta": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-roemischer-kaiser-erster": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-rosetta": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-seeweg-indien": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-sklaverei-lincoln": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-tf-kleopatra-naeher-mond": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-tf-mittelalter-flache-erde": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-tf-titanic-jungfernfahrt": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-tschernobyl": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-vulkan-pompeji": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-weltumsegelung": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges2-wiener-kongress-jahr": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "koe-blut-farbe": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -899,6 +1455,106 @@ export const verification: Record<string, Verification> = {
   "ok": true
  },
  "koe-zaehne-erwachsen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe2-augenfarbe-pigment": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe2-blutplaettchen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe2-darm-laenge": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe2-est-puls-ruhe": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe2-est-zaehne": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe2-gaehnen-ansteckend": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe2-gaensehaut": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe2-gallenblase": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe2-gleichgewicht": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe2-hirnhaelfte-sprache": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe2-hormon-blutzucker": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe2-niere-funktion": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe2-open-herz-pumpe": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe2-open-sehnerv": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe2-organ-entgiftung": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe2-reflex-knie": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe2-roter-blutkoerper-aufgabe": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe2-schlafhormon": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe2-sinne-anzahl": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe2-stresshormon": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe2-tf-babys-knochen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe2-tf-fingerabdruck-zwillinge": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe2-tf-herz-rechts": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe2-weisse-blutkoerper": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe2-zahnschmelz": {
   "checkedAt": "2026-11-28",
   "ok": true
  },
@@ -1170,6 +1826,98 @@ export const verification: Record<string, Verification> = {
   "checkedAt": "2026-11-28",
   "ok": true
  },
+ "mus2-beatles-mitglieder": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus2-bohemian-rhapsody": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus2-cello": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus2-chopin-instrument": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus2-elvis-wohnsitz": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus2-esc-abba": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus2-est-stammtoene": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus2-forte": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus2-instrument-tasten-pfeifen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus2-kraftwerk": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus2-nena-ballons": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus2-nirvana": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus2-open-yellow-submarine": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus2-rammstein-herkunft": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus2-rolling-stones-saenger": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus2-schwanensee": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus2-taylor-swift": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus2-tempo-allegro": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus2-tf-klavier-saiten": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus2-tf-mozart-kind": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus2-trompete-familie": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus2-u2-saenger": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus2-wagner-festspiele": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "myt-achilles-ferse": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -1371,6 +2119,118 @@ export const verification: Record<string, Verification> = {
   "ok": true
  },
  "nat-wal-saeugetier": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-bambus-wachstum": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-blauwal-nahrung": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-delfin-schlaf": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-eisbaer-haut": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-est-oktopus-arme": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-fisch-kiemen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-frosch-larve": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-gift-pfeilgiftfrosch": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-groesste-katze": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-groesstes-landtier": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-honig-nektar": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-kuh-maegen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-libelle-alter": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-maulwurf-nahrung": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-open-laengster-hals": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-open-schnellster-vogel": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-orca-familie": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-pilze-reich": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-rabenvoegel-werkzeug": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-rose-familie": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-schmetterling-raupe": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-spinne-beine": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-tf-fledermaus-blind": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-tf-hummer-blaues-blut": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-tf-schnecke-zaehne": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-wolf-rudel": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-zebra-streifen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat2-zugvogel-kueste": {
   "checkedAt": "2026-11-28",
   "ok": true
  },
@@ -1610,6 +2470,98 @@ export const verification: Record<string, Verification> = {
   "checkedAt": "2026-11-28",
   "ok": true
  },
+ "tec2-ada-lovelace": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec2-android-google": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec2-apple-gruender": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec2-ariane": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec2-bluetooth-name": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec2-cpu": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec2-erstes-email": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec2-est-schallmauer": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec2-galileo-system": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec2-gps": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec2-html": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec2-ki-abkuerzung": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec2-linux": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec2-microsoft-gruender": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec2-mp3-deutschland": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec2-open-buchdruck": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec2-open-erfinder-www-ort": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec2-ottomotor": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec2-qr-code": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec2-tf-bug-motte": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec2-tf-erste-webcam-kaffee": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec2-turing": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec2-zeppelin": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "wis-diamant": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -1703,6 +2655,110 @@ export const verification: Record<string, Verification> = {
   "ok": true
  },
  "wis-wasser-formel": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-absoluter-nullpunkt": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-curie-elemente": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-einheit-kraft": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-einheit-leistung": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-einheit-spannung": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-est-schmelzpunkt-eisen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-evolution-darwin": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-galilei-monde": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-gefrierpunkt-fahrenheit": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-haeufigstes-element-erdkruste": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-haeufigstes-element-universum": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-magnet-pole": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-open-e-mc2": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-open-erfinder-gluehbirne": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-ozon": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-ph-saure": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-roentgen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-symbol-blei": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-symbol-silber": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-symbol-zinn": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-tf-diamant-kohlenstoff": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-tf-schwere-fallen-schneller": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-tf-strom-wasser": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-vererbung-mendel": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-wasser-dichte-4grad": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis2-zelle-kraftwerk": {
   "checkedAt": "2026-11-28",
   "ok": true
  }

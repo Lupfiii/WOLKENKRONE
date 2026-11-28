@@ -1,0 +1,28 @@
+import { choice, estimate, open, truefalse } from '../schema.js';
+
+// Erweiterung Musik (Batch 2026-11-28).
+export default [
+  choice('mus2-beatles-mitglieder', 'musik', 2, 'Wer gehörte NICHT zu den Beatles?', ['Mick Jagger', 'Ringo Starr', 'George Harrison', 'Paul McCartney'], 'Mick Jagger ist Sänger der Rolling Stones.', 'de:The_Beatles', ['Ringo Starr']),
+  choice('mus2-rolling-stones-saenger', 'musik', 2, 'Wer ist der Sänger der Rolling Stones?', ['Mick Jagger', 'Keith Richards', 'Freddie Mercury', 'Bono'], 'Die Band wurde 1962 in London gegründet.', 'de:The_Rolling_Stones', ['Mick Jagger']),
+  choice('mus2-u2-saenger', 'musik', 3, 'Wie heißt der Sänger der irischen Band U2?', ['Bono', 'The Edge', 'Sting', 'Liam Gallagher'], 'U2 stammt aus Dublin.', 'de:U2_(Band)', ['Bono']),
+  choice('mus2-nirvana', 'musik', 3, 'Welche Band veröffentlichte 1991 „Smells Like Teen Spirit“?', ['Nirvana', 'Pearl Jam', 'Green Day', 'Metallica'], 'Das Album „Nevermind“ machte Grunge weltberühmt.', 'de:Smells_Like_Teen_Spirit', ['Nirvana']),
+  choice('mus2-bohemian-rhapsody', 'musik', 2, 'Von welcher Band stammt „Bohemian Rhapsody“?', ['Queen', 'The Who', 'Led Zeppelin', 'Pink Floyd'], 'Der Song von 1975 verbindet Ballade, Oper und Hard Rock.', 'de:Bohemian_Rhapsody', ['Queen']),
+  choice('mus2-rammstein-herkunft', 'musik', 2, 'Aus welcher Stadt stammt die Band Rammstein?', ['Berlin', 'Hamburg', 'München', 'Leipzig'], 'Rammstein singt fast ausschließlich auf Deutsch.', 'de:Rammstein', ['Berlin']),
+  choice('mus2-kraftwerk', 'musik', 4, 'Welche Düsseldorfer Band gilt als Pionier der elektronischen Popmusik?', ['Kraftwerk', 'Tangerine Dream', 'Can', 'Scooter'], 'Ihr Album „Autobahn“ von 1974 wurde international bekannt.', 'de:Kraftwerk_(Band)', ['Düsseldorf']),
+  choice('mus2-nena-ballons', 'musik', 1, 'Wie viele Luftballons besang Nena 1983?', ['99', '100', '77', '1000'], 'Der Song wurde auch in den USA ein Hit – auf Deutsch.', 'de:99_Luftballons', ['Nena']),
+  choice('mus2-taylor-swift', 'musik', 3, 'Mit welcher Tournee brach Taylor Swift 2023/24 Einnahmerekorde?', ['The Eras Tour', 'The Reputation Tour', 'World Tour 2023', 'Midnights Live'], 'Es war die erste Tournee mit über einer Milliarde Dollar Einnahmen.', 'de:The_Eras_Tour', ['Taylor Swift']),
+  choice('mus2-instrument-tasten-pfeifen', 'musik', 2, 'Welches Instrument wird oft „Königin der Instrumente“ genannt?', ['Orgel', 'Geige', 'Harfe', 'Flöte'], 'Große Orgeln haben Tausende Pfeifen.', 'de:Orgel', ['Königin']),
+  choice('mus2-trompete-familie', 'musik', 2, 'Zu welcher Instrumentenfamilie gehört die Trompete?', ['Blechblasinstrumente', 'Holzblasinstrumente', 'Streichinstrumente', 'Schlaginstrumente'], 'Der Ton entsteht durch die schwingenden Lippen des Spielers.', 'de:Trompete', ['Blechblasinstrument']),
+  choice('mus2-cello', 'musik', 3, 'Wie spielt man ein Violoncello üblicherweise?', ['Sitzend, zwischen den Knien gehalten', 'Unter dem Kinn', 'Auf dem Schoß liegend', 'Stehend über der Schulter'], 'Ein Stachel stützt das Instrument am Boden.', 'de:Violoncello', ['Stachel']),
+  choice('mus2-tempo-allegro', 'musik', 4, 'Was bedeutet die Tempoangabe „Allegro“?', ['Schnell, munter', 'Sehr langsam', 'Leise', 'Wiederholen'], 'Italienische Begriffe sind in der Musik international üblich.', 'de:Allegro', ['schnell']),
+  choice('mus2-forte', 'musik', 3, 'Was bedeutet „forte“ in den Noten?', ['Laut', 'Leise', 'Langsam', 'Gebunden'], 'Das Gegenteil ist „piano“, leise.', 'de:Dynamik_(Musik)', ['forte']),
+  choice('mus2-schwanensee', 'musik', 3, 'Wer komponierte das Ballett „Schwanensee“?', ['Pjotr Tschaikowsky', 'Sergei Prokofjew', 'Igor Strawinsky', 'Frédéric Chopin'], 'Auch „Der Nussknacker“ stammt von ihm.', 'de:Schwanensee', ['Tschaikowski']),
+  choice('mus2-chopin-instrument', 'musik', 3, 'Für welches Instrument schrieb Frédéric Chopin fast alle seine Werke?', ['Klavier', 'Violine', 'Orgel', 'Gitarre'], 'Chopin wurde 1810 bei Warschau geboren.', 'de:Frédéric_Chopin', ['Klavier']),
+  choice('mus2-wagner-festspiele', 'musik', 4, 'In welcher Stadt finden die Richard-Wagner-Festspiele statt?', ['Bayreuth', 'Salzburg', 'Weimar', 'Dresden'], 'Das Festspielhaus auf dem Grünen Hügel wurde 1876 eröffnet.', 'de:Bayreuther_Festspiele', ['Grünen Hügel']),
+  choice('mus2-elvis-wohnsitz', 'musik', 4, 'Wie hieß das Anwesen von Elvis Presley in Memphis?', ['Graceland', 'Neverland', 'Paisley Park', 'Hollywood Hills'], 'Graceland ist heute ein Museum.', 'de:Graceland', ['Memphis']),
+  choice('mus2-esc-abba', 'musik', 3, 'Mit welchem Lied gewann ABBA 1974 den Eurovision Song Contest?', ['Waterloo', 'Dancing Queen', 'Mamma Mia', 'Fernando'], 'Der Sieg machte die Band über Nacht weltberühmt.', 'de:Waterloo_(Lied)', ['1974']),
+  truefalse('mus2-tf-mozart-kind', 'musik', 2, 'Wahr oder falsch: Mozart trat schon als kleines Kind vor Publikum auf.', true, 'Mit sechs Jahren ging er mit Vater und Schwester auf Konzertreisen durch Europa.', 'de:Wolfgang_Amadeus_Mozart', ['Wunderkind']),
+  truefalse('mus2-tf-klavier-saiten', 'musik', 3, 'Wahr oder falsch: Beim Klavier entsteht der Ton durch Hämmerchen, die auf Saiten schlagen.', true, 'Darum zählt das Klavier zu den Saiten- und zugleich Tasteninstrumenten.', 'de:Klavier', ['Hammer']),
+  open('mus2-open-yellow-submarine', 'musik', 2, 'Welche Band sang „Yellow Submarine“?', 'The Beatles', ['Beatles', 'Die Beatles'], 'Gesungen wurde der Song von Schlagzeuger Ringo Starr.', 'de:Yellow_Submarine_(Lied)', ['Beatles']),
+  estimate('mus2-est-stammtoene', 'musik', 4, 'Wie viele Noten (Stammtöne) umfasst die Tonleiter von c bis h?', 7, 'Töne', [1, 20], 'C, D, E, F, G, A, H – danach beginnt mit dem nächsten C eine neue Oktave.', 'de:Stammton', ['Stammtöne']),
+];

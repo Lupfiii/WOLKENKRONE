@@ -19,10 +19,22 @@ import kurioses from './packs/kurioses.js';
 import feste from './packs/feste.js';
 import bauwerke from './packs/bauwerke.js';
 import allgemeinwissen from './packs/allgemeinwissen.js';
+import geografie2 from './packs/geografie2.js';
+import geschichte2 from './packs/geschichte2.js';
+import natur2 from './packs/natur2.js';
+import weltraum2 from './packs/weltraum2.js';
+import wissenschaft2 from './packs/wissenschaft2.js';
+import koerper2 from './packs/koerper2.js';
+import technik2 from './packs/technik2.js';
+import gaming2 from './packs/gaming2.js';
+import film2 from './packs/film2.js';
+import musik2 from './packs/musik2.js';
 
 export const rawBank: unknown[] = [
   ...geografie, ...geschichte, ...natur, ...weltraum, ...wissenschaft,
   ...koerper, ...technik, ...gaming, ...film, ...musik,
   ...sport, ...essen, ...kunst, ...mythologie, ...sprache,
   ...logik, ...kurioses, ...feste, ...bauwerke, ...allgemeinwissen,
+  ...geografie2, ...geschichte2, ...natur2, ...weltraum2, ...wissenschaft2,
+  ...koerper2, ...technik2, ...gaming2, ...film2, ...musik2,
 ];
