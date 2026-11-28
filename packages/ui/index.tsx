@@ -1,7 +1,7 @@
 // React-Komponenten des Designsystems (dünne Hüllen um ui.css; keine Spiellogik).
 import {
   createContext, useCallback, useContext, useEffect, useMemo, useRef, useState,
-  type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes,
+  type ButtonHTMLAttributes, type CSSProperties, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes,
 } from 'react';
 import { iconNames, type IconName } from './sprites/sprites.js';
 import type { Crest, CrestShape } from '../contracts/index.js';
@@ -84,6 +84,31 @@ export function Bar({ value, kind = 'ember', label }: { value: number; kind?: 'e
     <i className="wk-bar__back" /><i className="wk-bar__fill" /><i className="wk-bar__frame" />
   </div>;
 }
+/** Zahl, die bei Änderungen sichtbar hoch- bzw. runterzählt (ohne Bewegung bei reduzierter Bewegung). */
+export function CountUp({ value, ms = 900, className, ...rest }: { value: number; ms?: number; className?: string } & HTMLAttributes<HTMLElement>) {
+  const [shown, setShown] = useState(value);
+  const [trend, setTrend] = useState<'up' | 'down' | null>(null);
+  const from = useRef(value);
+  useEffect(() => {
+    const start = from.current;
+    from.current = value;
+    if (start === value) return;
+    const reduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) { setShown(value); return; }
+    setTrend(value > start ? 'up' : 'down');
+    let frame = 0;
+    const begin = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - begin) / ms);
+      setShown(Math.round(start + (value - start) * (1 - (1 - t) ** 3)));
+      if (t < 1) frame = requestAnimationFrame(step); else setTimeout(() => setTrend(null), 600);
+    };
+    frame = requestAnimationFrame(step);
+    return () => { cancelAnimationFrame(frame); setShown(value); };
+  }, [value, ms]);
+  return <b {...rest} className={cx('wk-num wk-countup', trend && `is-${trend}`, className)}>{shown}</b>;
+}
+
 export function Pips({ total, filled, color, label }: { total: number; filled: number; color?: string; label?: string }) {
   return <span className="wk-pips" role="img" aria-label={label ?? `${filled} von ${total}`}>
     {Array.from({ length: total }, (_, index) => <i key={index} className={cx('wk-pip', index < filled && (color ? 'wk-pip--team' : 'wk-pip--on'))}

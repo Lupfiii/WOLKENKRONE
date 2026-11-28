@@ -5,6 +5,7 @@ Format: neueste Einträge oben. Versionen folgen `package.json`.
 ## 2.0.0 – fortlaufend (27.–28.11.2026)
 
 ### 28.11.2026
+- **Game Feel:** hochzählende Punkte (TV, Smartphone), Joker-Inszenierung auf dem Smartphone.
 - **Spielstand wiederherstellen:** JSON-Sicherung in den Raum einspielen (geprüft, angehalten, Timer eingefroren).
 - **Asset-Registry:** zentrale Lizenz-/Dateiübersicht mit Test, Regie-Tab „Assets“, Abspann und Startseite aus der Registry.
 - **Cinematic-Timeline:** Kamera, Farbkorrektur, Letterbox, Blitz, Partikel und Musik-Schwellen je Szene; Regie kann Kinosequenzen anhalten, fortsetzen, überspringen und wiederholen. Behoben: Intro-Logo blendete live nicht ein.

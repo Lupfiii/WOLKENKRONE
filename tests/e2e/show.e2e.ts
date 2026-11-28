@@ -246,7 +246,9 @@ try {
   await until(async () => (await db<string[]>(`rooms/${code}/public/islands/0/doubled`))?.[0] === 'a', 'Doppelkrone aktiv');
   await tv.locator('.tv-overlay--joker').waitFor();
   await snap(tv, 'e2e-05-tv-joker', 900);
-  log('Joker Doppelkrone angefragt, bestätigt, auf dem TV gezeigt; Regie-Meldungen korrekt');
+  await phones.Ada.locator('.play-burst--double').waitFor();
+  await phones.Ada.screenshot({ path: resolve(out, 'e2e-05-phone-joker.png') });
+  log('Joker Doppelkrone angefragt, bestätigt, auf TV und Smartphone inszeniert; Regie-Meldungen korrekt');
 
   // ── Insel 1: Quiz ───────────────────────────────────────────────────────
   await primary(/Prüfung 1: Schnellquiz/, 'CHALLENGE_INTRO'); await tvPhase('CHALLENGE_INTRO'); await snap(tv, 'e2e-06-tv-arena', 2600);

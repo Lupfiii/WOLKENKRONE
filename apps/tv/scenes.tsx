@@ -10,7 +10,7 @@ import { Particles } from '../../packages/graphics/Particles.js';
 import { Scene3D } from '../../packages/graphics/Scene3D.js';
 import { artwork } from '../../packages/graphics/scenery.js';
 import type { Players } from '../../packages/net/room.js';
-import { Icon, Pips, TeamCrest, cx, type Style } from '../../packages/ui/index.js';
+import { Icon, Pips, TeamCrest, cx, type Style, CountUp } from '../../packages/ui/index.js';
 import { appUrl, timerView, useAnswered } from '../shared/hooks.js';
 import { formatNumber, jokerIcon, kindHowTo, kindIcon, kindLabel, optionLetter, pointsLabel } from '../shared/labels.js';
 
@@ -28,7 +28,7 @@ export function ScoreBar({ state }: { state: PublicState }) {
         <TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={44} />
         <span className="tv-scorebar__name">{team.name}</span>
         <span className="tv-scorebar__keys" aria-label={`${team.captured.length} Gebiete`}>{team.captured.map(id => <i key={id} />)}</span>
-        <b className="wk-num" data-testid={`tv-score-${id}`}>{team.score}</b>
+        <CountUp value={team.score} data-testid={`tv-score-${id}`} />
       </div>;
     })}
   </footer>;

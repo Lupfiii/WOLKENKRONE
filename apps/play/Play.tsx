@@ -8,7 +8,7 @@ import type { PublicState, PublicTeam } from '../../packages/core/index.js';
 import { explainError, firebase } from '../../packages/net/firebase.js';
 import { isRoomCode, normalizeRoomCode, paths } from '../../packages/net/paths.js';
 import { buzz, changeTeam, joinRoom, leaveRoom, requestJoker, setReady, submitAnswer } from '../../packages/net/room.js';
-import { Bar, Button, Field, Icon, Panel, Pips, TeamCrest, TextInput, cx, useUi, type Style } from '../../packages/ui/index.js';
+import { Bar, Button, CountUp, Field, Icon, Panel, Pips, TeamCrest, TextInput, cx, useUi, type Style } from '../../packages/ui/index.js';
 import { ConnectionBadge, ErrorScreen, Loading, SetupHint } from '../shared/components.js';
 import {
   initialRoom, rememberRoom, timerView, useAnonymousUser, useConnection, usePlayers, usePresence, usePublic, useServerNow, useWakeLock,
@@ -163,11 +163,12 @@ function Controller(props: ControllerProps) {
     <section className="play-identity" aria-label="Dein Team">
       <TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={44} />
       <div><strong>{name}</strong><span>{team.name}</span></div>
-      <div className="play-identity__score"><span className="wk-eyebrow">Punkte</span><b className="wk-num">{team.score}</b></div>
+      <div className="play-identity__score"><span className="wk-eyebrow">Punkte</span><CountUp value={team.score} /></div>
     </section>
     {state.paused ? <Panel variant="header" title="Pause" icon="pause" className="play-card"><p>Die Show ist kurz pausiert. Gleich geht es weiter.</p></Panel>
       : <PhaseView {...props} team={team} now={now} />}
     <JokerTray state={state} code={props.code} uid={props.uid} teamId={teamId} name={name} />
+    <JokerBurst state={state} teamId={teamId} />
   </main>;
 }
 
@@ -447,6 +448,32 @@ function TimerOrb({ fraction, seconds, paused }: { fraction: number; seconds: nu
     <i className="play-orb__back" /><i className="play-orb__fill" /><i className="play-orb__glass" /><i className="play-orb__frame" />
     <b className="wk-num">{paused ? 'II' : seconds}</b>
   </span>;
+}
+
+/** Joker-Inszenierung auf dem Smartphone: sobald ein Joker für das eigene Team wirkt (Engine-Effekt „joker“). */
+function JokerBurst({ state, teamId }: { state: PublicState; teamId: TeamId }) {
+  const [active, setActive] = useState<{ id: string; jokerId: JokerId } | null>(null);
+  const seen = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    const ids = state.fx.filter(fx => fx.kind === 'joker' && fx.teamId === teamId && fx.jokerId);
+    if (seen.current === null) { seen.current = new Set(ids.map(fx => fx.id)); return; } // Stand nach (Re-)Connect nicht erneut zeigen
+    const fresh = ids.find(fx => !seen.current!.has(fx.id));
+    for (const fx of ids) seen.current.add(fx.id);
+    if (!fresh?.jokerId) return;
+    setActive({ id: fresh.id, jokerId: fresh.jokerId });
+    vibrate([60, 40, 60, 40, 180]);
+    phoneSound.play('win');
+    const timer = setTimeout(() => setActive(null), 3200);
+    return () => clearTimeout(timer);
+  }, [state.fx, teamId]);
+  if (!active) return null;
+  const def = state.jokerDefs.find(item => item.id === active.jokerId);
+  return <div className={`play-burst play-burst--${active.jokerId}`} role="status" key={active.id}>
+    <i className="play-burst__ring" /><i className="play-burst__ring play-burst__ring--late" />
+    <span className="play-burst__icon"><Icon name={jokerIcon[active.jokerId]} size={96} /></span>
+    <b className="wk-display">{def?.name ?? 'Joker'}</b>
+    <small>{def?.description}</small>
+  </div>;
 }
 
 function JokerTray({ state, code, uid, teamId, name }: { state: PublicState; code: string; uid: string; teamId: TeamId; name: string }) {

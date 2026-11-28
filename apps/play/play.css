@@ -135,3 +135,18 @@
 .play-top__tools { display: flex; align-items: center; gap: 8px; }
 .play-sound { display: grid; place-items: center; width: 36px; height: 36px; background: #0006; border: 1px solid var(--wk-line); color: var(--wk-text-muted); }
 .play-sound.is-on { color: var(--wk-gold-1); border-color: var(--wk-gold-2); }
+
+/* Joker-Inszenierung auf dem Smartphone */
+.play-burst { --joker: #f6d98f; position: fixed; inset: 0; z-index: 90; pointer-events: none; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 24px; text-align: center;
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--joker) 38%, transparent), #05040ae6 70%); color: #fff; animation: play-burst-in 3.2s ease both; }
+.play-burst--time { --joker: #6fd7ff; } .play-burst--oracle { --joker: #b18cff; } .play-burst--second { --joker: #70e0a0; } .play-burst--double { --joker: #ffd36a; }
+.play-burst__icon { display: grid; place-items: center; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--joker) 55%, transparent), transparent 70%); animation: play-burst-icon 1.1s cubic-bezier(.2, 1.4, .4, 1) both; }
+.play-burst b { font-size: 1.9rem; text-shadow: 0 0 18px var(--joker); animation: play-burst-text .8s ease .35s both; }
+.play-burst small { max-width: 30ch; opacity: .9; animation: play-burst-text .8s ease .6s both; }
+.play-burst__ring { position: absolute; left: 50%; top: 42%; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%; border: 3px solid var(--joker); animation: play-burst-ring 1.6s ease-out both; pointer-events: none; }
+.play-burst__ring--late { animation-delay: .45s; }
+@keyframes play-burst-in { 0% { opacity: 0; } 8%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes play-burst-icon { from { transform: scale(.2) rotate(-40deg); opacity: 0; } }
+@keyframes play-burst-text { from { opacity: 0; transform: translateY(12px); } }
+@keyframes play-burst-ring { from { transform: scale(.4); opacity: 1; } to { transform: scale(3.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .play-burst, .play-burst * { animation: none !important; } .play-burst__ring { display: none; } }
