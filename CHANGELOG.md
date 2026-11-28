@@ -5,6 +5,7 @@ Format: neueste Einträge oben. Versionen folgen `package.json`.
 ## 2.0.0 – fortlaufend (27.–28.11.2026)
 
 ### 28.11.2026
+- **Insel-Studio:** visueller Welteneditor (Karte mit Ziehen, Inspektor, Prüfungs- und Frageneditor, Rückgängig/Wiederholen, Live-Prüfung, TV-Vorschau, Entwurf/Veröffentlichen) und prozeduraler Weltengenerator mit Seed.
 - **Musik:** 8 lizenzgeprüfte CC0-Titel (OpenGameArt) je Show-Stimmung, Crossfade, prozeduraler Fallback, neue Stimmung „Intro“.
 - **Wappenbibliothek:** 156 neue Symbole (game-icons.net, CC BY 3.0) – insgesamt 203 Wappen, gruppiert und durchsuchbar.
 - **Fragendatenbank** mit 426 automatisch quellgeprüften Fragen in 20 Kategorien, **Fragenmanager** (Suche, Filter, Editor, Testmodus, Import/Export JSON/CSV, Dubletten) und Befüllen von Shows aus der Datenbank. Neue Regel `hosts/{uid}/questions`.

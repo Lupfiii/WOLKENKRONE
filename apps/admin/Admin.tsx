@@ -12,6 +12,7 @@ import { Loading, RulesHint } from '../shared/components.js';
 import { initialRoom, rememberRoom, useAuthUser } from '../shared/hooks.js';
 import { Control } from './Control.js';
 import { QuestionManager } from './QuestionManager.js';
+import { IslandCreator } from './IslandCreator.js';
 import './admin.css';
 
 const ROOM_KEY = 'wk-admin-room';
@@ -82,7 +83,7 @@ function AdminGate({ user }: { user: User }) {
   return <Studio user={user} onOpen={open} />;
 }
 
-const STUDIO_TABS = [['shows', 'Shows & Räume', 'crown'], ['fragen', 'Fragenmanager', 'scroll']] as const;
+const STUDIO_TABS = [['shows', 'Shows & Räume', 'crown'], ['welten', 'Insel-Studio', 'map'], ['fragen', 'Fragenmanager', 'scroll']] as const;
 type StudioTab = (typeof STUDIO_TABS)[number][0];
 const tabFromHash = (): StudioTab => (STUDIO_TABS.find(([id]) => `#${id}` === location.hash)?.[0] ?? 'shows');
 
@@ -96,7 +97,9 @@ function Studio({ user, onOpen }: { user: User; onOpen: (code: string) => void }
       {STUDIO_TABS.map(([id, label, icon]) => <button key={id} type="button" className={cx('studio-tab', tab === id && 'is-active')} aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}>
         <Icon name={icon} size={18} />{label}</button>)}
     </nav>
-    {tab === 'fragen' ? <main className="admin-home"><QuestionManager user={user} /></main> : <Lobbies user={user} onOpen={onOpen} />}
+    {tab === 'fragen' ? <main className="admin-home"><QuestionManager user={user} /></main>
+      : tab === 'welten' ? <main className="admin-home admin-home--wide"><IslandCreator user={user} /></main>
+      : <Lobbies user={user} onOpen={onOpen} />}
   </>;
 }
 
