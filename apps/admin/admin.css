@@ -374,3 +374,21 @@ body { background:
 .desk-cinema__track i.is-grade { background: #de90c9; } .desk-cinema__track i.is-camera { background: #99d3e6; } .desk-cinema__track i.is-particles { background: #70cf96; }
 .desk-cinema__track i.is-flash { background: #fff; } .desk-cinema__track i.is-music { background: #e4ab54; } .desk-cinema__track i.is-letterbox { background: #888; }
 .desk-cinema__head { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #ff7a5c; box-shadow: 0 0 6px #ff7a5c; transition: left .25s linear; }
+
+/* ── Asset-Registry ────────────────────────────────────────────────────── */
+.assets { display: grid; gap: 14px; }
+.assets__packs { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.assets__pack { border: 1px solid rgba(224, 187, 118, .3); border-radius: 12px; padding: 10px 14px; display: grid; gap: 4px; background: rgba(255, 255, 255, .03); font-size: .9rem; }
+.assets__pack.is-pending { border-color: rgba(255, 170, 90, .7); }
+.assets__pack.is-active { box-shadow: 0 0 0 2px #f6d98f; }
+.assets__pack header, .assets__pack footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.assets__pack p { margin: 0; }
+.assets__pack a, .assets__track a { color: #f6d98f; }
+.assets__ok { background: rgba(112, 207, 150, .2); } .assets__warn { background: rgba(255, 150, 80, .25); }
+.assets__filters { grid-template-columns: minmax(200px, 2fr) repeat(2, minmax(150px, 1fr)); margin-bottom: 8px; }
+.assets__table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.assets__table th, .assets__table td { text-align: left; padding: 4px 8px; border-bottom: 1px solid rgba(255, 255, 255, .06); vertical-align: middle; }
+.assets__table img { max-width: 72px; max-height: 40px; object-fit: contain; }
+.assets__table code { font-size: .8rem; }
+.assets__track { display: block; opacity: .8; }
+@media (max-width: 760px) { .assets__table th:nth-child(5), .assets__table td:nth-child(5) { display: none; } .assets__filters { grid-template-columns: 1fr; } }

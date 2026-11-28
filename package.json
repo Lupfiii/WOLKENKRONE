@@ -19,6 +19,7 @@
     "preview": "vite preview",
     "rules": "node tools/rules/build-rules.mjs",
     "assets": "npm --prefix tools/assets run all",
+    "assets:registry": "node --import tsx tools/assets/build-registry.ts",
     "content:verify": "node --no-warnings --import tsx tools/content/verify-sources.ts"
   },
   "dependencies": {

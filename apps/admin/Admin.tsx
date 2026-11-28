@@ -14,6 +14,7 @@ import { Control } from './Control.js';
 import { QuestionManager } from './QuestionManager.js';
 import { IslandCreator } from './IslandCreator.js';
 import { FlowEditor } from './FlowEditor.js';
+import { AssetBrowser } from './AssetBrowser.js';
 import './admin.css';
 
 const ROOM_KEY = 'wk-admin-room';
@@ -84,7 +85,7 @@ function AdminGate({ user }: { user: User }) {
   return <Studio user={user} onOpen={open} />;
 }
 
-const STUDIO_TABS = [['shows', 'Shows & Räume', 'crown'], ['welten', 'Insel-Studio', 'map'], ['ablauf', 'Ablauf-Editor', 'quest'], ['fragen', 'Fragenmanager', 'scroll']] as const;
+const STUDIO_TABS = [['shows', 'Shows & Räume', 'crown'], ['welten', 'Insel-Studio', 'map'], ['ablauf', 'Ablauf-Editor', 'quest'], ['fragen', 'Fragenmanager', 'scroll'], ['assets', 'Assets', 'chest']] as const;
 type StudioTab = (typeof STUDIO_TABS)[number][0];
 const tabFromHash = (): StudioTab => (STUDIO_TABS.find(([id]) => `#${id}` === location.hash)?.[0] ?? 'shows');
 
@@ -99,6 +100,7 @@ function Studio({ user, onOpen }: { user: User; onOpen: (code: string) => void }
         <Icon name={icon} size={18} />{label}</button>)}
     </nav>
     {tab === 'fragen' ? <main className="admin-home"><QuestionManager user={user} /></main>
+      : tab === 'assets' ? <main className="admin-home admin-home--wide"><AssetBrowser /></main>
       : tab === 'ablauf' ? <main className="admin-home admin-home--wide"><FlowEditor user={user} /></main>
       : tab === 'welten' ? <main className="admin-home admin-home--wide"><IslandCreator user={user} /></main>
       : <Lobbies user={user} onOpen={onOpen} />}

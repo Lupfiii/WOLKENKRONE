@@ -1,4 +1,5 @@
 // Startseite: Rollenwahl (Show-Display, Regie, Mitspielen) und Raumcode-Eingabe.
+import { attributions } from '../../packages/assets/registry.js';
 import { StrictMode, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { isRoomCode, normalizeRoomCode } from '../../packages/net/paths.js';
@@ -30,7 +31,7 @@ function Landing() {
     <div className="landing__roles">{roles.map(role => <a key={role.title} href={role.href} className="landing__role">
       <Panel variant="header" title={role.title} icon={role.icon}><p>{role.text}</p><span className="landing__go">Öffnen <Icon name="play" size={16} /></span></Panel>
     </a>)}</div>
-    <footer className="landing__foot wk-muted">© NEXUS STUDIO · UI: Cinder UI by Ashbloom Games · Modelle: ZatAmazer, CHERIAT · Wappen: game-icons.net (Lorc, Delapouite u. a., CC BY 3.0) · Details im Asset-Manifest</footer>
+    <footer className="landing__foot wk-muted">© NEXUS STUDIO · {attributions().join(' · ')} · Musik: OpenGameArt (CC0) · Details im Asset-Manifest</footer>
   </main>;
 }
 

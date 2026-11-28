@@ -138,6 +138,12 @@ try {
   await admin.getByRole('button', { name: 'Shows & Räume' }).click();
   await admin.locator('.admin-template', { hasText: 'Sternenfahrt E2E' }).waitFor();
   log('Ablauf-Editor: Baustein gezogen, Verbindung umgehängt/rückgängig, als Vorlage veröffentlicht');
+  await admin.getByRole('button', { name: 'Assets' }).click();
+  await admin.locator('.assets__pack', { hasText: 'game-icons.net' }).getByText('Pflicht').waitFor();
+  await admin.locator('.assets__pack.is-pending', { hasText: 'ZatAmazer' }).waitFor();
+  await admin.screenshot({ path: resolve(out, 'assets.png') });
+  await admin.getByRole('button', { name: 'Shows & Räume' }).click();
+  log('Asset-Registry: Lizenzen und offener Lizenzpunkt angezeigt');
   await admin.getByRole('button', { name: 'Shows & Räume' }).click();
   await admin.locator('.admin-template', { hasText: 'Testshow' }).getByRole('button', { name: 'Raum anlegen' }).click();
   const code = (await admin.locator('.desk-top .admin-code').textContent({ timeout: 15_000 }))!.trim();

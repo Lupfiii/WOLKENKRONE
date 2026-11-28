@@ -1,5 +1,6 @@
 // TV-Szenen je Spielphase. Alle Größen relativ zur 16:9-Bühne (--u = 1 % der Bühnenbreite).
 // „settled“ = Szene war bereits zu sehen (Reload/Reconnect) → Endzustand ohne erneute Eröffnungsanimation.
+import { credits } from '../../packages/assets/registry.js';
 import { useEffect, useState, type ReactNode } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import type { JokerId, Quality, TeamId } from '../../packages/contracts/index.js';
@@ -376,13 +377,7 @@ export function CreditsScene({ state, quality }: SceneProps) {
     </div>
     <div className="tv-credits__roll">
         <p><span>Eine Show von</span> NEXUS STUDIO</p>
-        <p><span>Inselwelten</span> WOLKENKRONE Art-Pipeline</p>
-        <p><span>Benutzeroberfläche</span> Cinder UI by Ashbloom Games</p>
-        <p><span>Schätze &amp; Krone</span> ZatAmazer Voxel Treasure Pack</p>
-        <p><span>Wappen</span> game-icons.net – Lorc, Delapouite u. a. (CC BY 3.0)</p>
-        <p><span>Musik</span> TinyWorlds · nene · pauliuw · TAD · Emma_MA · cynicmusic · Cleyton Kauffman (CC0, OpenGameArt)</p>
-        <p><span>Arena</span> CHERIAT Ancient Dungeon Kit</p>
-        <p><span>Klänge</span> Free Fantasy UI Sounds · prozedurale Musik</p>
+        {credits().map(([role, text]) => <p key={role}><span>{role}</span> {text}</p>)}
         <p><span>Danke fürs Mitspielen!</span></p>
     </div>
   </div>;

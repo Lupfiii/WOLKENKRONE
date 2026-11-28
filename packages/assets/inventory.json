@@ -1,0 +1,858 @@
+[
+ {
+  "path": "packages/audio/music/battle.mp3",
+  "bytes": 1513004
+ },
+ {
+  "path": "packages/audio/music/credits.mp3",
+  "bytes": 1292478
+ },
+ {
+  "path": "packages/audio/music/finale.mp3",
+  "bytes": 1277850
+ },
+ {
+  "path": "packages/audio/music/intro.mp3",
+  "bytes": 518993
+ },
+ {
+  "path": "packages/audio/music/journey.mp3",
+  "bytes": 1185690
+ },
+ {
+  "path": "packages/audio/music/lobby.mp3",
+  "bytes": 656135
+ },
+ {
+  "path": "packages/audio/music/tension.mp3",
+  "bytes": 543130
+ },
+ {
+  "path": "packages/audio/music/triumph.mp3",
+  "bytes": 795107
+ },
+ {
+  "path": "packages/audio/sfx/coin-spill.mp3",
+  "bytes": 25352
+ },
+ {
+  "path": "packages/audio/sfx/compass-turn-2.mp3",
+  "bytes": 18098
+ },
+ {
+  "path": "packages/audio/sfx/invalid-rattle.mp3",
+  "bytes": 20342
+ },
+ {
+  "path": "packages/audio/sfx/magic-deny-2.mp3",
+  "bytes": 16921
+ },
+ {
+  "path": "packages/audio/sfx/menu-hover-tick-3.mp3",
+  "bytes": 16511
+ },
+ {
+  "path": "packages/audio/sfx/parchment-unroll-2.mp3",
+  "bytes": 18036
+ },
+ {
+  "path": "packages/audio/sfx/raven-wing-flap-2.mp3",
+  "bytes": 15960
+ },
+ {
+  "path": "packages/audio/sfx/ring-equip.mp3",
+  "bytes": 9748
+ },
+ {
+  "path": "packages/graphics/art/asgard.png",
+  "bytes": 206261
+ },
+ {
+  "path": "packages/graphics/art/citadel.png",
+  "bytes": 253849
+ },
+ {
+  "path": "packages/graphics/art/desert.png",
+  "bytes": 172613
+ },
+ {
+  "path": "packages/graphics/art/forest.png",
+  "bytes": 229826
+ },
+ {
+  "path": "packages/graphics/art/olympus.png",
+  "bytes": 204272
+ },
+ {
+  "path": "packages/graphics/art/sakura.png",
+  "bytes": 213078
+ },
+ {
+  "path": "packages/graphics/art/sky.png",
+  "bytes": 1079698
+ },
+ {
+  "path": "packages/graphics/art/xibalba.png",
+  "bytes": 202613
+ },
+ {
+  "path": "packages/graphics/models/chest-ancient.glb",
+  "bytes": 152552
+ },
+ {
+  "path": "packages/graphics/models/chest-classic.glb",
+  "bytes": 120604
+ },
+ {
+  "path": "packages/graphics/models/chest-crystal.glb",
+  "bytes": 149756
+ },
+ {
+  "path": "packages/graphics/models/chest-ice.glb",
+  "bytes": 156616
+ },
+ {
+  "path": "packages/graphics/models/chest-jungle.glb",
+  "bytes": 170896
+ },
+ {
+  "path": "packages/graphics/models/chest-lava.glb",
+  "bytes": 157648
+ },
+ {
+  "path": "packages/graphics/models/chest-magic.glb",
+  "bytes": 151520
+ },
+ {
+  "path": "packages/graphics/models/chest-pirate.glb",
+  "bytes": 152844
+ },
+ {
+  "path": "packages/graphics/models/chest-royal-key.glb",
+  "bytes": 153856
+ },
+ {
+  "path": "packages/graphics/models/chest-royal.glb",
+  "bytes": 141472
+ },
+ {
+  "path": "packages/graphics/models/chest-void.glb",
+  "bytes": 152636
+ },
+ {
+  "path": "packages/graphics/models/coin-crate.glb",
+  "bytes": 230392
+ },
+ {
+  "path": "packages/graphics/models/coin-pile.glb",
+  "bytes": 23916
+ },
+ {
+  "path": "packages/graphics/models/coin-spin.glb",
+  "bytes": 5076
+ },
+ {
+  "path": "packages/graphics/models/coin.glb",
+  "bytes": 4144
+ },
+ {
+  "path": "packages/graphics/models/coins-scattered.glb",
+  "bytes": 10416
+ },
+ {
+  "path": "packages/graphics/models/crown.glb",
+  "bytes": 17580
+ },
+ {
+  "path": "packages/graphics/models/dungeon-brazier.glb",
+  "bytes": 163040
+ },
+ {
+  "path": "packages/graphics/models/dungeon-wall.glb",
+  "bytes": 60932
+ },
+ {
+  "path": "packages/graphics/models/goblet.glb",
+  "bytes": 19056
+ },
+ {
+  "path": "packages/graphics/models/gold-barrel.glb",
+  "bytes": 192888
+ },
+ {
+  "path": "packages/graphics/models/gold-ingot.glb",
+  "bytes": 3416
+ },
+ {
+  "path": "packages/graphics/models/gold-sack.glb",
+  "bytes": 159908
+ },
+ {
+  "path": "packages/graphics/models/key-ancient.glb",
+  "bytes": 8172
+ },
+ {
+  "path": "packages/graphics/models/key-classic.glb",
+  "bytes": 7220
+ },
+ {
+  "path": "packages/graphics/models/key-crystal.glb",
+  "bytes": 11712
+ },
+ {
+  "path": "packages/graphics/models/key-ice.glb",
+  "bytes": 15048
+ },
+ {
+  "path": "packages/graphics/models/key-jungle.glb",
+  "bytes": 11684
+ },
+ {
+  "path": "packages/graphics/models/key-lava.glb",
+  "bytes": 10440
+ },
+ {
+  "path": "packages/graphics/models/key-magic.glb",
+  "bytes": 9696
+ },
+ {
+  "path": "packages/graphics/models/key-pirate.glb",
+  "bytes": 8696
+ },
+ {
+  "path": "packages/graphics/models/key-royal.glb",
+  "bytes": 8548
+ },
+ {
+  "path": "packages/graphics/models/key-void.glb",
+  "bytes": 11472
+ },
+ {
+  "path": "packages/graphics/models/money-pouch.glb",
+  "bytes": 60628
+ },
+ {
+  "path": "packages/graphics/models/report.json",
+  "bytes": 3665
+ },
+ {
+  "path": "packages/graphics/models/treasure-cauldron.glb",
+  "bytes": 408016
+ },
+ {
+  "path": "packages/graphics/models/treasure-safe.glb",
+  "bytes": 274316
+ },
+ {
+  "path": "packages/ui/crests/crests.svg",
+  "bytes": 250975
+ },
+ {
+  "path": "packages/ui/sprites/badge_count.webp",
+  "bytes": 1148
+ },
+ {
+  "path": "packages/ui/sprites/badge_level.webp",
+  "bytes": 1736
+ },
+ {
+  "path": "packages/ui/sprites/badge_notify.webp",
+  "bytes": 1996
+ },
+ {
+  "path": "packages/ui/sprites/bar_l_back.webp",
+  "bytes": 1986
+ },
+ {
+  "path": "packages/ui/sprites/bar_l_fill_ember.webp",
+  "bytes": 2308
+ },
+ {
+  "path": "packages/ui/sprites/bar_l_fill_health.webp",
+  "bytes": 2108
+ },
+ {
+  "path": "packages/ui/sprites/bar_l_fill_mana.webp",
+  "bytes": 2268
+ },
+ {
+  "path": "packages/ui/sprites/bar_l_fill_shield.webp",
+  "bytes": 2156
+ },
+ {
+  "path": "packages/ui/sprites/bar_l_fill_stamina.webp",
+  "bytes": 2382
+ },
+ {
+  "path": "packages/ui/sprites/bar_l_fill_xp.webp",
+  "bytes": 2540
+ },
+ {
+  "path": "packages/ui/sprites/bar_l_frame.webp",
+  "bytes": 2616
+ },
+ {
+  "path": "packages/ui/sprites/bar_s_back.webp",
+  "bytes": 976
+ },
+ {
+  "path": "packages/ui/sprites/bar_s_fill_ember.webp",
+  "bytes": 1014
+ },
+ {
+  "path": "packages/ui/sprites/bar_s_fill_mana.webp",
+  "bytes": 1016
+ },
+ {
+  "path": "packages/ui/sprites/bar_s_fill_xp.webp",
+  "bytes": 1148
+ },
+ {
+  "path": "packages/ui/sprites/bar_s_frame.webp",
+  "bytes": 1246
+ },
+ {
+  "path": "packages/ui/sprites/bar_spark_l.webp",
+  "bytes": 2614
+ },
+ {
+  "path": "packages/ui/sprites/boss_back.webp",
+  "bytes": 2948
+ },
+ {
+  "path": "packages/ui/sprites/boss_fill_ghost.webp",
+  "bytes": 2870
+ },
+ {
+  "path": "packages/ui/sprites/boss_fill.webp",
+  "bytes": 4102
+ },
+ {
+  "path": "packages/ui/sprites/boss_frame.webp",
+  "bytes": 11578
+ },
+ {
+  "path": "packages/ui/sprites/btn_close_hover.webp",
+  "bytes": 4440
+ },
+ {
+  "path": "packages/ui/sprites/btn_close_normal.webp",
+  "bytes": 2126
+ },
+ {
+  "path": "packages/ui/sprites/btn_close_pressed.webp",
+  "bytes": 3894
+ },
+ {
+  "path": "packages/ui/sprites/btn_ember_l_disabled.webp",
+  "bytes": 10538
+ },
+ {
+  "path": "packages/ui/sprites/btn_ember_l_focus.webp",
+  "bytes": 22646
+ },
+ {
+  "path": "packages/ui/sprites/btn_ember_l_hover.webp",
+  "bytes": 25096
+ },
+ {
+  "path": "packages/ui/sprites/btn_ember_l_normal.webp",
+  "bytes": 13782
+ },
+ {
+  "path": "packages/ui/sprites/btn_ember_l_pressed.webp",
+  "bytes": 14256
+ },
+ {
+  "path": "packages/ui/sprites/btn_ember_m_disabled.webp",
+  "bytes": 6754
+ },
+ {
+  "path": "packages/ui/sprites/btn_ember_m_focus.webp",
+  "bytes": 15100
+ },
+ {
+  "path": "packages/ui/sprites/btn_ember_m_hover.webp",
+  "bytes": 15406
+ },
+ {
+  "path": "packages/ui/sprites/btn_ember_m_normal.webp",
+  "bytes": 8872
+ },
+ {
+  "path": "packages/ui/sprites/btn_ember_m_pressed.webp",
+  "bytes": 9912
+ },
+ {
+  "path": "packages/ui/sprites/btn_ghost_m_disabled.webp",
+  "bytes": 1144
+ },
+ {
+  "path": "packages/ui/sprites/btn_ghost_m_focus.webp",
+  "bytes": 10978
+ },
+ {
+  "path": "packages/ui/sprites/btn_ghost_m_hover.webp",
+  "bytes": 7978
+ },
+ {
+  "path": "packages/ui/sprites/btn_ghost_m_normal.webp",
+  "bytes": 1836
+ },
+ {
+  "path": "packages/ui/sprites/btn_ghost_m_pressed.webp",
+  "bytes": 6400
+ },
+ {
+  "path": "packages/ui/sprites/btn_iron_l_disabled.webp",
+  "bytes": 7430
+ },
+ {
+  "path": "packages/ui/sprites/btn_iron_l_focus.webp",
+  "bytes": 14746
+ },
+ {
+  "path": "packages/ui/sprites/btn_iron_l_hover.webp",
+  "bytes": 15684
+ },
+ {
+  "path": "packages/ui/sprites/btn_iron_l_normal.webp",
+  "bytes": 8974
+ },
+ {
+  "path": "packages/ui/sprites/btn_iron_l_pressed.webp",
+  "bytes": 7860
+ },
+ {
+  "path": "packages/ui/sprites/btn_iron_m_disabled.webp",
+  "bytes": 4578
+ },
+ {
+  "path": "packages/ui/sprites/btn_iron_m_focus.webp",
+  "bytes": 10086
+ },
+ {
+  "path": "packages/ui/sprites/btn_iron_m_hover.webp",
+  "bytes": 10276
+ },
+ {
+  "path": "packages/ui/sprites/btn_iron_m_normal.webp",
+  "bytes": 5376
+ },
+ {
+  "path": "packages/ui/sprites/btn_iron_m_pressed.webp",
+  "bytes": 6312
+ },
+ {
+  "path": "packages/ui/sprites/btn_round_disabled.webp",
+  "bytes": 3900
+ },
+ {
+  "path": "packages/ui/sprites/btn_round_focus.webp",
+  "bytes": 10790
+ },
+ {
+  "path": "packages/ui/sprites/btn_round_hover.webp",
+  "bytes": 9576
+ },
+ {
+  "path": "packages/ui/sprites/btn_round_normal.webp",
+  "bytes": 4542
+ },
+ {
+  "path": "packages/ui/sprites/btn_round_pressed.webp",
+  "bytes": 7872
+ },
+ {
+  "path": "packages/ui/sprites/btn_square_disabled.webp",
+  "bytes": 2370
+ },
+ {
+  "path": "packages/ui/sprites/btn_square_focus.webp",
+  "bytes": 5628
+ },
+ {
+  "path": "packages/ui/sprites/btn_square_hover.webp",
+  "bytes": 5380
+ },
+ {
+  "path": "packages/ui/sprites/btn_square_normal.webp",
+  "bytes": 2778
+ },
+ {
+  "path": "packages/ui/sprites/btn_square_pressed.webp",
+  "bytes": 4144
+ },
+ {
+  "path": "packages/ui/sprites/checkbox_off.webp",
+  "bytes": 1044
+ },
+ {
+  "path": "packages/ui/sprites/checkbox_on.webp",
+  "bytes": 1996
+ },
+ {
+  "path": "packages/ui/sprites/compass_bar.webp",
+  "bytes": 6366
+ },
+ {
+  "path": "packages/ui/sprites/corner_bl.webp",
+  "bytes": 3808
+ },
+ {
+  "path": "packages/ui/sprites/corner_br.webp",
+  "bytes": 3774
+ },
+ {
+  "path": "packages/ui/sprites/corner_tl.webp",
+  "bytes": 3858
+ },
+ {
+  "path": "packages/ui/sprites/corner_tr.webp",
+  "bytes": 3790
+ },
+ {
+  "path": "packages/ui/sprites/crest_ember.webp",
+  "bytes": 33030
+ },
+ {
+  "path": "packages/ui/sprites/currency_plate.webp",
+  "bytes": 3210
+ },
+ {
+  "path": "packages/ui/sprites/dialog.webp",
+  "bytes": 17170
+ },
+ {
+  "path": "packages/ui/sprites/divider_double.webp",
+  "bytes": 1682
+ },
+ {
+  "path": "packages/ui/sprites/divider_ember.webp",
+  "bytes": 7238
+ },
+ {
+  "path": "packages/ui/sprites/divider_ornate.webp",
+  "bytes": 5292
+ },
+ {
+  "path": "packages/ui/sprites/divider_simple.webp",
+  "bytes": 710
+ },
+ {
+  "path": "packages/ui/sprites/dropdown_hover.webp",
+  "bytes": 3096
+ },
+ {
+  "path": "packages/ui/sprites/dropdown_normal.webp",
+  "bytes": 2238
+ },
+ {
+  "path": "packages/ui/sprites/dropdown_open.webp",
+  "bytes": 5342
+ },
+ {
+  "path": "packages/ui/sprites/fx_ember_round.webp",
+  "bytes": 1212
+ },
+ {
+  "path": "packages/ui/sprites/fx_ember_shard.webp",
+  "bytes": 516
+ },
+ {
+  "path": "packages/ui/sprites/fx_ember_streak.webp",
+  "bytes": 1034
+ },
+ {
+  "path": "packages/ui/sprites/fx_glow_ember.webp",
+  "bytes": 4694
+ },
+ {
+  "path": "packages/ui/sprites/fx_glow_white.webp",
+  "bytes": 3626
+ },
+ {
+  "path": "packages/ui/sprites/icons/icons-gold.webp",
+  "bytes": 199982
+ },
+ {
+  "path": "packages/ui/sprites/icons/icons-white.webp",
+  "bytes": 49210
+ },
+ {
+  "path": "packages/ui/sprites/input_disabled.webp",
+  "bytes": 1642
+ },
+ {
+  "path": "packages/ui/sprites/input_focus.webp",
+  "bytes": 5044
+ },
+ {
+  "path": "packages/ui/sprites/input_hover.webp",
+  "bytes": 2744
+ },
+ {
+  "path": "packages/ui/sprites/input_normal.webp",
+  "bytes": 2010
+ },
+ {
+  "path": "packages/ui/sprites/list_row_hover.webp",
+  "bytes": 1394
+ },
+ {
+  "path": "packages/ui/sprites/list_row_normal.webp",
+  "bytes": 576
+ },
+ {
+  "path": "packages/ui/sprites/list_row_selected.webp",
+  "bytes": 2874
+ },
+ {
+  "path": "packages/ui/sprites/marker_ping.webp",
+  "bytes": 20652
+ },
+ {
+  "path": "packages/ui/sprites/marker_quest_available.webp",
+  "bytes": 7130
+ },
+ {
+  "path": "packages/ui/sprites/marker_waypoint.webp",
+  "bytes": 6360
+ },
+ {
+  "path": "packages/ui/sprites/node_available.webp",
+  "bytes": 10500
+ },
+ {
+  "path": "packages/ui/sprites/node_link_active.webp",
+  "bytes": 584
+ },
+ {
+  "path": "packages/ui/sprites/node_link_inactive.webp",
+  "bytes": 212
+ },
+ {
+  "path": "packages/ui/sprites/node_locked.webp",
+  "bytes": 6478
+ },
+ {
+  "path": "packages/ui/sprites/node_unlocked.webp",
+  "bytes": 11490
+ },
+ {
+  "path": "packages/ui/sprites/orb_back.webp",
+  "bytes": 11904
+ },
+ {
+  "path": "packages/ui/sprites/orb_fill_ember.webp",
+  "bytes": 9008
+ },
+ {
+  "path": "packages/ui/sprites/orb_fill_mana.webp",
+  "bytes": 9488
+ },
+ {
+  "path": "packages/ui/sprites/orb_frame.webp",
+  "bytes": 21692
+ },
+ {
+  "path": "packages/ui/sprites/orb_glass.webp",
+  "bytes": 6056
+ },
+ {
+  "path": "packages/ui/sprites/panel_gold.webp",
+  "bytes": 15894
+ },
+ {
+  "path": "packages/ui/sprites/panel_inset.webp",
+  "bytes": 3226
+ },
+ {
+  "path": "packages/ui/sprites/panel_plain.webp",
+  "bytes": 11750
+ },
+ {
+  "path": "packages/ui/sprites/pip_ember.webp",
+  "bytes": 2852
+ },
+ {
+  "path": "packages/ui/sprites/pip_empty.webp",
+  "bytes": 840
+ },
+ {
+  "path": "packages/ui/sprites/pip_health.webp",
+  "bytes": 2644
+ },
+ {
+  "path": "packages/ui/sprites/pip_mana.webp",
+  "bytes": 2872
+ },
+ {
+  "path": "packages/ui/sprites/pip_stamina.webp",
+  "bytes": 2718
+ },
+ {
+  "path": "packages/ui/sprites/portrait_round_back.webp",
+  "bytes": 9352
+ },
+ {
+  "path": "packages/ui/sprites/portrait_round_frame.webp",
+  "bytes": 16986
+ },
+ {
+  "path": "packages/ui/sprites/prompt_plate.webp",
+  "bytes": 1532
+ },
+ {
+  "path": "packages/ui/sprites/radio_off.webp",
+  "bytes": 1182
+ },
+ {
+  "path": "packages/ui/sprites/radio_on.webp",
+  "bytes": 2036
+ },
+ {
+  "path": "packages/ui/sprites/slider_fill.webp",
+  "bytes": 1812
+ },
+ {
+  "path": "packages/ui/sprites/slider_handle_hover.webp",
+  "bytes": 3478
+ },
+ {
+  "path": "packages/ui/sprites/slider_handle_normal.webp",
+  "bytes": 1780
+ },
+ {
+  "path": "packages/ui/sprites/slider_track.webp",
+  "bytes": 780
+ },
+ {
+  "path": "packages/ui/sprites/slot_disabled.webp",
+  "bytes": 1578
+ },
+ {
+  "path": "packages/ui/sprites/slot_empty.webp",
+  "bytes": 1964
+ },
+ {
+  "path": "packages/ui/sprites/slot_hover.webp",
+  "bytes": 2672
+ },
+ {
+  "path": "packages/ui/sprites/slot_large_empty.webp",
+  "bytes": 2680
+ },
+ {
+  "path": "packages/ui/sprites/slot_locked.webp",
+  "bytes": 1890
+ },
+ {
+  "path": "packages/ui/sprites/slot_rarity_common.webp",
+  "bytes": 2166
+ },
+ {
+  "path": "packages/ui/sprites/slot_rarity_epic.webp",
+  "bytes": 2546
+ },
+ {
+  "path": "packages/ui/sprites/slot_rarity_legendary.webp",
+  "bytes": 2790
+ },
+ {
+  "path": "packages/ui/sprites/slot_rarity_rare.webp",
+  "bytes": 2690
+ },
+ {
+  "path": "packages/ui/sprites/slot_rarity_uncommon.webp",
+  "bytes": 2558
+ },
+ {
+  "path": "packages/ui/sprites/slot_select_overlay.webp",
+  "bytes": 5862
+ },
+ {
+  "path": "packages/ui/sprites/slot_selected.webp",
+  "bytes": 5076
+ },
+ {
+  "path": "packages/ui/sprites/spinner.webp",
+  "bytes": 12690
+ },
+ {
+  "path": "packages/ui/sprites/star_empty.webp",
+  "bytes": 1744
+ },
+ {
+  "path": "packages/ui/sprites/star_full.webp",
+  "bytes": 4212
+ },
+ {
+  "path": "packages/ui/sprites/tab_active.webp",
+  "bytes": 3296
+ },
+ {
+  "path": "packages/ui/sprites/tab_hover.webp",
+  "bytes": 2588
+ },
+ {
+  "path": "packages/ui/sprites/tab_inactive.webp",
+  "bytes": 1122
+ },
+ {
+  "path": "packages/ui/sprites/tex_grain_overlay_tile.webp",
+  "bytes": 80670
+ },
+ {
+  "path": "packages/ui/sprites/tex_plate_tile.webp",
+  "bytes": 3596
+ },
+ {
+  "path": "packages/ui/sprites/title_ribbon.webp",
+  "bytes": 13408
+ },
+ {
+  "path": "packages/ui/sprites/titlebar.webp",
+  "bytes": 11114
+ },
+ {
+  "path": "packages/ui/sprites/toast.webp",
+  "bytes": 5642
+ },
+ {
+  "path": "packages/ui/sprites/toggle_off.webp",
+  "bytes": 2774
+ },
+ {
+  "path": "packages/ui/sprites/toggle_on.webp",
+  "bytes": 4498
+ },
+ {
+  "path": "packages/ui/sprites/tooltip.webp",
+  "bytes": 3256
+ },
+ {
+  "path": "packages/ui/sprites/vignette_dark.webp",
+  "bytes": 82238
+ },
+ {
+  "path": "packages/ui/sprites/window_ember.webp",
+  "bytes": 31118
+ },
+ {
+  "path": "packages/ui/sprites/window_frame_only.webp",
+  "bytes": 11752
+ },
+ {
+  "path": "packages/ui/sprites/window_header.webp",
+  "bytes": 29784
+ },
+ {
+  "path": "packages/ui/sprites/window.webp",
+  "bytes": 29448
+ },
+ {
+  "path": "public/favicon.svg",
+  "bytes": 591
+ }
+]

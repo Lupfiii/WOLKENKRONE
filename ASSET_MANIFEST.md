@@ -150,3 +150,9 @@ Alle Titel tragen auf ihrer OpenGameArt-Seite als einzige Lizenz **CC0 1.0** (ge
 | Abspann | End Credits Theme | Cleyton Kauffman | https://opengameart.org/content/end-credits-theme | 92 s |
 
 Verwendung: TV-Musik je Stimmung als Schleife mit Crossfade; bis zum Laden bzw. bei Ladefehlern übernimmt die prozedurale Musik (Fallback). Gesamtgröße 7,5 MB, Laden bei Bedarf, Rest im Hintergrund.
+
+## Zentrale Asset-Registry (28.11.2026)
+
+Maschinenlesbare Quelle aller Lizenzangaben: `packages/assets/registry.ts` (Pakete mit Urheber, Quelle, Lizenz, Namensnennung, Status, Abspann-Zeile; Pfadregeln je Datei) und `packages/assets/inventory.json` (Pfad + Größe aller ausgelieferten Dateien, erzeugt mit `npm run assets:registry`). Der Unit-Test `tests/unit/assets.test.ts` schlägt fehl, sobald eine Datei ohne Registrierung hinzukommt, das Inventar veraltet ist oder eine Pflicht-Namensnennung im Abspann fehlt. Abspann (TV) und Startseiten-Hinweis werden aus der Registry erzeugt; die Regie zeigt sie unter „Assets“ (Lizenzen, Dateien, Größen, Vorschau).
+
+Zusätzlich registriert: **NEXUS STUDIO Markenzeichen** (`public/favicon.svg`, eigenes Werk, handgeschrieben).
