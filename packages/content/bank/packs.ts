@@ -14,9 +14,15 @@ import essen from './packs/essen.js';
 import kunst from './packs/kunst.js';
 import mythologie from './packs/mythologie.js';
 import sprache from './packs/sprache.js';
+import logik from './packs/logik.js';
+import kurioses from './packs/kurioses.js';
+import feste from './packs/feste.js';
+import bauwerke from './packs/bauwerke.js';
+import allgemeinwissen from './packs/allgemeinwissen.js';
 
 export const rawBank: unknown[] = [
   ...geografie, ...geschichte, ...natur, ...weltraum, ...wissenschaft,
   ...koerper, ...technik, ...gaming, ...film, ...musik,
   ...sport, ...essen, ...kunst, ...mythologie, ...sprache,
+  ...logik, ...kurioses, ...feste, ...bauwerke, ...allgemeinwissen,
 ];

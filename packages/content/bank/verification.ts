@@ -2,6 +2,74 @@
 import type { Verification } from './schema.js';
 
 export const verification: Record<string, Verification> = {
+ "agw-bundespraesident-sitz": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw-bundestag-sitz": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw-est-bundeslaender": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw-eu-flagge": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw-grundgesetz-jahr": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw-kompass-norden": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw-kontinente": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw-monate-31": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw-nationalfarben": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw-nobelpreis-stifter": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw-open-hauptstadt-deutschland-vorher": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw-regenbogen-farben": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw-rotes-kreuz": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw-schaltjahr": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw-tf-kamel-wasser": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw-un-sitz": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw-zeitzone-deutschland": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "all-erste-frau-all": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -102,6 +170,70 @@ export const verification: Record<string, Verification> = {
   "checkedAt": "2026-11-28",
   "ok": true
  },
+ "bau-akropolis": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau-brandenburger-tor": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau-eiffelturm-anlass": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau-est-eiffelturm-hoehe": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau-freiheitsstatue": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau-golden-gate": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau-koelner-dom": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau-machu-picchu": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau-neuschwanstein": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau-open-hoechste-kirche": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau-opernhaus-sydney": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau-sagrada-familia": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau-schiefer-turm": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau-stonehenge": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau-taj-mahal": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau-tf-big-ben": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "ess-currywurst-stadt": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -175,6 +307,70 @@ export const verification: Record<string, Verification> = {
   "ok": true
  },
  "ess-vanille": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes-adventskranz": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes-chinesisch-neujahr-tiere": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes-diwali": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes-elfter-elfter": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes-halloween-kuerbis": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes-holi": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes-karneval-koeln": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes-nikolaus": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes-oktoberfest-ort": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes-oktoberfest-stadt": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes-open-erster-advent": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes-ostern-datum": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes-silvester-name": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes-tf-weihnachtsmann-coca": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes-thanksgiving": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes-weihnachtsbaum": {
   "checkedAt": "2026-11-28",
   "ok": true
  },
@@ -783,6 +979,118 @@ export const verification: Record<string, Verification> = {
   "ok": true
  },
  "kun-wanderer-nebelmeer": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur-bermuda": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur-eiffelturm-groesse": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur-est-burj-hoehe": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur-faultier-schwimmen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur-hoechstes-gebaeude": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur-open-aelteste-stadt-deutschland": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur-schnecke-zaehne": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur-tauben-post": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur-tf-bananen-radioaktiv": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur-tf-honig-verdirbt": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur-tf-riesenkuerbis-tonne": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur-tf-strauss-kopf": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur-tiefster-punkt": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log-est-sekunden-tag": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log-fibonacci": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log-null-erfindung": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log-open-pythagoras": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log-pi": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log-primzahl-kleinste": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log-quadratzahl": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log-roemisch-m": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log-roemisch-mmxxv": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log-sechseck": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log-sudoku": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log-tf-null-gerade": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log-unendlich-symbol": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log-winkelsumme": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log-wuerfel-gegenueber": {
   "checkedAt": "2026-11-28",
   "ok": true
  },

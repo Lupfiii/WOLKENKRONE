@@ -1,4 +1,4 @@
-import { choice, estimate, open, truefalse } from '../schema.js';
+import { choice, open, truefalse } from '../schema.js';
 
 export default [
   choice('myt-zeus', 'mythologie', 1, 'Wer ist der Göttervater der griechischen Mythologie?', ['Zeus', 'Poseidon', 'Hades', 'Apollon'], 'Zeus herrscht vom Olymp aus und schleudert Blitze.', 'de:Zeus', ['Olymp']),

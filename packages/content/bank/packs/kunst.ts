@@ -1,4 +1,4 @@
-import { choice, estimate, open, truefalse } from '../schema.js';
+import { choice, open, truefalse } from '../schema.js';
 
 export default [
   choice('kun-mona-lisa', 'kunst', 1, 'Wer malte die „Mona Lisa“?', ['Leonardo da Vinci', 'Michelangelo', 'Raffael', 'Botticelli'], 'Das Gemälde hängt heute im Louvre in Paris.', 'de:Mona_Lisa', ['Leonardo']),
