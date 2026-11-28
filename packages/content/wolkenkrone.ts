@@ -1,6 +1,7 @@
 // Mitgelieferte Show-Vorlagen. Inhalte sind Vorschläge und in der Regie (Show-Editor / JSON-Import) änderbar.
 // Live-Challenges benötigen einfache Requisiten; die Spielleitung bestätigt dort den Sieger.
 import { defaultRules, defaultScenery, type Island, type JokerDef, type Project, type Trial } from '../contracts/index.js';
+import { buildSternenfahrt } from './shows/sternenfahrt.js';
 
 export const defaultJokers: JokerDef[] = [
   { id: 'time', name: 'Zeitkristall', description: `+30 Sekunden für die laufende Runde.`, count: 1 },
@@ -289,4 +290,7 @@ export const testShow: Project = {
   scenery: { ...defaultScenery },
 };
 
-export const templates: Project[] = [wolkenkrone, kurzshow, testShow];
+/** Beispielshow im deklarativen Knotenformat (siehe packages/content/shows/sternenfahrt.ts). */
+export const sternenfahrt: Project = buildSternenfahrt(defaultJokers);
+
+export const templates: Project[] = [wolkenkrone, kurzshow, sternenfahrt, testShow];

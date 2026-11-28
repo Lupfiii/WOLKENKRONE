@@ -13,6 +13,7 @@ import { initialRoom, rememberRoom, useAuthUser } from '../shared/hooks.js';
 import { Control } from './Control.js';
 import { QuestionManager } from './QuestionManager.js';
 import { IslandCreator } from './IslandCreator.js';
+import { FlowEditor } from './FlowEditor.js';
 import './admin.css';
 
 const ROOM_KEY = 'wk-admin-room';
@@ -83,7 +84,7 @@ function AdminGate({ user }: { user: User }) {
   return <Studio user={user} onOpen={open} />;
 }
 
-const STUDIO_TABS = [['shows', 'Shows & Räume', 'crown'], ['welten', 'Insel-Studio', 'map'], ['fragen', 'Fragenmanager', 'scroll']] as const;
+const STUDIO_TABS = [['shows', 'Shows & Räume', 'crown'], ['welten', 'Insel-Studio', 'map'], ['ablauf', 'Ablauf-Editor', 'quest'], ['fragen', 'Fragenmanager', 'scroll']] as const;
 type StudioTab = (typeof STUDIO_TABS)[number][0];
 const tabFromHash = (): StudioTab => (STUDIO_TABS.find(([id]) => `#${id}` === location.hash)?.[0] ?? 'shows');
 
@@ -98,6 +99,7 @@ function Studio({ user, onOpen }: { user: User; onOpen: (code: string) => void }
         <Icon name={icon} size={18} />{label}</button>)}
     </nav>
     {tab === 'fragen' ? <main className="admin-home"><QuestionManager user={user} /></main>
+      : tab === 'ablauf' ? <main className="admin-home admin-home--wide"><FlowEditor user={user} /></main>
       : tab === 'welten' ? <main className="admin-home admin-home--wide"><IslandCreator user={user} /></main>
       : <Lobbies user={user} onOpen={onOpen} />}
   </>;
@@ -154,7 +156,7 @@ function Lobbies({ user, onOpen }: { user: User; onOpen: (code: string) => void 
     <div className="admin-home__grid">
       <Panel variant="header" title="Neue Show anlegen" icon="crown">
         <div className="admin-templates">
-          {[...templates, ...custom].map(project => <article key={project.id} className="admin-template">
+          {[...templates, ...custom].map((project, index) => <article key={`${index}-${project.id}`} className="admin-template">
             <div>
               <h3>{project.name}</h3>
               <p className="wk-muted">{project.tagline ?? ''}</p>

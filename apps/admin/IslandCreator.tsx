@@ -20,7 +20,7 @@ import { Button, Check, Field, Icon, Panel, Select, TextArea, TextInput, cx, use
 import { useHistory } from './history.js';
 import { readUsed, useHostQuestions } from './questions.js';
 
-const DRAFT_KEY = (uid: string) => `wk-creator-draft:${uid}`;
+export const DRAFT_KEY = (uid: string) => `wk-creator-draft:${uid}`;
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 const slug = (text: string) => text.toLocaleLowerCase('de').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'eintrag';
 const uniqueId = (base: string, taken: string[]) => { let id = slug(base), n = 2; while (taken.includes(id)) id = `${slug(base).slice(0, 44)}-${n++}`; return id; };
@@ -320,7 +320,7 @@ function IslandInspector({ island, index, total, taken, onChange, onRemove, onDu
   </Panel>;
 }
 
-function TrialEditor({ trial, onChange }: { trial: Trial; onChange: (trial: Trial) => void }) {
+export function TrialEditor({ trial, onChange }: { trial: Trial; onChange: (trial: Trial) => void }) {
   const qid = () => `eigene-${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
   const changeKind = (kind: TrialKind) => onChange(placeholderTrial(kind, trial.id, trial.title, trial.intro, DEFAULT_TIME_SEC[kind]));
   return <div className="creator__trial-body">
