@@ -2,7 +2,7 @@
 
 Lebendes Statusdokument. **Nach jedem Entwicklungsabschnitt aktualisieren.** Eine neue Session beginnt hier, liest dann `PROGRESS.md` (Übergabe/Historie), `MASTERPLAN.md` (Architektur/Beschlüsse) und `KNOWN_ISSUES.md`.
 
-Stand: 28.11.2026 · Branch `claude/wonderful-allen-hu4qtw` = `main` (Fast-Forward) · Live: https://lupfiii.github.io/WOLKENKRONE/
+Stand: 28.11.2026 (später Abend) · Branch `claude/wonderful-allen-hu4qtw` = `main` (Fast-Forward) · Live: https://lupfiii.github.io/WOLKENKRONE/
 
 ## Arbeitsweise bei Unterbrechung
 
@@ -24,10 +24,10 @@ Stand: 28.11.2026 · Branch `claude/wonderful-allen-hu4qtw` = `main` (Fast-Forwa
 | 5 Creator Engine (Node-Editor) | 🔴 offen | Datengetriebene Shows per Zod-Schema existieren (3 Vorlagen); Node-Editor fehlt. |
 | 6 Team Customization | 🟡 | **Neu:** 47 Wappensymbole (lizenzierter Cinder-UI-Atlas) × 4 Schildformen (Raute, Wappenschild, Medaillon, Sechseck) = 188 Kombinationen, Zweitfarbe (Verlauf), Motto (Teamvorstellung TV), Team-Designer mit Live-Vorschau, Symbolsuche und Farbprüfung (Kontrast ≥ 3 : 1 zum TV-Hintergrund, Lab-Abstand ≥ 25 zwischen Teams). Wappen überall einheitlich (TV, Smartphone, Regie). Offen: ≥ 100 *eigene* Symbole (neue Grafiken nötig), Banner/Rahmen/Siegeseffekt/Team-Sound. |
 | 7 Cinematics | 🟡 | Intro, Teamvorstellung, Karte, Arena, Eroberung, Belohnung, Finalfreischaltung, Krönung, Abspann. Offen: Timeline-System, Regiekontrolle (Überspringen/Wiederholen). |
-| 8 Content Engine | 🔴 offen | 7 Reiche, ~70 Fragen in 5 Typen (Quiz, Buzzer, Schätzen, Live, Mehrheitsfrage). Fragenmanager/Datenbank fehlt. |
+| 8 Content Engine | 🟡 Kern ✅ | **Fragendatenbank** `packages/content/bank`: Schema v1 (20 Kategorien, 5 Stufen, Typen Auswahl/Wahr-Falsch/Schätzen/Offen), **426 Fragen, alle automatisch quellgeprüft** (`npm run content:verify`: Wikipedia-Wikitext, Prüfbegriffe, Datum), Auswahl ohne Wiederholung/Dubletten mit Themenmischung + Seed + kontrolliertem Ende, Umwandlung in Prüfungen (Antworten gemischt), JSON/CSV-Import/-Export, Spezifikation `docs/QUESTION_FORMAT.md`. **Fragenmanager** (Regie → Tab „Fragenmanager“): Suche, Filter, Testmodus, Editor mit Live-Validierung (deutsch), eigene Fragen/Fassungen in Firebase (`hosts/{uid}/questions`, Regel + Test), Archivieren, Duplizieren, Dubletten, Import-Bericht. **Show-Editor:** „Fragen aus der Datenbank ziehen“ (Schwierigkeitskurve, Themen, Wiederholungsschutz über Abende). Offen: weitere Fragetypen (Mehrfachauswahl, Reihenfolge, Bild/Audio), Ausbau Richtung 1.000 Fragen. |
 | 9 Multiplayer/Sicherheit | ✅ Basis | Host-autoritativ, atomare Multi-Path-Writes, Revisionsregel, einmalige Befehls-IDs, Regeln-getestet, Reconnect. |
 | 10 Assets | 🟡 | Pipeline + Manifest; Registry als Code-Module, keine zentrale Asset-Registry-Datei. |
-| 11 QA | ✅ fortlaufend | Lint, Typen, 20 Unit-, 9 Regeltests, E2E (TV + Regie + 4 Spieler + Nachzüglerin). |
+| 11 QA | ✅ fortlaufend | Lint, Typen, 27 Unit-, 10 Regeltests, E2E (TV + Regie + 4 Spieler + Nachzüglerin). |
 | 12 Deployment | ✅ | GitHub Actions → Pages, grün. Firebase: Auth ✅, DB ✅, Regeln (ältere Fassung) ✅. |
 
 ## Als Nächstes (Reihenfolge laut Direktive §17, an Abhängigkeiten angepasst)
@@ -37,7 +37,7 @@ Stand: 28.11.2026 · Branch `claude/wonderful-allen-hu4qtw` = `main` (Fast-Forwa
 3. Joker-Animation auf dem Smartphone, Punkte-Hochzählen (TV-Joker-Inszenierung erledigt).
 4. Team-Customization Rest: eigene Symbolgrafiken (≥ 100), Banner, Siegeseffekt.
 5. **Island Creator** + Generator mit Seeds, darauf **Node-Editor**.
-6. **Content Engine** mit Fragenmanager und geprüften Fragenpaketen (Quellen je Frage).
+6. (Kern erledigt) Content Engine: weitere Pakete und Fragetypen.
 7. Cinematic-Timeline mit Regiekontrolle.
 
 ## Letzte Änderungen

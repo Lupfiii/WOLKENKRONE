@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { projectSchema, trialSchema } from '../../packages/contracts/index.js';
 import {
-  bank, bankIssues, exportFile, nearDuplicates, parseImport, selectQuestions, toBuzzer, toEstimate, toQuiz, verification, type BankQuestion,
+  bank, bankIssues, exportFile, fromCsv, toCsv, validateQuestions, nearDuplicates, parseImport, selectQuestions, toBuzzer, toEstimate, toQuiz, verification, type BankQuestion,
 } from '../../packages/content/bank/index.js';
 import { testShow } from '../../packages/content/wolkenkrone.js';
 
@@ -69,4 +69,35 @@ test('Import/Export: Rundreise gleichwertig, fehlerhafte Dateien werden sicher a
   const mixed = parseImport(JSON.stringify([sample[0], { ...sample[1], difficulty: 9 }, { id: 'x' }, sample[0], { ...sample[2], prompt: '<script>alert(1)</script> Was ist das?' }]));
   assert.equal(mixed.questions.length, 2, 'gültig: erste Frage und die (als Text behandelte) Skript-Frage');
   assert.equal(mixed.issues.length, 3);
+});
+
+test('CSV: Rundreise aller Fragetypen gleichwertig, Anführungszeichen und Semikolons im Text', () => {
+  const sample = [...['choice', 'truefalse', 'estimate', 'open'].flatMap(type => bank.filter(question => question.type === type).slice(0, 5))];
+  const tricky = { ...sample[0], id: 'csv-sonderzeichen', prompt: 'Frage mit „Zitat“; Semikolon, "Anführung" und\nZeilenumbruch?' } as BankQuestion;
+  const back = validateQuestions(fromCsv(toCsv([...sample, tricky])));
+  assert.deepEqual(back.issues, []);
+  assert.deepEqual(back.questions, [...sample, tricky]);
+  const commas = 'id,category,difficulty,type,prompt,options,answer,unit,min,max,accepted,explanation,source_title,source_url,check,asOf,status\n'
+    + 'csv-komma,geografie,1,truefalse,Ist Berlin die Hauptstadt Deutschlands?,,wahr,,,,,Seit 1990 ist Berlin Hauptstadt.,Berlin,https://de.wikipedia.org/wiki/Berlin,Hauptstadt,,active';
+  const parsed = validateQuestions(fromCsv(commas));
+  assert.deepEqual(parsed.issues, []);
+  assert.equal(parsed.questions[0].type === 'truefalse' && parsed.questions[0].answer, true);
+});
+
+test('Show aus der Datenbank befüllen: gültig, ohne Wiederholung, Schwierigkeitskurve, Engpass gemeldet', async () => {
+  const { fillProject, difficultyFor } = await import('../../packages/content/bank/index.js');
+  const { wolkenkrone } = await import('../../packages/content/wolkenkrone.js');
+  const result = fillProject(wolkenkrone, bank, verification, { seed: 11 });
+  assert(projectSchema.safeParse(result.project).success, 'befüllte Show ist gültig');
+  assert(result.filled > 20);
+  assert.equal(new Set(result.used).size, result.used.length, 'jede Frage höchstens einmal');
+  const again = fillProject(wolkenkrone, bank, verification, { seed: 12, usedIds: result.used });
+  assert(again.used.every(id => !result.used.includes(id)), 'Wiederholungsschutz über Abende');
+  assert.deepEqual(difficultyFor(0, 7), [1, 2]);
+  assert.deepEqual(difficultyFor(6, 7), [3, 5]);
+  const firstIsland = result.used.slice(0, 3).map(id => bank.find(question => question.id === id)!.difficulty);
+  assert(firstIsland.every(level => level <= 2), 'Einstieg leicht');
+  const narrow = fillProject(wolkenkrone, bank, verification, { seed: 1, categories: ['logik'] });
+  assert(narrow.shortages.length > 0, 'zu kleiner Themenpool wird gemeldet');
+  assert(projectSchema.safeParse(narrow.project).success);
 });

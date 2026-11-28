@@ -6,6 +6,8 @@ import { verification } from './verification.js';
 export * from './schema.js';
 export * from './select.js';
 export * from './convert.js';
+export * from './csv.js';
+export * from './fill.js';
 export { verification };
 
 export interface BankIssue { id: string; message: string }

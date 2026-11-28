@@ -5,6 +5,7 @@ Format: neueste Einträge oben. Versionen folgen `package.json`.
 ## 2.0.0 – fortlaufend (27.–28.11.2026)
 
 ### 28.11.2026
+- **Fragendatenbank** mit 426 automatisch quellgeprüften Fragen in 20 Kategorien, **Fragenmanager** (Suche, Filter, Editor, Testmodus, Import/Export JSON/CSV, Dubletten) und Befüllen von Shows aus der Datenbank. Neue Regel `hosts/{uid}/questions`.
 - **Team-Gestaltung:** 47 Symbole × 4 Schildformen, Zweitfarbe, Motto, Live-Vorschau, Farbprüfung. Fix: Show-Editor verlor ungespeicherte Änderungen bei jedem Spielstand-Update.
 - **Joker-Inszenierung** auf dem TV: eigene Farbe, Effektebene, Partikel und Klangfolge je Joker, Effekttext aus der Joker-Definition.
 - **Audio:** Rückmeldetöne auf Smartphones (abschaltbar), Doppelauslöse-Schutz und Stimmenlimit im TV, Ticks in der kritischen Zeitphase, Beitrittsklang. Regie-Hauptaktion als feste Leiste.

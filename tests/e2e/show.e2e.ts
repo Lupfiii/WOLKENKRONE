@@ -78,6 +78,19 @@ try {
   await admin.getByRole('button', { name: 'Konto anlegen' }).click();
   await admin.getByText('Noch keine Regierechte').waitFor();
   await admin.getByRole('button', { name: 'Im Emulator freischalten' }).click();
+  // Fragenmanager: suchen, Testmodus, eigene Fassung speichern (Firebase-Regel hosts/{uid}/questions).
+  await admin.getByRole('button', { name: 'Fragenmanager' }).click();
+  await admin.getByLabel('Fragen durchsuchen').fill('Australiens');
+  await admin.getByRole('button', { name: /Wie heißt die Hauptstadt Australiens/ }).click();
+  await admin.locator('.qm__option', { hasText: 'Canberra' }).click();
+  await admin.locator('.qm__option.is-correct', { hasText: 'Canberra' }).waitFor();
+  await admin.getByRole('button', { name: 'Eigene Fassung bearbeiten' }).click();
+  await admin.getByLabel('Erklärung bei der Auflösung').fill('Canberra ist seit 1913 als Hauptstadt geplant worden – Testfassung aus dem E2E-Lauf.');
+  await admin.getByRole('button', { name: 'Speichern', exact: true }).click();
+  await admin.getByText('Gespeichert.').waitFor();
+  await admin.locator('.qm__row', { hasText: 'Wie heißt die Hauptstadt Australiens' }).getByText('Eigene Fassung').waitFor();
+  log('Fragenmanager: Suche, Testmodus, eigene Fassung gespeichert');
+  await admin.getByRole('button', { name: 'Shows & Räume' }).click();
   await admin.locator('.admin-template', { hasText: 'Testshow' }).getByRole('button', { name: 'Raum anlegen' }).click();
   const code = (await admin.locator('.desk-top .admin-code').textContent({ timeout: 15_000 }))!.trim();
   assert.match(code, /^[A-HJ-NP-Z2-9]{6}$/);

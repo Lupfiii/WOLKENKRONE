@@ -7,10 +7,11 @@ import { templates } from '../../packages/content/wolkenkrone.js';
 import { HostRuntime } from '../../packages/net/host.js';
 import { explainError, firebase, grantEmulatorAdmin, isEmulator, logout, registerAdmin, resetPassword, rulesLookUnpublished, signInAdmin } from '../../packages/net/firebase.js';
 import { isRoomCode, paths } from '../../packages/net/paths.js';
-import { Button, Field, Icon, Panel, TextArea, TextInput, useUi } from '../../packages/ui/index.js';
+import { Button, Field, Icon, Panel, TextArea, TextInput, cx, useUi } from '../../packages/ui/index.js';
 import { Loading, RulesHint } from '../shared/components.js';
 import { initialRoom, rememberRoom, useAuthUser } from '../shared/hooks.js';
 import { Control } from './Control.js';
+import { QuestionManager } from './QuestionManager.js';
 import './admin.css';
 
 const ROOM_KEY = 'wk-admin-room';
@@ -78,7 +79,25 @@ function AdminGate({ user }: { user: User }) {
     </div>
   </Panel></main>;
   if (code) return <Control code={code} user={user} onExit={() => open(null)} />;
-  return <Lobbies user={user} onOpen={open} />;
+  return <Studio user={user} onOpen={open} />;
+}
+
+const STUDIO_TABS = [['shows', 'Shows & Räume', 'crown'], ['fragen', 'Fragenmanager', 'scroll']] as const;
+type StudioTab = (typeof STUDIO_TABS)[number][0];
+const tabFromHash = (): StudioTab => (STUDIO_TABS.find(([id]) => `#${id}` === location.hash)?.[0] ?? 'shows');
+
+/** NEXUS STUDIO: Startbereich der Regie mit Shows/Räumen und Werkzeugen. */
+function Studio({ user, onOpen }: { user: User; onOpen: (code: string) => void }) {
+  const [tab, setTab] = useState<StudioTab>(tabFromHash);
+  useEffect(() => { const sync = () => setTab(tabFromHash()); window.addEventListener('hashchange', sync); return () => window.removeEventListener('hashchange', sync); }, []);
+  const go = (next: StudioTab) => { history.replaceState(null, '', next === 'shows' ? location.pathname + location.search : `#${next}`); setTab(next); };
+  return <>
+    <nav className="studio-tabs" aria-label="Bereiche">
+      {STUDIO_TABS.map(([id, label, icon]) => <button key={id} type="button" className={cx('studio-tab', tab === id && 'is-active')} aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}>
+        <Icon name={icon} size={18} />{label}</button>)}
+    </nav>
+    {tab === 'fragen' ? <main className="admin-home"><QuestionManager user={user} /></main> : <Lobbies user={user} onOpen={onOpen} />}
+  </>;
 }
 
 function Lobbies({ user, onOpen }: { user: User; onOpen: (code: string) => void }) {

@@ -7,7 +7,9 @@ import type { DispatchResult, HostRuntime } from '../../packages/net/host.js';
 import { explainError, firebase } from '../../packages/net/firebase.js';
 import { paths } from '../../packages/net/paths.js';
 import { Button, Check, Field, Icon, Panel, Select, TeamCrest, TextInput, cx, useUi, type Style } from '../../packages/ui/index.js';
+import { CATEGORIES, fillProject, verification, type CategoryId } from '../../packages/content/bank/index.js';
 import { colorIssues } from '../shared/colors.js';
+import { forgetUsed, readUsed, rememberUsed, useHostQuestions } from './questions.js';
 import { jokerIcon, jokerWhen } from '../shared/labels.js';
 import { useLog } from './useHost.js';
 
@@ -196,9 +198,10 @@ export function ShowEditor({ state, runtime, act }: { state: GameState; runtime:
   const changed = JSON.stringify(draft) !== projectJson;
   const lobby = state.phase === 'LOBBY';
   const team = (id: TeamId, patch: Partial<Project['teams'][number]>) => setDraft({ ...draft, teams: draft.teams.map(item => item.id === id ? { ...item, ...patch } : item) });
+  const [bankUsed, setBankUsed] = useState<string[]>([]);
   const apply = async () => {
     if (!await confirm({ title: 'Änderungen übernehmen?', body: lobby ? 'Die Lobby wird mit der geänderten Vorlage neu aufgesetzt. Spieler bleiben verbunden.' : 'Achtung: Die laufende Show wird beendet und mit der geänderten Vorlage neu gestartet.', confirm: 'Übernehmen', danger: !lobby })) return;
-    await act(() => runtime.newShow(draft), 'Vorlage übernommen.');
+    if (await act(() => runtime.newShow(draft), 'Vorlage übernommen.') && bankUsed.length) { rememberUsed(runtime.uid, bankUsed); setBankUsed([]); }
   };
   const save = async () => {
     try {
@@ -218,6 +221,7 @@ export function ShowEditor({ state, runtime, act }: { state: GameState; runtime:
       <Field label="Showname"><TextInput value={draft.name} maxLength={48} onChange={event => setDraft({ ...draft, name: event.target.value })} /></Field>
       <div className="desk-editor__teams">{draft.teams.map(item => <TeamDesigner key={item.id} item={item} onChange={patch => team(item.id, patch)} />)}</div>
       {colorIssues(draft.teams).map(issue => <p key={issue.message} className="desk-warn" role="status"><Icon name="info" size={16} /> {issue.message}</p>)}
+      <BankFiller uid={runtime.uid} draft={draft} onFill={(project, used) => { setDraft(project); setBankUsed(used); }} />
       <div className="desk-editor__rules">
         <Check label="Vorzeitige Eroberung bei sicherer Mehrheit" checked={draft.rules.earlyCapture} onChange={event => setDraft({ ...draft, rules: { ...draft.rules, earlyCapture: event.target.checked } })} />
         <Check label="Spätbeitritt erlauben" checked={draft.rules.lateJoin} onChange={event => setDraft({ ...draft, rules: { ...draft.rules, lateJoin: event.target.checked } })} />
@@ -236,6 +240,38 @@ export function ShowEditor({ state, runtime, act }: { state: GameState; runtime:
       </div>
     </details>
   </Panel>;
+}
+
+/** Prüfungen der Show aus der Fragendatenbank befüllen (Themen, eigene Fragen, Wiederholungsschutz). */
+function BankFiller({ uid, draft, onFill }: { uid: string; draft: Project; onFill: (project: Project, used: string[]) => void }) {
+  const { toast } = useUi();
+  const { entries } = useHostQuestions(uid);
+  const [topics, setTopics] = useState<CategoryId[]>([]);
+  const [own, setOwn] = useState(false);
+  const [report, setReport] = useState<string[]>([]);
+  const fill = () => {
+    const active = entries.filter(entry => entry.question.status === 'active' && (own || entry.verified));
+    const result = fillProject(draft, active.map(entry => entry.question), verification, {
+      categories: topics.length ? topics : undefined, includeUnverified: own, usedIds: readUsed(uid), seed: Date.now() & 0x7fffffff,
+    });
+    onFill(result.project, result.used);
+    setReport(result.shortages);
+    toast(`${result.filled} Fragen eingesetzt – mit „Übernehmen“ aktivieren.`, 'ok');
+  };
+  const toggle = (id: CategoryId) => setTopics(topics.includes(id) ? topics.filter(item => item !== id) : [...topics, id]);
+  return <details className="bank-filler">
+    <summary><Icon name="scroll" size={16} /> Fragen aus der Datenbank ziehen ({entries.filter(entry => entry.verified && entry.question.status === 'active').length} geprüfte verfügbar)</summary>
+    <p className="wk-muted">Ersetzt die Fragen aller Quiz-, Schätz- und Buzzer-Prüfungen. Schwierigkeit steigt über die Reise; bereits gespielte Fragen werden übersprungen.</p>
+    <div className="bank-filler__topics" role="group" aria-label="Themen (leer = alle)">
+      {(Object.keys(CATEGORIES) as CategoryId[]).map(id => <button key={id} type="button" className={cx('bank-filler__topic', topics.includes(id) && 'is-active')} aria-pressed={topics.includes(id)} onClick={() => toggle(id)}>{CATEGORIES[id]}</button>)}
+    </div>
+    <Check label="Auch eigene (nicht automatisch geprüfte) Fragen verwenden" checked={own} onChange={event => setOwn(event.target.checked)} />
+    <div className="admin-row">
+      <Button variant="ember" icon="refresh" onClick={fill}>Fragen neu ziehen</Button>
+      <Button variant="ghost" onClick={() => { forgetUsed(uid); toast('Wiederholungsschutz zurückgesetzt.', 'ok'); }}>Gespielte Fragen vergessen ({readUsed(uid).length})</Button>
+    </div>
+    {report.map(line => <p key={line} className="desk-warn"><Icon name="info" size={16} /> {line}</p>)}
+  </details>;
 }
 
 export function SceneDesk({ state, runtime, act, busy }: { state: GameState; runtime: HostRuntime; act: Act; busy: boolean }) {

@@ -84,6 +84,17 @@ test('Startprüfung: /ping ist öffentlich lesbar, aber nicht beschreibbar; sons
   await denied(db().ref(`rooms/${CODE}/public`).once('value'), 'Raum lesen ohne Anmeldung');
 });
 
+test('Eigene Fragen: nur die eigene Admin-UID, nur gültige IDs und begrenzte Größe', async () => {
+  await env.withSecurityRulesDisabled(async context => { await context.database().ref('admins/host-uid').set(true); });
+  const entry = { json: JSON.stringify({ id: 'eigene-frage' }), updatedAt: TS };
+  await allowed(db('host-uid').ref('hosts/host-uid/questions/eigene-frage').set(entry), 'Eigene Frage speichern');
+  await denied(db('random-user').ref('hosts/random-user/questions/eigene-frage').set(entry), 'Kein Admin');
+  await denied(db('host-uid').ref('hosts/other-admin/questions/eigene-frage').set(entry), 'Fremder Host');
+  await denied(db('host-uid').ref('hosts/host-uid/questions/Böse ID').set(entry), 'Ungültige ID');
+  await denied(db('host-uid').ref('hosts/host-uid/questions/zu-gross').set({ json: 'x'.repeat(9000), updatedAt: TS }), 'Zu groß');
+  await allowed(db('host-uid').ref('hosts/host-uid/questions/eigene-frage').remove(), 'Eigene Frage löschen');
+});
+
 test('Nur Admins legen Räume an; Raumanlage als ein atomarer Multi-Path-Write', async () => {
   await env.withSecurityRulesDisabled(async context => { await context.database().ref('admins/host-uid').set(true); });
   const state = lobby();

@@ -24,6 +24,11 @@
             ".validate": "($code.matches(/^[A-HJ-NP-Z2-9]{6}$/)) && (newData.isNumber())"
           }
         },
+        "questions": {
+          "$qid": {
+            ".validate": "($qid.matches(/^[a-z0-9][a-z0-9-]{2,63}$/)) && (newData.hasChildren(['json', 'updatedAt'])) && (newData.child('json').isString()) && (newData.child('json').val().length < 8000) && (newData.child('updatedAt').val() === now)"
+          }
+        },
         "$other": {
           ".validate": false
         }

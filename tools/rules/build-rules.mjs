@@ -52,6 +52,13 @@ const rules = {
           },
         },
         rooms: { $code: { '.validate': and(validCode, 'newData.isNumber()') } },
+        // Eigene Fragen der Spielleitung (Fragenmanager): JSON je Frage, Inhalt wird clientseitig per Schema geprüft.
+        questions: {
+          $qid: {
+            '.validate': and("$qid.matches(/^[a-z0-9][a-z0-9-]{2,63}$/)", "newData.hasChildren(['json', 'updatedAt'])",
+              "newData.child('json').isString()", "newData.child('json').val().length < 8000", "newData.child('updatedAt').val() === now"),
+          },
+        },
         $other: { '.validate': false },
       },
     },
