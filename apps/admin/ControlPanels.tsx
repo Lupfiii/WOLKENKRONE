@@ -198,6 +198,7 @@ export function ShowEditor({ state, runtime, act }: { state: GameState; runtime:
         <Field label="Gesamtgleichstand"><Select value={draft.rules.overallTie} onChange={event => setDraft({ ...draft, rules: { ...draft.rules, overallTie: event.target.value === 'draw' ? 'draw' : 'decider' } })}>
           <option value="decider">Entscheidungsprüfung</option><option value="draw">Geteilte Krone</option></Select></Field>
         <Field label="Countdown vor Fragen (s)"><TextInput inputMode="numeric" value={String(draft.rules.countdownSec)} onChange={event => setDraft({ ...draft, rules: { ...draft.rules, countdownSec: Math.max(0, Math.min(10, Number(event.target.value) || 0)) } })} /></Field>
+        <Field label="Höchstzahl Stechen (danach Regieentscheidung)"><TextInput inputMode="numeric" value={String(draft.rules.maxTiebreaks)} onChange={event => setDraft({ ...draft, rules: { ...draft.rules, maxTiebreaks: Math.max(0, Math.min(9, Number(event.target.value) || 0)) } })} /></Field>
       </div>
       <div className="admin-row">
         <Button variant="ember" disabled={!changed} onClick={() => void apply()}>Übernehmen{lobby ? '' : ' (Neustart)'}</Button>

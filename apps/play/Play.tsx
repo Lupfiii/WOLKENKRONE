@@ -166,7 +166,7 @@ function PhaseView(props: ControllerProps & { team: PublicTeam; now: number }) {
       const trial = state.trial;
       if (!trial) return null;
       return <Panel variant="header" title={state.phase === 'TIEBREAK' ? 'Gleichstand – Entscheidung!' : trial.title} icon={kindIcon[trial.kind]} className="play-card play-card--hero">
-        <p className="wk-eyebrow">{kindLabel[trial.kind]}{trial.isTiebreak ? ' · Entscheidung' : ` · Prüfung ${trial.index + 1} von ${trial.count}`}</p>
+        <p className="wk-eyebrow">{kindLabel[trial.kind]}{trial.isTiebreak ? ' · Entscheidung' : ` · Prüfung ${trial.index + 1} von ${trial.count}`}{state.stechen ? ` · Stechen ${state.stechen.round}/${state.stechen.max}` : ''}</p>
         <p className="wk-serif">{trial.intro || kindHowTo[trial.kind]}</p>
         {trial.goal && <p><strong>Ziel:</strong> {trial.goal}</p>}
         <TrialProgress state={state} />

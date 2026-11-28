@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { QRCodeSVG } from 'qrcode.react';
 import type { GameState, TeamId, Trial } from '../../packages/contracts/index.js';
-import { currentIsland, currentTrial, islandOutcome, nextAction, scores, toPublic } from '../../packages/core/index.js';
+import { currentIsland, currentTrial, islandOutcome, nextAction, scores, stechenInfo, tieOpen, toPublic } from '../../packages/core/index.js';
 import type { HostRuntime } from '../../packages/net/host.js';
 import { Button, Check, Icon, Panel, Pips, TeamCrest, cx, useUi, type Style } from '../../packages/ui/index.js';
 import { ConnectionBadge, ErrorScreen, Loading } from '../shared/components.js';
@@ -234,6 +234,19 @@ function cribAnswer(trial: Exclude<Trial, { kind: 'challenge' }>, qIndex: number
   }
 }
 
+/** Warum ein Stechen läuft, welche Runde, wie viele bleiben und welche Schlussregel greift. */
+function TiebreakStatus({ state }: { state: GameState }) {
+  const { round, max, left } = stechenInfo(state);
+  const what = state.tiebreak ? 'Gesamtgleichstand nach dem Finale' : 'Gleichstand der Prüfungssiege auf dieser Insel';
+  return <div className="desk-tiebreak" role="status">
+    <p><b>Stechen</b> · {what}</p>
+    <p className="wk-num">Gespielt: {round} von {max} · verbleibend: {left}</p>
+    <p className="wk-muted">{left > 0
+      ? 'Hauptaktion startet das nächste Stechen. Ist danach noch Gleichstand, ' + (left === 1 ? 'entscheidet die Spielleitung.' : 'folgt ein weiteres Stechen.')
+      : state.tiebreak ? 'Höchstzahl erreicht: Sieger per „Korrektur“ festlegen, dann „Sieger enthüllen“.' : 'Höchstzahl erreicht: Inselsieger unten festlegen.'}</p>
+  </div>;
+}
+
 function ResultControls({ state, runtime, act, busy, decide }: { state: GameState; runtime: HostRuntime; act: Act; busy: boolean; decide: (winner: TeamId | null) => void }) {
   const { confirm } = useUi();
   const outcome = islandOutcome(state);
@@ -247,8 +260,9 @@ function ResultControls({ state, runtime, act, busy, decide }: { state: GameStat
     <div className="admin-row">
       {state.project.teams.map(team => <Button key={team.id} size="s" teamColor={team.color} disabled={busy || last?.winner === team.id} onClick={() => decide(team.id)}>Korrektur: {team.name}</Button>)}
     </div>
-    {outcome.needsDecision && <div className="desk-decide">
-      <p className="desk-warn"><Icon name="info" size={16} /> Keine Mehrheit nach allen Prüfungen – Stechen (Hauptaktion) oder Inselsieger bestimmen:</p>
+    {tieOpen(state) && <TiebreakStatus state={state} />}
+    {!state.tiebreak && outcome.needsDecision && <div className="desk-decide">
+      <p className="desk-warn"><Icon name="info" size={16} /> {stechenInfo(state).left > 0 ? 'Keine Mehrheit nach allen Prüfungen – Stechen (Hauptaktion) oder Inselsieger bestimmen:' : 'Alle Stechen gespielt – bitte den Inselsieger bestimmen:'}</p>
       <div className="admin-row">{state.project.teams.map(team => <Button key={team.id} teamColor={team.color} disabled={busy}
         onClick={() => void confirm({ title: `${island.name} an ${team.name} vergeben?`, body: 'Die Insel wird ohne weitere Prüfung erobert (protokolliert).', confirm: 'Insel vergeben' })
           .then(ok => ok && act(() => runtime.dispatch({ type: 'island.decide', winner: team.id })))}>{team.name} erobert</Button>)}</div>

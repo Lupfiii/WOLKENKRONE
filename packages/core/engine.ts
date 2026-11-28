@@ -25,7 +25,7 @@ export function createGame(project: Project, roomCode: string, now: number): Gam
     schemaVersion: SCHEMA_VERSION, roomCode, rev: 0, createdAt: now, project,
     phase: 'LOBBY', paused: false, islandIndex: 0, trialIndex: 0, attempt: 1,
     results: {}, captures: {}, doubled: {}, adjustments: [], jokersUsed: {}, pendingJokers: [],
-    tiebreak: false, timer: { status: 'idle', remainingMs: 0, durationMs: 0 }, fx: [], audio: { ...defaultAudio }, lobbyLocked: false,
+    tiebreak: false, stechen: 0, timer: { status: 'idle', remainingMs: 0, durationMs: 0 }, fx: [], audio: { ...defaultAudio }, lobbyLocked: false,
   };
 }
 
@@ -166,11 +166,15 @@ export function nextAction(state: GameState): NextAction | null {
     }
     case 'CHALLENGE_RESULT': {
       const last = activeResults(state).at(-1);
-      if (state.tiebreak) return last?.winner ? { type: 'advance', label: 'Sieger enthüllen' } : { type: 'trial.replay', label: 'Entscheidung wiederholen' };
+      const { round, max, left } = stechenInfo(state);
+      if (state.tiebreak) {
+        if (last?.winner) return { type: 'advance', label: 'Sieger enthüllen' };
+        return left > 0 ? { type: 'trial.replay', label: `Stechen ${round + 1}/${max}: Entscheidung wiederholen`, hint: 'Gleichstand – alternativ den Sieger festlegen.' } : null;
+      }
       const outcome = islandOutcome(state);
       if (outcome.decided) return { type: 'advance', label: `${island.name} erobern` };
       if (outcome.moreTrials) return { type: 'advance', label: `Prüfung ${state.trialIndex + 2}: ${island.trials[state.trialIndex + 1]?.title ?? ''}`.trim() };
-      return { type: 'trial.replay', label: 'Stechen: Prüfung wiederholen', hint: 'Keine Mehrheit – alternativ Inselsieger festlegen.' };
+      return left > 0 ? { type: 'trial.replay', label: `Stechen ${round + 1}/${max}: Prüfung wiederholen`, hint: 'Keine Mehrheit – alternativ Inselsieger festlegen.' } : null;
     }
     case 'TERRITORY_CAPTURE': return { type: 'advance', label: 'Belohnung öffnen' };
     case 'REWARD':
@@ -181,6 +185,20 @@ export function nextAction(state: GameState): NextAction | null {
     case 'WINNER_REVEAL': return { type: 'advance', label: 'Show beenden' };
     case 'GAME_OVER': return null;
   }
+}
+
+/** Stand des Stechens: gespielte Runden, Obergrenze, verbleibende Runden. */
+export function stechenInfo(state: GameState) {
+  const max = state.project.rules.maxTiebreaks;
+  const round = state.stechen ?? 0;
+  return { round, max, left: Math.max(0, max - round) };
+}
+
+/** true, wenn nach Prüfungsende ein Gleichstand besteht, der ein Stechen oder eine Regieentscheidung verlangt. */
+export function tieOpen(state: GameState) {
+  if (state.phase !== 'CHALLENGE_RESULT') return false;
+  if (state.tiebreak) return !activeResults(state).at(-1)?.winner;
+  return islandOutcome(state).needsDecision;
 }
 
 function hasNextQuestion(state: GameState) {
@@ -326,7 +344,13 @@ export function apply(previous: GameState, command: Command, ctx: Ctx): GameStat
       if (state.phase !== 'CHALLENGE_RESULT' && state.phase !== 'CHALLENGE_ACTIVE') fail('PHASE', 'Wiederholen ist nur während oder nach einer Prüfung möglich.');
       if (state.phase === 'CHALLENGE_RESULT') {
         const last = activeResults(state).at(-1);
-        const extraRound = !state.tiebreak && !!last?.winner && islandOutcome(state).needsDecision;
+        const tie = tieOpen(state);
+        if (tie) {
+          // Stechen sind begrenzt: danach bleibt nur die Regieentscheidung – keine Endlosschleife.
+          if (stechenInfo(state).left <= 0) fail('TIEBREAK_LIMIT', `Höchstzahl von ${state.project.rules.maxTiebreaks} Stechen erreicht – jetzt entscheidet die Spielleitung.`);
+          state.stechen = (state.stechen ?? 0) + 1;
+        }
+        const extraRound = tie && !state.tiebreak && !!last?.winner;
         if (last && !extraRound) last.voided = true;
       }
       state.attempt++;
@@ -423,7 +447,7 @@ function advance(state: GameState, ctx: Ctx, fx: FxFn) {
     case 'INTRO': setPhase(state, 'TEAM_INTRO'); fx('teams'); return;
     case 'TEAM_INTRO': setPhase(state, 'WORLD_MAP'); fx('map'); return;
     case 'WORLD_MAP':
-      state.trialIndex = 0; state.attempt = 1;
+      state.trialIndex = 0; state.attempt = 1; state.stechen = 0;
       setPhase(state, 'ISLAND_INTRO'); fx('island', { islandId: currentIsland(state).id }); return;
     case 'ISLAND_INTRO': enterChallengeIntro(state, fx); return;
     case 'CHALLENGE_INTRO': startChallenge(state, ctx, fx); return;
@@ -460,7 +484,7 @@ function advance(state: GameState, ctx: Ctx, fx: FxFn) {
       }
       const top = leaders(state);
       if (top.length > 1 && state.project.rules.overallTie === 'decider') {
-        state.tiebreak = true; state.trialIndex = 0; state.attempt = 1; state.challenge = undefined;
+        state.tiebreak = true; state.trialIndex = 0; state.attempt = 1; state.stechen = 0; state.challenge = undefined;
         setPhase(state, 'TIEBREAK'); fx('tiebreak');
         return;
       }
@@ -605,6 +629,8 @@ function recordResult(state: GameState, winner: TeamId | null, decidedBy: TrialR
 
 function capture(state: GameState, winner: TeamId, fx: FxFn) {
   const island = currentIsland(state);
+  if (state.captures[island.id]) fail('CAPTURED', 'Diese Insel ist bereits erobert.');
+  state.stechen = 0;
   state.captures[island.id] = winner;
   state.challenge = undefined;
   state.timer = { status: 'idle', remainingMs: 0, durationMs: 0 };

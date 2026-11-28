@@ -1,0 +1,20 @@
+# CHANGELOG — WOLKENKRONE
+
+Format: neueste Einträge oben. Versionen folgen `package.json`.
+
+## 2.0.0 – fortlaufend (27.–28.11.2026)
+
+### 28.11.2026
+- **Stechen begrenzt** (Engine): `rules.maxTiebreaks` (Standard 3), Zähler je Insel/Gesamtentscheidung, danach Pflicht zur Regieentscheidung; keine Endlosschleife, keine doppelte Eroberung. Statusanzeige in Regie, TV und Smartphone; einstellbar im Show-Editor.
+- TV-Layouts für 3–4 Teams (Lobby, Teamvorstellung, Punkteleiste, Auflösung).
+- Statusdokumente `DEVELOPMENT_STATUS.md`, `CHANGELOG.md`, `KNOWN_ISSUES.md`.
+
+### 27.11.2026
+- Erstes GitHub-Pages-Deployment über GitHub Actions.
+- Prüfungstyp **Mehrheitsfrage** (`vote`).
+- Firebase-Startprüfung: Datenbankregion automatisch, Einrichtungsanleitung bei fehlender Datenbank bzw. unveröffentlichten Regeln; öffentlich lesbarer, leerer Knoten `/ping`.
+- Regie: Szenen-Einblendungen (Zwischenstand, Weltkarte, Logo), Spielstand als JSON sichern.
+- v2-Grundsystem: Firebase Realtime Database + Auth, host-autoritative Engine, TV/Regie/Controller, Asset-Pipeline, 3D-Höhepunkte, prozedurale Audio-Engine, Tests und CI (Details: `PROGRESS.md`).
+
+## 1.x
+- Prototyp mit lokalem Socket.IO-Server (abgelöst, Commit `0744110`).

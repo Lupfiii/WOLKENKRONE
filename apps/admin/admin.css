@@ -154,3 +154,5 @@ body { background:
 }
 .desk-scenes .wk-btn.is-active { color: var(--wk-ember-0); border-color: var(--wk-ember-2); background: linear-gradient(180deg, #7a1d08, #3a1408); }
 .desk-scenes p { margin: 8px 0 0; font-size: .82rem; }
+.desk-tiebreak { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--wk-ember-2); background: #ff8a2b14; }
+.desk-tiebreak p { margin: 2px 0; }

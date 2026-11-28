@@ -286,6 +286,63 @@ test('Gleichstand einer Prüfung: Wiederholung annulliert; ohne Mehrheit entsche
   assert.equal(state.captures.avalon, 'b');
 });
 
+test('Stechen ist begrenzt: wiederholte Gleichstände enden in einer Regieentscheidung, Punkte genau einmal', () => {
+  // Insel: alle drei Prüfungen unentschieden, danach jedes Stechen wieder unentschieden.
+  let state = createGame(kurzshow, 'WKRZNE', clock);
+  state = advance(advance(advance(advance(state)))); // ISLAND_INTRO Avalon
+  state = advance(state);
+  for (let trial = 0; trial < 3; trial++) {
+    state = run(advance(state), { type: 'trial.decide', winner: null });
+    if (trial < 2) state = advance(state);
+  }
+  assert.equal(islandOutcome(state).needsDecision, true);
+  for (let round = 1; round <= 3; round++) {
+    assert.match(nextAction(state)!.label, new RegExp(`Stechen ${round}/3`));
+    state = run(state, { type: 'trial.replay' });
+    assert.equal(state.stechen, round);
+    assert.equal(toPublic(state).stechen!.round, round);
+    state = run(advance(state), { type: 'trial.decide', winner: null });
+    assert.equal(islandOutcome(state).needsDecision, true, `Stechen ${round} erneut unentschieden`);
+  }
+  assert.equal(nextAction(state), null, 'Nach dem letzten Stechen keine automatische Fortsetzung');
+  throwsCode(() => run(state, { type: 'trial.replay' }), 'TIEBREAK_LIMIT');
+  throwsCode(() => advance(state), 'NEEDS_DECISION');
+  state = run(state, { type: 'island.decide', winner: 'a' });
+  throwsCode(() => run(state, { type: 'island.decide', winner: 'b' }), 'PHASE');
+  assert.equal(state.stechen, 0, 'Zähler beginnt je Insel neu');
+  state = advance(state); // REWARD
+  assert.deepEqual(scores(state), { a: 1, b: 0 }, 'Inselpunkte genau einmal');
+  // Ein erneutes Erobern derselben Insel ist ausgeschlossen (z. B. durch doppelte Host-Eingabe nach Undo-Wettlauf).
+  assert.equal(Object.keys(state.captures).length, 1);
+
+  // maxTiebreaks = 0: sofort Regieentscheidung.
+  let none = createGame({ ...kurzshow, rules: { ...kurzshow.rules, maxTiebreaks: 0 } }, 'WKRZNE', clock);
+  none = advance(advance(advance(advance(advance(none)))));
+  for (let trial = 0; trial < 3; trial++) { none = run(advance(none), { type: 'trial.decide', winner: null }); if (trial < 2) none = advance(none); }
+  assert.equal(nextAction(none), null);
+  throwsCode(() => run(none, { type: 'trial.replay' }), 'TIEBREAK_LIMIT');
+
+  // Gesamtentscheidung: Entscheidungsprüfung bleibt unentschieden bis zur Grenze, dann setzt die Regie den Sieger.
+  const project: Project = { ...kurzshow, rules: { ...kurzshow.rules, maxTiebreaks: 2 } };
+  let final = createGame(project, 'WKRZNE', clock);
+  final = advance(advance(advance(final)));
+  final = playIsland(final, 'a'); final = playIsland(final, 'a'); final = playIsland(final, 'b'); // 3 : 3
+  assert.equal(final.phase, 'TIEBREAK');
+  final = run(advance(advance(final)), { type: 'trial.decide', winner: null });
+  for (let round = 1; round <= 2; round++) {
+    final = run(final, { type: 'trial.replay' });
+    final = run(advance(final), { type: 'trial.decide', winner: null });
+  }
+  assert.equal(nextAction(final), null);
+  throwsCode(() => run(final, { type: 'trial.replay' }), 'TIEBREAK_LIMIT');
+  throwsCode(() => advance(final), 'TIE');
+  final = run(final, { type: 'trial.decide', winner: 'b' });
+  assert.equal(nextAction(final)!.label, 'Sieger enthüllen');
+  final = advance(final);
+  assert.equal(final.winner, 'b');
+  assert.deepEqual(scores(final), { a: 3, b: 3 }, 'Stechen vergibt keine Inselpunkte');
+});
+
 test('Joker: Fenster, Wirkung, Einmalverbrauch, Freigabe und Verfall', () => {
   let state = createGame(kurzshow, 'WKRZNE', clock);
   state = advance(advance(advance(advance(state)))); // ISLAND_INTRO Avalon

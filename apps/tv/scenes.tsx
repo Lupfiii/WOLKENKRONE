@@ -153,7 +153,7 @@ export function ArenaScene({ state, quality, settled }: SceneProps) {
       <h1 className="wk-display wk-gilded">Die Entscheidung</h1>
       <p className="tv-sub">Eine letzte Prüfung vergibt die Wolkenkrone.</p>
     </div> : <article className="tv-scroll" key={`${trial.id}-${trial.attempt}`}>
-      <p className="tv-eyebrow">{tiebreak ? 'Entscheidungsprüfung' : `${island?.name} · Prüfung ${trial.index + 1} von ${trial.count}`}{trial.attempt > 1 ? ` · Versuch ${trial.attempt}` : ''}</p>
+      <p className="tv-eyebrow">{tiebreak ? 'Entscheidungsprüfung' : `${island?.name} · Prüfung ${trial.index + 1} von ${trial.count}`}{state.stechen ? ` · Stechen ${state.stechen.round} von ${state.stechen.max}` : trial.attempt > 1 ? ` · Versuch ${trial.attempt}` : ''}</p>
       <div className="tv-scroll__kind"><Icon name={kindIcon[trial.kind]} size={64} /><span>{kindLabel[trial.kind]}</span></div>
       <h1 className="wk-display">{trial.title}</h1>
       <p className="tv-scroll__intro">{trial.intro || kindHowTo[trial.kind]}</p>

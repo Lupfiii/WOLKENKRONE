@@ -1,0 +1,45 @@
+# DEVELOPMENT_STATUS — WOLKENKRONE 2.0
+
+Lebendes Statusdokument. **Nach jedem Entwicklungsabschnitt aktualisieren.** Eine neue Session beginnt hier, liest dann `PROGRESS.md` (Übergabe/Historie), `MASTERPLAN.md` (Architektur/Beschlüsse) und `KNOWN_ISSUES.md`.
+
+Stand: 28.11.2026 · Branch `claude/wonderful-allen-hu4qtw` = `main` (Fast-Forward) · Live: https://lupfiii.github.io/WOLKENKRONE/
+
+## Arbeitsweise bei Unterbrechung
+
+1. `git status` / `git log --oneline -10` prüfen; nicht committete Änderungen zuerst testen und committen (nie verwerfen).
+2. Checks: `npm run lint`, `npm run check`, `npm test`, `npm run test:rules`, `npm run build`, `npm run test:e2e` (die beiden letzten Test-Skripte starten die Firebase-Emulatoren selbst).
+3. Push: `git push origin claude/wonderful-allen-hu4qtw`, danach Fast-Forward `git push origin claude/wonderful-allen-hu4qtw:main` → Workflow „CI & GitHub Pages“ deployt.
+4. Nächsten Punkt unten unter „Als Nächstes“ bearbeiten; danach diese Datei, `CHANGELOG.md` und ggf. `KNOWN_ISSUES.md` aktualisieren.
+
+## Stand je Phase der 2.0-Direktive (28.11.2026)
+
+| Phase | Stand | Details |
+|---|---|---|
+| 0 Wiederaufnahme | ✅ | Unterbrochene Arbeit (3–4-Team-Layouts) geprüft, committet (`0d243cc`), veröffentlicht. Statusdokumente angelegt. |
+| Stechen-System (Direktive §07) | ✅ | Engine-seitig begrenzt: `rules.maxTiebreaks` (Standard 3, 0–9), Zähler `state.stechen` je Insel/Gesamtentscheidung, danach nur Regieentscheidung (`TIEBREAK_LIMIT`); Insel kann nicht doppelt erobert werden; Anzeige auf TV, Smartphone, Regie (Grund, Runde, Rest, Schlussregel); Unit-Test mit wiederholten Gleichständen. |
+| 1 Audio Engine | 🟡 vorhanden, Ausbau offen | Busse (Musik/SFX), Kompressor, Hall, Stimmungen je Phase mit Crossfade, prozedurale Musik, Ducking, Event-Cues mit Fx-IDs (keine Doppelwiedergabe nach Reload). Offen: weitere Kanäle (Ambience/UI/Publikum), Prioritäten/Cooldowns explizit, Smartphone-Sounds, recherchierte CC0-Musik. |
+| 2 Animation/Game Feel | 🟡 | Szenen-Animationen, Partikel, 3D-Höhepunkte, Qualitätsprofile, Reduced Motion. Offen: Joker-spezifische Inszenierungen (je Joker eigene Effekte), hochzählende Punkte überall, Screen-Shake-Einstellung. |
+| 3 Host Command Center | 🟡 | Hauptaktion, Kontextsteuerung, Joker-Freigabe, Protokoll, Einblendungen, JSON-Sicherung, Toasts. Offen: globale Notification Engine mit Queue/Prioritäten/Historie, Joker-Ereigniskarten, feste Regie-Leiste. |
+| 4 Island Creator | 🔴 offen | Heute: Show-Editor (Teams, Regeln, JSON-Import/Export, Vorlagen). Visueller Editor/Generator fehlt. |
+| 5 Creator Engine (Node-Editor) | 🔴 offen | Datengetriebene Shows per Zod-Schema existieren (3 Vorlagen); Node-Editor fehlt. |
+| 6 Team Customization | 🔴 offen | 8 Wappen-Symbole, Farbe, Name. |
+| 7 Cinematics | 🟡 | Intro, Teamvorstellung, Karte, Arena, Eroberung, Belohnung, Finalfreischaltung, Krönung, Abspann. Offen: Timeline-System, Regiekontrolle (Überspringen/Wiederholen). |
+| 8 Content Engine | 🔴 offen | 7 Reiche, ~70 Fragen in 5 Typen (Quiz, Buzzer, Schätzen, Live, Mehrheitsfrage). Fragenmanager/Datenbank fehlt. |
+| 9 Multiplayer/Sicherheit | ✅ Basis | Host-autoritativ, atomare Multi-Path-Writes, Revisionsregel, einmalige Befehls-IDs, Regeln-getestet, Reconnect. |
+| 10 Assets | 🟡 | Pipeline + Manifest; Registry als Code-Module, keine zentrale Asset-Registry-Datei. |
+| 11 QA | ✅ fortlaufend | Lint, Typen, 15 Unit-, 9 Regeltests, E2E (TV + Regie + 4 Spieler + Nachzüglerin). |
+| 12 Deployment | ✅ | GitHub Actions → Pages, grün. Firebase: Auth ✅, DB ✅, Regeln (ältere Fassung) ✅. |
+
+## Als Nächstes (Reihenfolge laut Direktive §17, an Abhängigkeiten angepasst)
+
+1. **Host Notification Engine** (Queue, Prioritäten, Deduplizierung, Historie; Joker-/Verbindungs-/Timer-Ereignisse) + feste Regie-Leiste.
+2. **Audio-Ausbau** (Kanäle, Prioritäten/Cooldowns, Smartphone-Feedback-Sounds, Lizenz-recherchierte Assets).
+3. **Joker-Inszenierung** je Joker (TV + Smartphone), Punkte-Hochzählen.
+4. **Team-Customization** (große Symbolbibliothek, Sekundärfarbe, Motto, Kontrastprüfung).
+5. **Island Creator** + Generator mit Seeds, darauf **Node-Editor**.
+6. **Content Engine** mit Fragenmanager und geprüften Fragenpaketen (Quellen je Frage).
+7. Cinematic-Timeline mit Regiekontrolle.
+
+## Letzte Änderungen
+
+Siehe `CHANGELOG.md`.

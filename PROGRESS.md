@@ -1,6 +1,6 @@
 # PROGRESS — WOLKENKRONE
 
-Übergabedokument: Eine neue Agenten-Session soll hiermit nahtlos weiterarbeiten können. Neueste Einträge oben.
+Übergabedokument: Eine neue Agenten-Session soll hiermit nahtlos weiterarbeiten können. Neueste Einträge oben. **Aktueller Arbeitsstand und nächste Schritte: `DEVELOPMENT_STATUS.md`.**
 
 ## Stand 27.11.2026, Abend (Session „Master Development Directive“, Fortsetzung)
 

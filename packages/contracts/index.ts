@@ -88,10 +88,12 @@ export const rulesSchema = z.object({
   doubleOnFinal: z.boolean(),
   timeBonusSec: z.number().int().min(5).max(120),
   countdownSec: z.number().int().min(0).max(10),
+  /** Höchstzahl an Stechen je Insel bzw. Gesamtentscheidung; danach entscheidet die Spielleitung (0 = sofort). */
+  maxTiebreaks: z.number().int().min(0).max(9).default(3),
 });
 export type Rules = z.infer<typeof rulesSchema>;
 export const defaultRules: Rules = {
-  earlyCapture: true, overallTie: 'decider', lateJoin: true, jokerApproval: 'host', doubleOnFinal: false, timeBonusSec: 30, countdownSec: 3,
+  earlyCapture: true, overallTie: 'decider', lateJoin: true, jokerApproval: 'host', doubleOnFinal: false, timeBonusSec: 30, countdownSec: 3, maxTiebreaks: 3,
 };
 
 export const scenerySchema = z.object({
@@ -247,6 +249,8 @@ export const gameStateSchema = z.object({
   jokersUsed: teamRecord(z.object({ time: z.number().int().optional(), oracle: z.number().int().optional(), second: z.number().int().optional(), double: z.number().int().optional() })).default({}),
   pendingJokers: z.array(jokerRequestSchema).default([]),
   tiebreak: z.boolean(),
+  /** Bereits gespielte Stechen der aktuellen Insel bzw. Gesamtentscheidung (begrenzt durch rules.maxTiebreaks). */
+  stechen: z.number().int().nonnegative().default(0),
   challenge: challengeSchema.optional(),
   timer: timerSchema,
   winner: teamIdSchema.nullable().optional(),

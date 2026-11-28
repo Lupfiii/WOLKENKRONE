@@ -56,6 +56,8 @@ export interface PublicState {
   scenery: Scenery;
   lastResult?: { winner: TeamId | null; trialTitle: string };
   overlay?: 'standings' | 'map' | 'logo';
+  /** Laufendes Stechen (Runde von maximal max); nur gesetzt, wenn mindestens ein Stechen gespielt wurde. */
+  stechen?: { round: number; max: number };
 }
 
 const showTrialDetails = (phase: Phase) => ['ISLAND_INTRO', 'CHALLENGE_INTRO', 'CHALLENGE_ACTIVE', 'CHALLENGE_RESULT', 'TIEBREAK'].includes(phase);
@@ -163,6 +165,7 @@ export function toPublic(state: GameState): PublicState {
     scenery: project.scenery,
     ...(last ? { lastResult: { winner: last.winner, trialTitle: currentTrial(state).title } } : {}),
     ...(state.overlay ? { overlay: state.overlay } : {}),
+    ...((state.stechen ?? 0) > 0 ? { stechen: { round: state.stechen, max: state.project.rules.maxTiebreaks } } : {}),
   };
 }
 
