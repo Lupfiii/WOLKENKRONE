@@ -70,6 +70,94 @@ export const verification: Record<string, Verification> = {
   "checkedAt": "2026-11-28",
   "ok": true
  },
+ "agw2-ampel-reihenfolge": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw2-berlin-baer": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw2-bundesadler": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw2-bundesrat": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw2-est-einwohner-deutschland": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw2-eu-parlament": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw2-euro-einfuehrung": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw2-ezb": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw2-hymne-melodie": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw2-jahreszeiten-sommer": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw2-morsecode-sos": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw2-nobel-ort": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw2-notruf-europa": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw2-olympia-alle-4": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw2-open-hauptstadt-deutschland": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw2-papier-format": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw2-sternzeichen-anzahl": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw2-tf-bundespraesident-direkt": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw2-tf-schaltsekunde": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw2-un-generalsekretaer-sitz": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw2-wahlalter": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw2-wochentag-name-mittwoch": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "all-erste-frau-all": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -342,6 +430,102 @@ export const verification: Record<string, Verification> = {
   "checkedAt": "2026-11-28",
   "ok": true
  },
+ "bau2-alhambra": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau2-angkor": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau2-atomium": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau2-big-ben-stadt": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau2-brooklyn-bridge": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau2-burj-al-arab": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau2-christus-statue": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau2-elbphilharmonie": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau2-est-fernsehturm-hoehe": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau2-fernsehturm-berlin": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau2-hagia-sophia": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau2-holstentor": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau2-kreml": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau2-nord-ostsee-kanal": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau2-open-kolosseum-name": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau2-panamakanal": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau2-petra": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau2-sanssouci": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau2-suezkanal": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau2-tf-freiheitsstatue-kupfer": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau2-tf-pyramiden-sklaven": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau2-versailles": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau2-wartburg": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau2-zwinger": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "ess-currywurst-stadt": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -418,6 +602,98 @@ export const verification: Record<string, Verification> = {
   "checkedAt": "2026-11-28",
   "ok": true
  },
+ "ess2-baguette": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess2-bretzel": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess2-capsaicin": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess2-croissant-form": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess2-est-kaffee-tasse-wasser": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess2-falafel": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess2-kaffee-bohne": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess2-ketchup-zutat": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess2-kimchi": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess2-matcha": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess2-mozzarella-milch": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess2-open-pizza-stadt": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess2-paprika-ungarn": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess2-parmesan": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess2-pesto": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess2-ramen-herkunft": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess2-sauerkraut": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess2-scharf-messung": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess2-schnitzel-wien": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess2-teuerstes-gewuerz-pfeffer": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess2-tf-erdbeere-nuss": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess2-tf-weisse-schokolade-kakao": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess2-tiramisu": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "fes-adventskranz": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -479,6 +755,90 @@ export const verification: Record<string, Verification> = {
   "ok": true
  },
  "fes-weihnachtsbaum": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes2-bleigiessen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes2-chanukka": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes2-chinesisches-neujahr": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes2-christi-himmelfahrt": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes2-dia-de-muertos": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes2-heilige-drei-koenige": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes2-hochzeitstag-gold": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes2-maibaum": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes2-martinstag-datum": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes2-open-tag-vor-aschermittwoch": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes2-pfingsten": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes2-polterabend": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes2-ramadan": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes2-st-martin": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes2-st-patricks": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes2-sternsinger-cmb": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes2-tag-deutsche-einheit": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes2-tf-muttertag-usa": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes2-tf-orthodoxe-weihnachten": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes2-walpurgisnacht": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes2-zuckerfest": {
   "checkedAt": "2026-11-28",
   "ok": true
  },
@@ -1638,6 +1998,102 @@ export const verification: Record<string, Verification> = {
   "checkedAt": "2026-11-28",
   "ok": true
  },
+ "kun2-1984": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun2-abendmahl": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun2-alice": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun2-bauhaus-gruender": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun2-buddenbrooks": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun2-david-michelangelo": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun2-denker-rodin": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun2-est-mona-lisa-jahr": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun2-impressionismus-name": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun2-kleine-meerjungfrau": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun2-maedchen-perlenohrring": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun2-max-moritz": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun2-monet-seerosen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun2-open-harry-potter-erster": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun2-picasso-stil": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun2-poirot": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun2-raeuber-hotzenplotz": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun2-sherlock-holmes": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun2-sonnenblumen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun2-struwwelpeter": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun2-tf-mona-lisa-gestohlen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun2-tf-shakespeare-deutsch": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun2-verwandlung": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun2-warhol": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "kur-bermuda": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -1687,6 +2143,78 @@ export const verification: Record<string, Verification> = {
   "ok": true
  },
  "kur-tiefster-punkt": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur2-eiffelturm-farbe": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur2-est-lego-steine": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur2-fastfood-burger": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur2-flamingo-ein-bein": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur2-gummibaer": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur2-hoechste-stadt": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur2-kaffee-ziegen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur2-kopffuessler-tinte": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur2-kuerzester-krieg": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur2-laengster-name-ort": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur2-lego-herkunft": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur2-loch-ness": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur2-open-jenga": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur2-papierfalten": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur2-steiff": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur2-teddybaer-name": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur2-tf-ruelpsen-all": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur2-wombat-kot": {
   "checkedAt": "2026-11-28",
   "ok": true
  },
@@ -1747,6 +2275,94 @@ export const verification: Record<string, Verification> = {
   "ok": true
  },
  "log-wuerfel-gegenueber": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log2-binaer-10": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log2-dreieck-gleichseitig": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log2-dutzend": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log2-est-quersumme": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log2-est-sekunden-stunde": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log2-kgv-1-6": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log2-kreis-flaeche": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log2-pi-tag": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log2-primzahl-erkennen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log2-prozent-halb": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log2-rechter-winkel": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log2-roemisch-xiv": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log2-schaltjahr-regel": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log2-sechseck-winkel": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log2-stunden-woche": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log2-tf-null-durch": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log2-tf-quadrat-rechteck": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log2-turm-hanoi": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log2-wuerfel-flaechen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log2-wuerfel-kanten": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log2-wurzel-144": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log2-zahl-googol": {
   "checkedAt": "2026-11-28",
   "ok": true
  },
@@ -1999,6 +2615,106 @@ export const verification: Record<string, Verification> = {
   "ok": true
  },
  "myt-zeus": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt2-atlas": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt2-bifroest": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt2-goldenes-vlies": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt2-ikarus": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt2-kerberos": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt2-kriegsgott-roemisch": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt2-liebesgoettin": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt2-loki": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt2-loreley": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt2-nibelungen-held": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt2-odysseus-heimat": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt2-open-medusa-held": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt2-osiris": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt2-phoenix": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt2-ragnarok": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt2-ruebezahl": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt2-schmiedegott": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt2-sirenen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt2-sisyphos": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt2-sphinx": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt2-tf-pegasus-fluegel": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt2-tf-thor-sohn-odin": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt2-theseus-faden": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt2-unterwelt-griechisch": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt2-zyklop-name": {
   "checkedAt": "2026-11-28",
   "ok": true
  },
@@ -2318,6 +3034,106 @@ export const verification: Record<string, Verification> = {
   "checkedAt": "2026-11-28",
   "ok": true
  },
+ "spo2-basketball-nba-jordan": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo2-biathlon": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo2-boris-becker": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo2-bundesliga-start": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo2-champions-league-pokal": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo2-curling-stein": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo2-darts-hoechste": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo2-eishockey-puck": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo2-est-fussball-spielzeit": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo2-judo-gurt-hoechster": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo2-nowitzki": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo2-olympia-1972": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo2-olympia-2024": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo2-open-schnellster-mann": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo2-schach-start-weiss": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo2-super-bowl": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo2-tennis-null": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo2-tennis-steffi": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo2-tf-golf-mond": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo2-tf-volleyball-erfunden-usa": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo2-tour-de-france-bergtrikot": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo2-triathlon-reihenfolge": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo2-wm-2014-ort": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo2-wm-2014-torschuetze": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo2-wm-rekordtorschuetze": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "spr-akronym-laser": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -2383,6 +3199,90 @@ export const verification: Record<string, Verification> = {
   "ok": true
  },
  "spr-tf-zungenbrecher": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr2-akronym": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr2-alliteration": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr2-amtssprachen-schweiz": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr2-arabisch-richtung": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr2-brasilien-sprache": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr2-dialekt-moin": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr2-englisch-hund": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr2-faelle-deutsch": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr2-franzoesisch-danke": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr2-gruss-gott": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr2-ins-gras-beissen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr2-japanisch-schrift": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr2-katze-sack": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr2-kyrillisch": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr2-laengstes-wort": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr2-lautmalerei": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr2-open-gegenteil-synonym": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr2-spanisch-hallo": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr2-synonym": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr2-tf-angst-englisch": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr2-tf-ss-schweiz": {
   "checkedAt": "2026-11-28",
   "ok": true
  },

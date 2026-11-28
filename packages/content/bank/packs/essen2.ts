@@ -1,0 +1,28 @@
+import { choice, estimate, open, truefalse } from '../schema.js';
+
+// Erweiterung Essen & Trinken (Batch 2026-11-28).
+export default [
+  choice('ess2-croissant-form', 'essen', 2, 'Was bedeutet das französische Wort „Croissant“?', ['Halbmond', 'Butter', 'Blätterteig', 'Morgen'], 'Das Gebäck soll an die Mondsichel erinnern.', 'de:Croissant', ['Halbmond']),
+  choice('ess2-baguette', 'essen', 1, 'Aus welchem Land stammt das Baguette?', ['Frankreich', 'Italien', 'Belgien', 'Spanien'], 'Seit 2022 gehört das Handwerk des Baguettebackens zum immateriellen UNESCO-Kulturerbe.', 'de:Baguette', ['Frankreich']),
+  choice('ess2-kimchi', 'essen', 3, 'Aus welchem Land stammt Kimchi, fermentiertes Gemüse?', ['Korea', 'Japan', 'Vietnam', 'Thailand'], 'Meist wird Chinakohl mit Chili, Knoblauch und Ingwer vergoren.', 'de:Kimchi', ['Korea']),
+  choice('ess2-paprika-ungarn', 'essen', 2, 'Welches Gewürz ist Hauptbestandteil des ungarischen Gulaschs?', ['Paprika', 'Curry', 'Zimt', 'Kreuzkümmel'], 'Ungarn ist berühmt für seine Paprikasorten aus Szeged und Kalocsa.', 'de:Gulasch', ['Paprika']),
+  choice('ess2-pesto', 'essen', 2, 'Welches Kraut ist die Hauptzutat von Pesto alla genovese?', ['Basilikum', 'Petersilie', 'Rucola', 'Oregano'], 'Dazu kommen Pinienkerne, Knoblauch, Käse und Olivenöl.', 'de:Pesto', ['Basilikum']),
+  choice('ess2-tiramisu', 'essen', 3, 'Welcher Käse gehört in ein klassisches Tiramisu?', ['Mascarpone', 'Ricotta', 'Mozzarella', 'Parmesan'], 'Der Name bedeutet etwa „zieh mich hoch“ – wohl wegen des Kaffees.', 'de:Tiramisu', ['Mascarpone']),
+  choice('ess2-parmesan', 'essen', 4, 'Wie heißt der echte Parmesan mit geschützter Ursprungsbezeichnung?', ['Parmigiano Reggiano', 'Grana Padano', 'Pecorino Romano', 'Asiago'], 'Er reift mindestens zwölf Monate.', 'de:Parmigiano_Reggiano', ['Parmesan']),
+  choice('ess2-schnitzel-wien', 'essen', 2, 'Aus welchem Fleisch muss ein echtes „Wiener Schnitzel“ sein?', ['Kalbfleisch', 'Schweinefleisch', 'Putenfleisch', 'Rindfleisch'], 'Aus Schweinefleisch heißt es „Schnitzel Wiener Art“.', 'de:Wiener_Schnitzel', ['Kalb']),
+  choice('ess2-sauerkraut', 'essen', 2, 'Woraus wird Sauerkraut hergestellt?', ['Weißkohl', 'Rotkohl', 'Spinat', 'Mangold'], 'Milchsäurebakterien machen den Kohl haltbar und sauer.', 'de:Sauerkraut', ['Weißkohl']),
+  choice('ess2-bretzel', 'essen', 3, 'Was gibt Laugenbrezeln ihre typische braune Kruste?', ['Ein Bad in Natronlauge', 'Karamell', 'Kakao', 'Rauch'], 'Die Lauge reagiert beim Backen und macht die Kruste glänzend braun.', 'de:Laugengebäck', ['Natronlauge']),
+  choice('ess2-scharf-messung', 'essen', 4, 'Mit welcher Einheit misst man die Schärfe von Chilis?', ['Scoville', 'Kelvin', 'Brix', 'Dezibel'], 'Reines Capsaicin erreicht rund 16 Millionen Scoville-Einheiten.', 'de:Scoville-Skala', ['Capsaicin']),
+  choice('ess2-capsaicin', 'essen', 4, 'Welcher Stoff macht Chilis scharf?', ['Capsaicin', 'Koffein', 'Piperin', 'Menthol'], 'Piperin ist dagegen der Scharfstoff im Pfeffer.', 'de:Capsaicin', ['Chili']),
+  choice('ess2-teuerstes-gewuerz-pfeffer', 'essen', 3, 'Woher kommt der Name „Pfeffersack“ für reiche Kaufleute?', ['Pfeffer war im Mittelalter sehr kostbar', 'Kaufleute aßen viel Pfeffer', 'Säcke waren pfefferfarben', 'Er stammt aus Indien'], 'Gewürzhändler wie die Fugger wurden mit Pfeffer reich.', 'de:Pfeffersack', ['Pfeffer']),
+  choice('ess2-mozzarella-milch', 'essen', 4, 'Aus welcher Milch wird „Mozzarella di Bufala“ hergestellt?', ['Büffelmilch', 'Ziegenmilch', 'Schafmilch', 'Kuhmilch'], 'Die Wasserbüffel dafür stammen vor allem aus Kampanien.', 'de:Mozzarella', ['Büffel']),
+  choice('ess2-ramen-herkunft', 'essen', 3, 'Aus welchem Land stammt die Nudelsuppe Ramen in ihrer heutigen Form?', ['Japan', 'China', 'Korea', 'Thailand'], 'Die Nudeln selbst haben chinesische Wurzeln.', 'de:Ramen', ['Japan']),
+  choice('ess2-falafel', 'essen', 3, 'Woraus werden Falafel hauptsächlich gemacht?', ['Kichererbsen oder Bohnen', 'Kartoffeln', 'Reis', 'Hackfleisch'], 'Die frittierten Bällchen sind im ganzen Nahen Osten verbreitet.', 'de:Falafel', ['Kichererbsen']),
+  choice('ess2-ketchup-zutat', 'essen', 1, 'Was ist die Hauptzutat von Tomatenketchup?', ['Tomaten', 'Paprika', 'Karotten', 'Kürbis'], 'Frühe Ketchups wurden auch aus Pilzen oder Walnüssen gemacht.', 'de:Ketchup', ['Tomaten']),
+  choice('ess2-kaffee-bohne', 'essen', 3, 'Was sind Kaffeebohnen botanisch gesehen?', ['Samen einer Steinfrucht', 'Bohnen einer Hülsenfrucht', 'Nüsse', 'Wurzeln'], 'Die Kaffeekirsche enthält meist zwei Samen.', 'de:Kaffeebohne', ['Samen']),
+  choice('ess2-matcha', 'essen', 3, 'Was ist Matcha?', ['Gemahlener grüner Tee', 'Fermentierter Reis', 'Eine Algenart', 'Ein Sojaprodukt'], 'Matcha wird traditionell bei der japanischen Teezeremonie geschlagen.', 'de:Matcha', ['Grüntee']),
+  truefalse('ess2-tf-erdbeere-nuss', 'essen', 4, 'Wahr oder falsch: Die eigentlichen Früchte der Erdbeere sind die kleinen gelben „Kerne“ auf der Oberfläche.', true, 'Botanisch ist die Erdbeere eine Sammelnussfrucht.', 'de:Erdbeeren', ['Sammelnussfrucht']),
+  truefalse('ess2-tf-weisse-schokolade-kakao', 'essen', 3, 'Wahr oder falsch: Weiße Schokolade enthält keine Kakaomasse.', true, 'Sie besteht aus Kakaobutter, Zucker und Milchbestandteilen.', 'de:Weiße_Schokolade', ['Kakaobutter']),
+  open('ess2-open-pizza-stadt', 'essen', 2, 'Welche italienische Stadt gilt als Heimat der Pizza?', 'Neapel', ['Napoli'], 'Die Kunst des neapolitanischen Pizzabäckers ist UNESCO-Kulturerbe.', 'de:Pizza', ['Neapel']),
+  estimate('ess2-est-kaffee-tasse-wasser', 'essen', 4, 'Bei wie viel Grad Celsius sollte Wasser für Espresso etwa sein (Mittelwert)?', 92, '°C', [0, 150], 'Üblich sind etwa 88 bis 95 °C – kochendes Wasser macht den Kaffee bitter.', 'de:Espresso', ['90']),
+];

@@ -29,6 +29,16 @@ import technik2 from './packs/technik2.js';
 import gaming2 from './packs/gaming2.js';
 import film2 from './packs/film2.js';
 import musik2 from './packs/musik2.js';
+import sport2 from './packs/sport2.js';
+import essen2 from './packs/essen2.js';
+import kunst2 from './packs/kunst2.js';
+import mythologie2 from './packs/mythologie2.js';
+import sprache2 from './packs/sprache2.js';
+import logik2 from './packs/logik2.js';
+import kurioses2 from './packs/kurioses2.js';
+import feste2 from './packs/feste2.js';
+import bauwerke2 from './packs/bauwerke2.js';
+import allgemeinwissen2 from './packs/allgemeinwissen2.js';
 
 export const rawBank: unknown[] = [
   ...geografie, ...geschichte, ...natur, ...weltraum, ...wissenschaft,
@@ -37,4 +47,6 @@ export const rawBank: unknown[] = [
   ...logik, ...kurioses, ...feste, ...bauwerke, ...allgemeinwissen,
   ...geografie2, ...geschichte2, ...natur2, ...weltraum2, ...wissenschaft2,
   ...koerper2, ...technik2, ...gaming2, ...film2, ...musik2,
+  ...sport2, ...essen2, ...kunst2, ...mythologie2, ...sprache2,
+  ...logik2, ...kurioses2, ...feste2, ...bauwerke2, ...allgemeinwissen2,
 ];
