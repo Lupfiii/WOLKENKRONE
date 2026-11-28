@@ -4,6 +4,10 @@ import type { AudioMood, AudioSettings } from '../contracts/index.js';
 import { MusicDirector } from './music.js';
 
 const files = import.meta.glob<string>('./sfx/*.mp3', { eager: true, import: 'default', query: '?url' });
+// Lizenzierte Musik (CC0, OpenGameArt) – nur URLs; geladen wird erst bei Bedarf bzw. im Hintergrund.
+const musicFiles = import.meta.glob<string>('./music/*.mp3', { eager: true, import: 'default', query: '?url' });
+const musicUrls = Object.fromEntries(Object.entries(musicFiles).map(([path, url]) => [path.slice(8, -4), url])) as Partial<Record<AudioMood, string>>;
+const SHOW_ORDER: AudioMood[] = ['lobby', 'intro', 'journey', 'tension', 'battle', 'triumph', 'finale', 'credits'];
 const sample = { tick: 'menu-hover-tick-3', unroll: 'parchment-unroll-2', coins: 'coin-spill', ring: 'ring-equip', deny: 'magic-deny-2', rattle: 'invalid-rattle', compass: 'compass-turn-2', wings: 'raven-wing-flap-2' } as const;
 export type Sample = keyof typeof sample;
 export type Synth = 'buzz' | 'fanfare' | 'fanfare-short' | 'drumroll' | 'applause' | 'gong' | 'whoosh' | 'sparkle' | 'reveal' | 'go' | 'flag' | 'crown' | 'heartbeat';
@@ -53,7 +57,8 @@ export class AudioEngine {
       this.musicBus = ctx.createGain(); this.musicBus.connect(this.master);
       this.sfxBus = ctx.createGain(); this.sfxBus.connect(this.master);
       this.noise = this.makeNoise(2);
-      this.music = new MusicDirector(ctx, this.musicBus, this.reverbSend, this.noise);
+      this.music = new MusicDirector(ctx, this.musicBus, this.reverbSend, this.noise, musicUrls);
+      this.music.prefetch([this.pendingMood, ...SHOW_ORDER.filter(mood => mood !== this.pendingMood)]);
       this.apply();
       void this.preload();
     }

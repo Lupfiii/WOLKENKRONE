@@ -133,3 +133,20 @@ Prozedural ergänzt (Web Audio, `packages/audio`): Buzzer-Gong, Fanfaren, Tromme
 | Laufzeitdateien | `packages/ui/crests/crests.svg` (Sprite, ~87 KB gzip, nur bei Bedarf geladen), `packages/ui/crests/catalog.ts` (IDs, Namen, Gruppen) |
 | Erzeugung | `npm --prefix tools/assets run crests` (`tools/assets/build-crests.mjs`) |
 | Verwendung | Teamwappen (Lobby, Teamvorstellung, Karte, Punkteleiste, Smartphone, Regie, Siegerehrung) |
+
+## Ergänzung 28.11.2026: Musik (OpenGameArt, CC0)
+
+Alle Titel tragen auf ihrer OpenGameArt-Seite als einzige Lizenz **CC0 1.0** (geprüft am 28.11.2026 durch Abruf der Seite). Keine Namensnennung erforderlich; die Urheber werden dennoch im TV-Abspann genannt. Originale liegen nur lokal in `assets-src/music-oga/` (nicht im Repository); `npm --prefix tools/assets run music` erzeugt lautheitsnormalisierte MP3s (−16 LUFS, 112 kbit/s) in `packages/audio/music/` samt `tracks.ts` (Metadaten).
+
+| Stimmung | Titel | Urheber | Quelle | Dauer |
+|---|---|---|---|---|
+| Lobby | Happy Adventure (Loop) | TinyWorlds | https://opengameart.org/content/happy-adventure-loop | 47 s |
+| Intro | Adventure Intro Title [Cinematic, Epic] | nene | https://opengameart.org/content/adventure-intro-title-cinematic-epic | 37 s |
+| Reise (Karte, Teams, Insel) | The Field Of Dreams | pauliuw | https://opengameart.org/content/the-field-of-dreams | 85 s |
+| Spannung (Prüfungsvorstellung, Ergebnis, Stechen) | Unexplored (short ver.) [Orchestra Music] | TAD | https://opengameart.org/content/unexplored-short-ver-orchestra-music | 39 s |
+| Duell (laufende Prüfung) | Determined Pursuit (epic orchestra loop) | Emma_MA | https://opengameart.org/content/determined-pursuit-epic-orchestra-loop | 108 s |
+| Triumph (Eroberung, Belohnung) | Victory Theme for RPG | cynicmusic | https://opengameart.org/content/victory-theme-for-rpg | 57 s |
+| Finale (Freischaltung, Siegerehrung) | Epic Endgame Cinematic | cynicmusic | https://opengameart.org/content/epic-endgame-cinematic | 91 s |
+| Abspann | End Credits Theme | Cleyton Kauffman | https://opengameart.org/content/end-credits-theme | 92 s |
+
+Verwendung: TV-Musik je Stimmung als Schleife mit Crossfade; bis zum Laden bzw. bei Ladefehlern übernimmt die prozedurale Musik (Fallback). Gesamtgröße 7,5 MB, Laden bei Bedarf, Rest im Hintergrund.

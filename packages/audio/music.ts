@@ -29,6 +29,7 @@ const moods: Record<Exclude<AudioMood, 'silence'>, MoodSpec> = {
   triumph: { bpm: 100, chords: [C.D, C.A, C.Bm, C.G], barsPerChord: 2, pad: { cutoff: 2400, gain: .065, bright: true }, bass: 'quarters', arp: { every: 2, gain: .045, octave: 24, pattern: [0, 1, 2, 1] }, bells: .4, timpani: true },
   finale: { bpm: 72, chords: [C.Dm, C.Bb, C.Gm, C.A], barsPerChord: 2, pad: { cutoff: 1800, gain: .085, bright: true }, bass: 'whole', drums: { kick: [0], snare: [], tick: 4 }, timpani: true, bells: .15 },
   credits: { bpm: 76, chords: [C.Fmaj7, C.Em7, C.Dm7, C.Cmaj7], barsPerChord: 2, pad: { cutoff: 1300, gain: .065 }, bass: 'whole', bells: .5 },
+  intro: { bpm: 72, chords: [C.Dm, C.Bb, C.Gm, C.A], barsPerChord: 2, pad: { cutoff: 1600, gain: .08, bright: true }, bass: 'whole', timpani: true, bells: .2 },
 };
 
 const D3 = 146.83;
@@ -168,21 +169,81 @@ class MoodPlayer {
   }
 }
 
+/** Lizenzierte Musikdatei (CC0) als Schleife; Spannung öffnet einen Tiefpass und hebt die Lautstärke leicht an. */
+class TrackPlayer {
+  private gain: GainNode;
+  private filter: BiquadFilterNode;
+  private source?: AudioBufferSourceNode;
+  constructor(private ctx: AudioContext, private buffer: AudioBuffer, destination: AudioNode) {
+    this.filter = ctx.createBiquadFilter(); this.filter.type = 'lowpass'; this.filter.frequency.value = 20000;
+    this.gain = ctx.createGain(); this.gain.gain.value = 0.0001;
+    this.filter.connect(this.gain); this.gain.connect(destination);
+  }
+  set intensity(value: number) {
+    const t = this.ctx.currentTime;
+    this.filter.frequency.setTargetAtTime(value > 0 ? 2500 + value * 17500 : 20000, t, 0.4);
+    this.gain.gain.setTargetAtTime(0.85 + value * 0.15, t, 0.4);
+  }
+  start(fade = 2) {
+    const source = this.ctx.createBufferSource(); source.buffer = this.buffer; source.loop = true;
+    source.connect(this.filter); source.start();
+    this.source = source;
+    const t = this.ctx.currentTime;
+    this.gain.gain.cancelScheduledValues(t); this.gain.gain.setValueAtTime(0.0001, t); this.gain.gain.exponentialRampToValueAtTime(0.85, t + fade);
+  }
+  stop(fade = 1.8) {
+    const t = this.ctx.currentTime;
+    this.gain.gain.cancelScheduledValues(t); this.gain.gain.setValueAtTime(Math.max(0.0001, this.gain.gain.value), t); this.gain.gain.exponentialRampToValueAtTime(0.0001, t + fade);
+    this.source?.stop(t + fade + 0.1);
+  }
+}
+
+type Player = { start(fade?: number): void; stop(fade?: number): void; intensity: number };
+
+/**
+ * Steuert die Musik je Stimmung: lizenzierte Titel (packages/audio/music, CC0) mit Crossfade; solange ein Titel lädt
+ * oder falls er nicht geladen werden kann, spielt die prozedurale Musik und wird danach nahtlos übergeblendet.
+ */
 export class MusicDirector {
-  private current?: MoodPlayer;
+  private current?: Player;
   private mood?: AudioMood;
   private intensity = 0;
-  constructor(private ctx: AudioContext, private destination: AudioNode, private reverb: AudioNode, private noise: AudioBuffer) {}
+  private token = 0;
+  private buffers = new Map<string, Promise<AudioBuffer | null>>();
+  constructor(private ctx: AudioContext, private destination: AudioNode, private reverb: AudioNode, private noise: AudioBuffer, private urls: Partial<Record<AudioMood, string>> = {}) {}
+
+  private load(mood: AudioMood) {
+    const url = this.urls[mood];
+    if (!url) return Promise.resolve(null);
+    if (!this.buffers.has(mood)) this.buffers.set(mood, fetch(url).then(response => response.ok ? response.arrayBuffer() : Promise.reject(new Error(String(response.status))))
+      .then(data => this.ctx.decodeAudioData(data)).catch(() => null));
+    return this.buffers.get(mood)!;
+  }
+  /** Lädt weitere Titel im Hintergrund vor (Reihenfolge = erwarteter Showablauf). */
+  prefetch(moods: AudioMood[]) { void moods.reduce((chain, mood) => chain.then(() => this.load(mood)).then(() => undefined), Promise.resolve()); }
 
   setMood(mood: AudioMood) {
     if (mood === this.mood) return;
     this.mood = mood;
+    const token = ++this.token;
     this.current?.stop();
     this.current = undefined;
     if (mood === 'silence') return;
-    this.current = new MoodPlayer(this.ctx, moods[mood], this.destination, this.reverb, this.noise);
-    this.current.intensity = this.intensity;
-    this.current.start();
+    const pending = this.load(mood);
+    const procedural = new MoodPlayer(this.ctx, moods[mood], this.destination, this.reverb, this.noise);
+    procedural.intensity = this.intensity;
+    let settled = false;
+    void pending.then(buffer => {
+      settled = true;
+      if (!buffer || token !== this.token) return;
+      const track = new TrackPlayer(this.ctx, buffer, this.destination);
+      track.intensity = this.intensity;
+      if (this.current === procedural) procedural.stop(1.5);
+      this.current = track;
+      track.start(1.5);
+    });
+    // Kurze Gnadenfrist: ist der Titel schon im Cache, startet er direkt ohne prozeduralen Vorlauf.
+    setTimeout(() => { if (!settled && token === this.token && !this.current) { this.current = procedural; procedural.start(); } }, 120);
   }
   setIntensity(value: number) {
     this.intensity = Math.max(0, Math.min(1, value));

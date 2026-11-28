@@ -129,7 +129,8 @@ export function moodFor(state: GameState) {
   if (state.audio.mood) return state.audio.mood;
   switch (state.phase) {
     case 'LOBBY': return 'lobby';
-    case 'INTRO': case 'TEAM_INTRO': case 'WORLD_MAP': case 'ISLAND_INTRO': return 'journey';
+    case 'INTRO': return 'intro';
+    case 'TEAM_INTRO': case 'WORLD_MAP': case 'ISLAND_INTRO': return 'journey';
     case 'CHALLENGE_INTRO': case 'CHALLENGE_RESULT': case 'TIEBREAK': return 'tension';
     case 'CHALLENGE_ACTIVE': return 'battle';
     case 'TERRITORY_CAPTURE': case 'REWARD': return 'triumph';

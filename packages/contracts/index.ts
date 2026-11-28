@@ -232,7 +232,7 @@ export const fxSchema = z.object({
 });
 export type Fx = z.infer<typeof fxSchema>;
 
-export const audioMoodSchema = z.enum(['silence', 'lobby', 'journey', 'tension', 'battle', 'triumph', 'finale', 'credits']);
+export const audioMoodSchema = z.enum(['silence', 'lobby', 'journey', 'tension', 'battle', 'triumph', 'finale', 'credits', 'intro']);
 export type AudioMood = z.infer<typeof audioMoodSchema>;
 export const audioSchema = z.object({
   master: z.number().min(0).max(1), music: z.number().min(0).max(1), sfx: z.number().min(0).max(1),

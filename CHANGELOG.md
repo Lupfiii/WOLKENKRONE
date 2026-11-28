@@ -5,6 +5,7 @@ Format: neueste Einträge oben. Versionen folgen `package.json`.
 ## 2.0.0 – fortlaufend (27.–28.11.2026)
 
 ### 28.11.2026
+- **Musik:** 8 lizenzgeprüfte CC0-Titel (OpenGameArt) je Show-Stimmung, Crossfade, prozeduraler Fallback, neue Stimmung „Intro“.
 - **Wappenbibliothek:** 156 neue Symbole (game-icons.net, CC BY 3.0) – insgesamt 203 Wappen, gruppiert und durchsuchbar.
 - **Fragendatenbank** mit 426 automatisch quellgeprüften Fragen in 20 Kategorien, **Fragenmanager** (Suche, Filter, Editor, Testmodus, Import/Export JSON/CSV, Dubletten) und Befüllen von Shows aus der Datenbank. Neue Regel `hosts/{uid}/questions`.
 - **Team-Gestaltung:** 47 Symbole × 4 Schildformen, Zweitfarbe, Motto, Live-Vorschau, Farbprüfung. Fix: Show-Editor verlor ungespeicherte Änderungen bei jedem Spielstand-Update.

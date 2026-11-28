@@ -8,7 +8,8 @@
     "models": "node build-models.mjs",
     "audio": "node build-audio.mjs",
     "all": "node build-ui.mjs && node build-models.mjs && node build-audio.mjs",
-    "crests": "node build-crests.mjs"
+    "crests": "node build-crests.mjs",
+    "music": "node build-music.mjs"
   },
   "dependencies": {
     "@gltf-transform/core": "4.2.1",

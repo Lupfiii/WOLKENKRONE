@@ -119,7 +119,7 @@ export function Devices({ presence, players }: { presence: Record<string, Presen
   </Panel>;
 }
 
-const moodNames: Record<AudioMood, string> = { silence: 'Stille', lobby: 'Lobby', journey: 'Reise', tension: 'Spannung', battle: 'Duell', triumph: 'Triumph', finale: 'Finale', credits: 'Abspann' };
+const moodNames: Record<AudioMood, string> = { silence: 'Stille', lobby: 'Lobby', journey: 'Reise', tension: 'Spannung', battle: 'Duell', triumph: 'Triumph', finale: 'Finale', credits: 'Abspann', intro: 'Intro' };
 export function AudioDesk({ state, runtime, act }: { state: GameState; runtime: HostRuntime; act: Act }) {
   const [local, setLocal] = useState(state.audio);
   useEffect(() => setLocal(state.audio), [state.audio]);
