@@ -74,7 +74,7 @@ function Desk({ code, runtime, state, online, onExit }: { code: string; runtime:
             : <div className="desk-preview desk-preview--off">Vorschau ausgeblendet</div>}
         </section>
         <section className="desk-primary" aria-label="Nächster Schritt">
-          {next ? <Button variant="ember" size="l" block busy={busy} onClick={() => void primary()} icon="play" className="desk-primary__btn" data-testid="primary-action">{next.label}</Button>
+          {next ? <Button key={next.label} variant="ember" size="l" block busy={busy} onClick={() => void primary()} icon="play" className="desk-primary__btn" data-testid="primary-action">{next.label}</Button>
             : <p className="desk-primary__hint">{state.phase === 'GAME_OVER' ? 'Die Show ist beendet.' : 'Bitte unten eine Entscheidung treffen.'}</p>}
           {next?.hint && <p className="wk-muted desk-primary__hint">{next.hint}</p>}
         </section>

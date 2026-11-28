@@ -34,7 +34,7 @@ body { background:
 .admin-rooms li .wk-muted { flex: 1; font-size: .85rem; }
 
 /* ── Regiepult ─────────────────────────────────────────────────────────── */
-.desk { min-height: 100dvh; padding: 10px 14px 32px; display: grid; gap: 12px; align-content: start; }
+.desk { min-height: 100dvh; padding: 10px 14px 140px; display: grid; gap: 12px; align-content: start; }
 .desk-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 14px;
   background: linear-gradient(180deg, #1d1922f0, #120f16f0); border: 1px solid var(--wk-line); box-shadow: var(--wk-shadow); position: sticky; top: 0; z-index: 30; }
 .desk-top__id { display: flex; align-items: center; gap: 16px; }
@@ -148,7 +148,6 @@ body { background:
 @media (max-width: 760px) {
   :root { --s: .48; }
   .admin-home__grid, .desk-grid { grid-template-columns: 1fr; }
-  .desk-primary { position: sticky; bottom: 8px; z-index: 20; }
   .desk-adjust { grid-template-columns: 1fr; }
   .desk-top { position: static; }
 }
@@ -187,3 +186,11 @@ body { background:
 .notice-history time { color: var(--wk-text-dim); font-size: .75rem; }
 @media (max-width: 760px) { .notice-stack { top: auto; bottom: 90px; } }
 @media (prefers-reduced-motion: reduce) { .notice, .notice-bell.has-unread { animation: none; } }
+
+/* Regie-Leiste: Hauptaktion immer sichtbar am unteren Rand (kein Scrollen nötig). */
+.desk-primary { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 45; width: min(760px, calc(48vw - 28px));
+  padding: 10px 12px 8px; background: linear-gradient(180deg, #1d1922f2, #0d0b10f7); border: 1px solid var(--wk-line-strong); box-shadow: 0 -8px 40px #000c; }
+.desk-primary .desk-primary__btn { animation: desk-ready .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes desk-ready { from { transform: scale(.97); filter: brightness(1.4); } }
+@media (prefers-reduced-motion: reduce) { .desk-primary .desk-primary__btn { animation: none; } }
+@media (max-width: 1180px) { .desk-primary { width: calc(100vw - 24px); } }
