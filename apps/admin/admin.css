@@ -201,7 +201,9 @@ body { background:
 .team-designer__preview b { display: block; font-size: 1.2rem; letter-spacing: .05em; }
 .team-designer__preview i { display: block; color: var(--wk-text-muted); font-family: var(--wk-font-serif); }
 .team-designer__shapes, .team-designer__icons { display: flex; flex-wrap: wrap; gap: 4px; }
-.team-designer__icons { max-height: 168px; overflow-y: auto; padding: 2px; }
+.team-designer__icons { max-height: 300px; overflow-y: auto; padding: 2px; display: grid !important; gap: 6px; }
+.team-designer__group > div { display: flex; flex-wrap: wrap; gap: 4px; }
+.team-designer__group .wk-eyebrow { margin: 4px 0 2px; }
 .team-designer__pick { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: #0005; border: 1px solid transparent; cursor: pointer; transition: transform var(--wk-dur-1) var(--wk-ease-out); }
 .team-designer__pick:hover { transform: scale(1.08); border-color: var(--wk-line-strong); }
 .team-designer__pick.is-active { border-color: var(--wk-gold-1); box-shadow: 0 0 12px #f0c66a55; background: #f0c66a1a; }

@@ -119,3 +119,17 @@ Prozedural ergänzt (Web Audio, `packages/audio`): Buzzer-Gong, Fanfaren, Tromme
 ## Ergänzung 28.11.2026: Smartphone-Rückmeldetöne
 
 `packages/audio/feedback.ts` erzeugt alle Smartphone-Klänge per Web-Audio-Synthese zur Laufzeit (keine Audiodateien, keine Fremdlizenzen). Internetrecherche nach zusätzlichen CC0-Audiodateien wurde in dieser Sitzung nicht durchgeführt; es wurden keine externen Assets hinzugefügt.
+
+## Ergänzung 28.11.2026: Wappenbibliothek (game-icons.net)
+
+| Feld | Angabe |
+|---|---|
+| Name | Game-icons.net – 156 kuratierte Symbole (Tiere, Fabelwesen, Elemente, Himmel, Ritter, Magie, Abenteuer) |
+| Urheber | Lorc, Delapouite und weitere Mitwirkende von game-icons.net (vollständige Liste: https://github.com/game-icons/icons/blob/master/license.txt) |
+| Bezug | npm-Paket `@iconify-json/game-icons` 1.2.4 (Iconify; Paketlizenz-Angabe `CC-BY-3.0`), als devDependency in `tools/assets` |
+| Lizenz | Creative Commons Attribution 3.0 (CC BY 3.0) – Nutzung, Bearbeitung und Veröffentlichung erlaubt, Namensnennung erforderlich |
+| Namensnennung | Startseite (Fußzeile) und TV-Abspann: „game-icons.net – Lorc, Delapouite u. a. (CC BY 3.0)“; Kommentar im Sprite |
+| Bearbeitung | Koordinaten auf eine Nachkommastelle gerundet, `fill` entfernt (Einfärbung per CSS) |
+| Laufzeitdateien | `packages/ui/crests/crests.svg` (Sprite, ~87 KB gzip, nur bei Bedarf geladen), `packages/ui/crests/catalog.ts` (IDs, Namen, Gruppen) |
+| Erzeugung | `npm --prefix tools/assets run crests` (`tools/assets/build-crests.mjs`) |
+| Verwendung | Teamwappen (Lobby, Teamvorstellung, Karte, Punkteleiste, Smartphone, Regie, Siegerehrung) |

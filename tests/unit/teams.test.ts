@@ -30,3 +30,20 @@ test('Farbprüfung: zu dunkel und zu ähnlich werden gemeldet, gute Paare nicht'
   assert.match(issues[0].message, /kaum sichtbar/);
   assert.match(issues[1].message, /schwer zu unterscheiden/);
 });
+
+test('Wappenbibliothek: über 100 eigenständige Symbole, alle im Sprite vorhanden und im Schema gültig', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { ICON_CRESTS } = await import('../../packages/ui/crests/catalog.js');
+  const { ALL_CRESTS, teamSchema } = await import('../../packages/contracts/index.js');
+  const sprite = readFileSync('packages/ui/crests/crests.svg', 'utf8');
+  assert(ICON_CRESTS.length >= 100, `nur ${ICON_CRESTS.length}`);
+  assert(ALL_CRESTS.length >= 150);
+  assert.equal(new Set(ALL_CRESTS).size, ALL_CRESTS.length, 'keine doppelten Wappen-IDs');
+  assert.match(sprite, /CC BY 3\.0/, 'Lizenzhinweis im Sprite');
+  for (const entry of ICON_CRESTS) {
+    assert(sprite.includes(`<symbol id="${entry.icon}"`), entry.id);
+    assert(entry.label.length > 1 && entry.group.length > 1, entry.id);
+  }
+  assert(teamSchema.safeParse({ id: 'a', name: 'Wölfe', color: '#71c5df', crest: 'gi-wolf-head', shape: 'shield' }).success);
+  assert(!teamSchema.safeParse({ id: 'a', name: 'Wölfe', color: '#71c5df', crest: 'gi-gibt-es-nicht' }).success);
+});

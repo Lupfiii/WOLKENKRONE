@@ -7,7 +7,8 @@
     "ui": "node build-ui.mjs",
     "models": "node build-models.mjs",
     "audio": "node build-audio.mjs",
-    "all": "node build-ui.mjs && node build-models.mjs && node build-audio.mjs"
+    "all": "node build-ui.mjs && node build-models.mjs && node build-audio.mjs",
+    "crests": "node build-crests.mjs"
   },
   "dependencies": {
     "@gltf-transform/core": "4.2.1",
@@ -15,5 +16,8 @@
     "@gltf-transform/functions": "4.2.1",
     "meshoptimizer": "0.25.0",
     "sharp": "0.34.5"
+  },
+  "devDependencies": {
+    "@iconify-json/game-icons": "^1.2.4"
   }
 }

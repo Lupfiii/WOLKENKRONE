@@ -1,13 +1,14 @@
 // Module des Regiepults: Punkte, Joker, Spieler, Geräte, Audio, Protokoll, Show-Editor, Gefahrenzone.
 import { useEffect, useMemo, useState } from 'react';
 import { ref, serverTimestamp, set } from 'firebase/database';
-import { CRESTS, audioMoodSchema, type AudioMood, type CrestShape, type GameState, type JokerId, type Player, type Presence, type Project, type TeamId } from '../../packages/contracts/index.js';
+import { ALL_CRESTS, CRESTS, audioMoodSchema, type AudioMood, type Crest, type CrestShape, type GameState, type JokerId, type Player, type Presence, type Project, type TeamId } from '../../packages/contracts/index.js';
 import { jokerWindow, jokersLeft, scores, type PublicState } from '../../packages/core/index.js';
 import type { DispatchResult, HostRuntime } from '../../packages/net/host.js';
 import { explainError, firebase } from '../../packages/net/firebase.js';
 import { paths } from '../../packages/net/paths.js';
 import { Button, Check, Field, Icon, Panel, Select, TeamCrest, TextInput, cx, useUi, type Style } from '../../packages/ui/index.js';
 import { CATEGORIES, fillProject, verification, type CategoryId } from '../../packages/content/bank/index.js';
+import { ICON_CRESTS } from '../../packages/ui/crests/catalog.js';
 import { colorIssues } from '../shared/colors.js';
 import { forgetUsed, readUsed, rememberUsed, useHostQuestions } from './questions.js';
 import { jokerIcon, jokerWhen } from '../shared/labels.js';
@@ -157,6 +158,12 @@ export function LogPanel({ code }: { code: string }) {
   </Panel>;
 }
 
+/** Wappen nach Themen: klassische Atlas-Symbole und die Bibliothek aus game-icons.net. */
+const crestGroups: [string, { id: Crest; label: string }[]][] = [
+  ['Klassisch', CRESTS.map(id => ({ id, label: id }))],
+  ...Object.entries(ICON_CRESTS.reduce<Record<string, { id: Crest; label: string }[]>>((map, entry) => ({ ...map, [entry.group]: [...(map[entry.group] ?? []), { id: entry.id, label: entry.label }] }), {})),
+];
+
 const shapeLabel: Record<CrestShape, string> = { diamond: 'Raute', shield: 'Wappenschild', circle: 'Medaillon', hex: 'Sechseck' };
 
 /** Teamgestaltung mit Live-Vorschau: Name, Farben, Schildform, Symbol (Raster), Motto. */
@@ -181,11 +188,16 @@ function TeamDesigner({ item, onChange }: { item: Project['teams'][number]; onCh
         className={cx('team-designer__pick', shape === value && 'is-active')} onClick={() => onChange({ shape: value })}>
         <TeamCrest crest={item.crest} color={item.color} secondary={item.secondary} shape={value} size={34} /></button>)}
     </div>
-    <TextInput value={filter} onChange={event => setFilter(event.target.value.toLowerCase())} placeholder={`Symbol suchen (${CRESTS.length})`} aria-label="Symbol suchen" />
+    <TextInput value={filter} onChange={event => setFilter(event.target.value.toLowerCase())} placeholder={`Symbol suchen (${ALL_CRESTS.length}), z. B. „Wolf“`} aria-label="Symbol suchen" />
     <div className="team-designer__icons" role="radiogroup" aria-label="Wappensymbol">
-      {CRESTS.filter(crest => crest.includes(filter)).map(crest => <button key={crest} type="button" role="radio" aria-checked={item.crest === crest} title={crest}
-        className={cx('team-designer__pick', item.crest === crest && 'is-active')} onClick={() => onChange({ crest })}>
-        <TeamCrest crest={crest} color={item.color} secondary={item.secondary} shape={shape} size={34} /></button>)}
+      {crestGroups.map(([group, items]) => {
+        const visible = items.filter(entry => !filter || entry.label.toLowerCase().includes(filter) || entry.id.includes(filter));
+        return visible.length ? <div key={group} className="team-designer__group"><p className="wk-eyebrow">{group}</p><div>
+          {visible.map(entry => <button key={entry.id} type="button" role="radio" aria-checked={item.crest === entry.id} title={entry.label} aria-label={entry.label}
+            className={cx('team-designer__pick', item.crest === entry.id && 'is-active')} onClick={() => onChange({ crest: entry.id })}>
+            <TeamCrest crest={entry.id} color={item.color} secondary={item.secondary} shape={shape} size={34} /></button>)}
+        </div></div> : null;
+      })}
     </div>
   </fieldset>;
 }

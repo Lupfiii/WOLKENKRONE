@@ -296,3 +296,6 @@ h1, h2, h3 { margin: 0; }
 .wk-panel__heading { font: 700 1rem/1.2 var(--wk-font-display); letter-spacing: .08em; color: var(--wk-gold-0); flex: 1; min-width: 0; }
 .wk-panel__actions { display: flex; gap: var(--wk-2); align-items: center; }
 
+
+/* Wappenbibliothek (SVG-Sprite): goldene Prägung passend zu den Atlas-Symbolen */
+.wk-crest-glyph { fill: #f6d98f; color: #f6d98f; filter: drop-shadow(0 1px 0 #fff3) drop-shadow(0 1px 2px #000b); overflow: visible; }

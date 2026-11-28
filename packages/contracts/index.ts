@@ -1,6 +1,7 @@
 // Gemeinsame, validierte Verträge für Engine, Firebase-Schicht, Regeln und Oberflächen (Schema 2).
 // Keine Inselnamen, Punktwerte oder Teamfarben fest codiert: alles stammt aus dem Projekt (Vorlage).
 import { z } from 'zod';
+import { ICON_CREST_IDS } from '../ui/crests/catalog.js';
 
 export const SCHEMA_VERSION = 2 as const;
 
@@ -27,7 +28,9 @@ export const CRESTS = ['sun', 'moon', 'star', 'crown', 'flame', 'leaf', 'bolt', 
   'amulet', 'anvil', 'armor', 'arrow', 'axe', 'bag', 'bomb', 'book', 'boots', 'bow', 'chest', 'coin', 'compass', 'dagger', 'droplet',
   'eye', 'flag', 'gem', 'hammer', 'heart', 'helmet', 'hourglass', 'key', 'lantern', 'lock', 'map', 'paw', 'pickaxe', 'potion', 'quill',
   'ring', 'scroll', 'skull', 'snowflake', 'staff', 'sword', 'target', 'torch', 'trophy'] as const;
-export const crestSchema = z.enum(CRESTS);
+/** Atlas-Symbole plus Wappenbibliothek aus game-icons.net (IDs „gi-…“, reine Daten aus packages/ui/crests/catalog.ts). */
+export const ALL_CRESTS = [...CRESTS, ...ICON_CREST_IDS] as const;
+export const crestSchema = z.enum(ALL_CRESTS);
 export const crestShapeSchema = z.enum(['diamond', 'shield', 'circle', 'hex']);
 export type CrestShape = z.infer<typeof crestShapeSchema>;
 export type Crest = z.infer<typeof crestSchema>;

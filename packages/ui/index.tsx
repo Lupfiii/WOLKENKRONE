@@ -5,6 +5,7 @@ import {
 } from 'react';
 import { iconNames, type IconName } from './sprites/sprites.js';
 import type { Crest, CrestShape } from '../contracts/index.js';
+import crestSprite from './crests/crests.svg?url';
 import './fonts.js';
 import './ui.css';
 
@@ -21,13 +22,19 @@ export function Icon({ name, tone = 'gold', size = 24, color, label, className }
     role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} />;
 }
 
-/** Wappensymbol → Icon (die Wappennamen sind Icon-Namen des lizenzierten Atlas). */
-export const crestIcon = (crest: Crest): IconName => crest;
+/** Wappensymbol → Atlas-Icon (nur für klassische Wappen; „gi-…“ kommen aus dem SVG-Sprite). */
+export const crestIcon = (crest: Crest): IconName => (crest.startsWith('gi-') ? 'shield' : crest) as IconName;
+
+/** Symbol aus der Wappenbibliothek (game-icons.net, CC BY 3.0) – das Sprite wird erst bei Bedarf geladen. */
+function CrestGlyph({ crest, size }: { crest: Crest; size: number }) {
+  return <svg className="wk-crest-glyph" width={size} height={size} aria-hidden="true"><use href={`${crestSprite}#${crest.slice(3)}`} /></svg>;
+}
 
 /** Teamwappen: Schild (Raute, Wappenschild, Kreis, Sechseck) in Team- und Zweitfarbe mit goldenem Symbol. */
 export function TeamCrest({ crest, color, secondary, shape = 'diamond', size = 40, className }: { crest: Crest; color: string; secondary?: string; shape?: CrestShape; size?: number; className?: string }) {
   return <span className={cx('wk-team-crest', `wk-team-crest--${shape}`, className)} style={{ '--team': color, ...(secondary ? { '--team2': secondary } : {}), '--size': `${size}px` } as Style} aria-hidden="true">
-    <Icon name={crestIcon(crest)} tone="gold" size={Math.round(size * (shape === 'diamond' ? 0.56 : 0.6))} />
+    {crest.startsWith('gi-') ? <CrestGlyph crest={crest} size={Math.round(size * (shape === 'diamond' ? 0.5 : 0.56))} />
+      : <Icon name={crestIcon(crest)} tone="gold" size={Math.round(size * (shape === 'diamond' ? 0.56 : 0.6))} />}
   </span>;
 }
 

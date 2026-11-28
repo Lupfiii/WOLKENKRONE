@@ -17,7 +17,7 @@ const base = option('base', 'http://127.0.0.1:4173');
 const db = option('db', '127.0.0.1:9000');
 const CODE = 'GALERY'.replace('O', 'Q');
 // Zusätzliche Beispielteams für die Prüfung der Inszenierung mit 3–4 Teams (nur Galerie, nicht Teil der Vorlagen).
-const extraTeams: Team[] = [{ id: 'c', name: 'Sternenkreis', color: '#b892f2', crest: 'star' }, { id: 'd', name: 'Flammenorden', color: '#e5705a', crest: 'flame' }];
+const extraTeams: Team[] = [{ id: 'c', name: 'Sternenkreis', color: '#b892f2', crest: 'gi-dragon-head', shape: 'shield' }, { id: 'd', name: 'Flammenorden', color: '#e5705a', crest: 'gi-wolf-howl', shape: 'hex', motto: 'Wir heulen mit den Sternen' }];
 const teamCount = Math.min(4, Math.max(2, Number(option('teams', '2'))));
 const project: Project = { ...wolkenkrone, teams: [...wolkenkrone.teams, ...extraTeams].slice(0, teamCount) };
 const teamIdsUsed = project.teams.map(team => team.id);

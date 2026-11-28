@@ -379,6 +379,7 @@ export function CreditsScene({ state, quality }: SceneProps) {
         <p><span>Inselwelten</span> WOLKENKRONE Art-Pipeline</p>
         <p><span>Benutzeroberfläche</span> Cinder UI by Ashbloom Games</p>
         <p><span>Schätze &amp; Krone</span> ZatAmazer Voxel Treasure Pack</p>
+        <p><span>Wappen</span> game-icons.net – Lorc, Delapouite u. a. (CC BY 3.0)</p>
         <p><span>Arena</span> CHERIAT Ancient Dungeon Kit</p>
         <p><span>Klänge</span> Free Fantasy UI Sounds · prozedurale Musik</p>
         <p><span>Danke fürs Mitspielen!</span></p>
