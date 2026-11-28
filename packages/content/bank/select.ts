@@ -29,7 +29,8 @@ export function random(seed: number) {
   };
 }
 
-const STOP = new Set(['der', 'die', 'das', 'ein', 'eine', 'einer', 'eines', 'welche', 'welcher', 'welches', 'wie', 'was', 'wer', 'wo', 'wann', 'ist', 'sind', 'hat', 'heißt', 'von', 'im', 'in', 'auf', 'des', 'den', 'dem', 'und', 'oder', 'mit', 'zu', 'für', 'als', 'man']);
+const STOP = new Set(['der', 'die', 'das', 'ein', 'eine', 'einer', 'eines', 'welche', 'welcher', 'welches', 'wie', 'was', 'wer', 'wo', 'wann', 'ist', 'sind', 'hat', 'heißt', 'von', 'im', 'in', 'auf', 'des', 'den', 'dem', 'und', 'oder', 'mit', 'zu', 'für', 'als', 'man',
+  'welchem', 'welchen', 'land', 'stammt', 'aus', 'jahr', 'wurde', 'wird', 'heißt', 'name', 'viele', 'gibt', 'nach', 'diese', 'dieser', 'wahr', 'falsch', 'oder']);
 export const tokens = (text: string) => new Set(text.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9ß]+/).filter(word => word.length > 2 && !STOP.has(word)));
 
 /** Inhaltliche Ähnlichkeit (Jaccard über Inhaltswörter von Frage + Lösung). */

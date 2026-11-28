@@ -1,0 +1,25 @@
+import { choice, estimate, open, truefalse } from '../schema.js';
+
+export default [
+  choice('myt-zeus', 'mythologie', 1, 'Wer ist der Göttervater der griechischen Mythologie?', ['Zeus', 'Poseidon', 'Hades', 'Apollon'], 'Zeus herrscht vom Olymp aus und schleudert Blitze.', 'de:Zeus', ['Olymp']),
+  choice('myt-poseidon', 'mythologie', 1, 'Welcher griechische Gott herrscht über das Meer?', ['Poseidon', 'Hermes', 'Ares', 'Dionysos'], 'Sein Zeichen ist der Dreizack; bei den Römern heißt er Neptun.', 'de:Poseidon', ['Dreizack']),
+  choice('myt-athene', 'mythologie', 2, 'Welche Göttin ist Schutzpatronin Athens?', ['Athene', 'Aphrodite', 'Hera', 'Artemis'], 'Der Parthenon auf der Akropolis war ihr geweiht.', 'de:Athene', ['Parthenon']),
+  choice('myt-hermes', 'mythologie', 2, 'Welcher griechische Gott ist der Götterbote mit geflügelten Schuhen?', ['Hermes', 'Hephaistos', 'Apollon', 'Ares'], 'Hermes ist auch Gott der Reisenden, Händler – und Diebe.', 'de:Hermes', ['Götterbote']),
+  choice('myt-herakles-aufgaben', 'mythologie', 1, 'Wie viele Arbeiten musste Herakles erledigen?', ['Zwölf', 'Sieben', 'Zehn', 'Dreizehn'], 'Darunter die Tötung der Hydra und das Einfangen des Höllenhundes Kerberos.', 'de:Herakles', ['zwölf']),
+  choice('myt-medusa-blick', 'mythologie', 2, 'Was passierte mit Menschen, die Medusa ansahen?', ['Sie wurden zu Stein', 'Sie wurden unsichtbar', 'Sie schliefen ein', 'Sie vergaßen alles'], 'Perseus besiegte sie, indem er ihr Spiegelbild in seinem Schild nutzte.', 'en:Medusa', ['stone']),
+  choice('myt-trojanisches-pferd', 'mythologie', 2, 'Mit welcher List eroberten die Griechen Troja?', ['Einem hölzernen Pferd mit versteckten Kriegern', 'Einem unterirdischen Tunnel', 'Einem gefälschten Friedensvertrag', 'Einer vergifteten Quelle'], 'Die Idee wird Odysseus zugeschrieben.', 'de:Trojanisches_Pferd', ['Odysseus']),
+  choice('myt-achilles-ferse', 'mythologie', 2, 'Wo war Achilles verwundbar?', ['An der Ferse', 'Am Hals', 'Am Rücken', 'An der Stirn'], 'Seine Mutter tauchte ihn in den Fluss Styx und hielt ihn dabei an der Ferse fest.', 'de:Achilleus', ['Ferse']),
+  choice('myt-odin-raben', 'mythologie', 3, 'Wie heißen die beiden Raben Odins?', ['Hugin und Munin', 'Geri und Freki', 'Sleipnir und Fenrir', 'Thor und Loki'], 'Sie fliegen täglich um die Welt und berichten Odin, was geschieht – Geri und Freki sind seine Wölfe.', 'de:Hugin_und_Munin', ['Odin']),
+  choice('myt-mjoelnir', 'mythologie', 2, 'Wie heißt der Hammer des Donnergottes Thor?', ['Mjölnir', 'Gungnir', 'Gram', 'Excalibur'], 'Gungnir ist der Speer Odins.', 'de:Mjölnir', ['Thor']),
+  choice('myt-yggdrasil', 'mythologie', 2, 'Wie heißt der Weltenbaum der nordischen Mythologie?', ['Yggdrasil', 'Bifröst', 'Midgard', 'Walhall'], 'Die Esche verbindet die neun Welten.', 'de:Yggdrasil', ['Weltenbaum']),
+  choice('myt-walhall', 'mythologie', 3, 'Wohin gelangen in der nordischen Mythologie im Kampf gefallene Krieger?', ['Walhall', 'Helheim', 'Asgard', 'Niflheim'], 'Walküren wählen die Gefallenen aus und führen sie in Odins Halle.', 'de:Walhall', ['Walküren']),
+  choice('myt-anubis', 'mythologie', 2, 'Welcher ägyptische Gott wird mit Schakalkopf dargestellt und begleitet die Toten?', ['Anubis', 'Horus', 'Thot', 'Sobek'], 'Anubis war Gott der Mumifizierung und Totenwächter.', 'de:Anubis', ['Schakal']),
+  choice('myt-ra', 'mythologie', 3, 'Welcher ägyptische Gott ist der Sonnengott?', ['Re', 'Osiris', 'Seth', 'Ptah'], 'Re fuhr der Vorstellung nach mit seiner Sonnenbarke über den Himmel.', 'de:Re_(ägyptische_Mythologie)', ['Sonnengott']),
+  choice('myt-excalibur', 'mythologie', 2, 'Wie heißt das Schwert von König Artus?', ['Excalibur', 'Durendal', 'Balmung', 'Gram'], 'In manchen Fassungen erhält Artus es von der Herrin vom See.', 'de:Excalibur', ['Artus']),
+  choice('myt-avalon', 'mythologie', 3, 'Auf welche sagenhafte Insel wird der tödlich verwundete König Artus gebracht?', ['Avalon', 'Atlantis', 'Thule', 'Lemuria'], 'Avalon gilt als Insel der Äpfel und der Feen.', 'de:Avalon', ['Artus']),
+  choice('myt-kukulkan', 'mythologie', 4, 'Als welches Wesen wurde der Maya-Gott Kukulkan dargestellt?', ['Gefiederte Schlange', 'Jaguar mit Flügeln', 'Riesiger Adler', 'Krokodil'], 'Bei den Azteken entspricht ihm Quetzalcoatl.', 'de:Kukulcán', ['Schlange']),
+  choice('myt-pandora', 'mythologie', 2, 'Was ließ Pandora der Sage nach aus einem Gefäß entweichen?', ['Alle Übel der Welt', 'Die Musen', 'Das Feuer', 'Die Sterne'], 'Nur die Hoffnung blieb darin zurück.', 'de:Pandora', ['Hoffnung']),
+  truefalse('myt-tf-prometheus', 'mythologie', 2, 'Wahr oder falsch: Prometheus brachte den Menschen das Feuer.', true, 'Zur Strafe ließ Zeus ihn an einen Felsen schmieden.', 'de:Prometheus', ['Feuer']),
+  open('myt-open-sleipnir-beine', 'mythologie', 3, 'Wie viele Beine hat Odins Pferd Sleipnir?', 'Acht', ['8'], 'Sleipnir ist das schnellste aller Pferde.', 'de:Sleipnir', ['acht']),
+  open('myt-open-minotaurus', 'mythologie', 3, 'Wie heißt das Ungeheuer mit Stierkopf, das im Labyrinth von Kreta lebte?', 'Minotauros', ['Minotaurus'], 'Theseus fand mit dem Faden der Ariadne wieder hinaus.', 'de:Minotauros', ['Labyrinth']),
+];

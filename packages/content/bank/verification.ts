@@ -102,6 +102,82 @@ export const verification: Record<string, Verification> = {
   "checkedAt": "2026-11-28",
   "ok": true
  },
+ "ess-currywurst-stadt": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess-est-sorten-kartoffel": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess-guacamole": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess-honig-bienen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess-hummus": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess-kaffee-herkunft": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess-kartoffel-herkunft": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess-open-espresso-milchschaum": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess-paella": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess-pizza-margherita": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess-pumpernickel": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess-safran": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess-schokolade-baum": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess-sushi-land": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess-tee-land": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess-tf-banane-beere": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess-tf-erdnuss-nuss": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess-tofu": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess-vanille": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "fil-berlinale-baer": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -630,6 +706,86 @@ export const verification: Record<string, Verification> = {
   "checkedAt": "2026-11-28",
   "ok": true
  },
+ "kun-dali-uhren": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun-don-quijote": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun-emil-detektive": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun-faust": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun-grimm": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun-guernica": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun-kleiner-prinz": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun-momo": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun-mona-lisa": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun-mona-lisa-ort": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun-open-nachtwache": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun-open-odyssee-autor": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun-pippi": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun-raeuber": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun-romeo-julia": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun-schrei": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun-sixtinische-kapelle": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun-sternennacht": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun-tf-van-gogh-ohr": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun-wanderer-nebelmeer": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "mus-abba-herkunft": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -703,6 +859,90 @@ export const verification: Record<string, Verification> = {
   "ok": true
  },
  "mus-zauberfloete": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt-achilles-ferse": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt-anubis": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt-athene": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt-avalon": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt-excalibur": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt-herakles-aufgaben": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt-hermes": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt-kukulkan": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt-medusa-blick": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt-mjoelnir": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt-odin-raben": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt-open-minotaurus": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt-open-sleipnir-beine": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt-pandora": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt-poseidon": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt-ra": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt-tf-prometheus": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt-trojanisches-pferd": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt-walhall": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt-yggdrasil": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt-zeus": {
   "checkedAt": "2026-11-28",
   "ok": true
  },
@@ -823,6 +1063,158 @@ export const verification: Record<string, Verification> = {
   "ok": true
  },
  "nat-wal-saeugetier": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo-basketball-erfinder": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo-basketball-korb": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo-est-bolt-100m": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo-formel1-rekord": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo-fussball-spieler": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo-golf-loecher": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo-handball-spieler": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo-marathon-laenge": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo-olympia-ringe": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo-olympia-ursprung": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo-open-fussballfeld-tor": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo-open-schach-weltmeister-carlsen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo-schach-figuren": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo-sumo-land": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo-tennis-grand-slam": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo-tf-bolt-rekord": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo-tour-trikot": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo-volleyball-satz": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo-wm-rekord": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo-wm-titel-deutschland": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo-wunder-bern": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr-akronym-laser": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr-alphabet-buchstaben": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr-anagramm": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr-dachshund": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr-duden": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr-esperanto": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr-est-sprachen-welt": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr-eulen-athen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr-hals-beinbruch": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr-kindergarten-englisch": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr-langes-wort": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr-meiste-muttersprachler": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr-open-wort-unwort-jury": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr-oxymoron": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr-pangramm": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr-pleonasmus": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr-tf-zungenbrecher": {
   "checkedAt": "2026-11-28",
   "ok": true
  },

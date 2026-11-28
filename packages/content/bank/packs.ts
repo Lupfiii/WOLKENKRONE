@@ -9,8 +9,14 @@ import technik from './packs/technik.js';
 import gaming from './packs/gaming.js';
 import film from './packs/film.js';
 import musik from './packs/musik.js';
+import sport from './packs/sport.js';
+import essen from './packs/essen.js';
+import kunst from './packs/kunst.js';
+import mythologie from './packs/mythologie.js';
+import sprache from './packs/sprache.js';
 
 export const rawBank: unknown[] = [
   ...geografie, ...geschichte, ...natur, ...weltraum, ...wissenschaft,
   ...koerper, ...technik, ...gaming, ...film, ...musik,
+  ...sport, ...essen, ...kunst, ...mythologie, ...sprache,
 ];
