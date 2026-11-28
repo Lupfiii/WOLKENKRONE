@@ -21,3 +21,4 @@ coverage/
 # Lizenzierte Original-Assetpakete (nur lokal, siehe tools/assets/README.md)
 assets-src/
 *-debug.log
+tools/content/.cache/

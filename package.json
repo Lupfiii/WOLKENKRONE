@@ -18,7 +18,8 @@
     "build": "npm run check && vite build",
     "preview": "vite preview",
     "rules": "node tools/rules/build-rules.mjs",
-    "assets": "npm --prefix tools/assets run all"
+    "assets": "npm --prefix tools/assets run all",
+    "content:verify": "node --no-warnings --import tsx tools/content/verify-sources.ts"
   },
   "dependencies": {
     "@fontsource/cinzel": "5.3.0",
