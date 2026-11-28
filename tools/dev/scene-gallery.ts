@@ -1,11 +1,11 @@
 // Szenengalerie: erzeugt mit der echten Engine jeden Show-Zustand der 7-Reiche-Vorlage, schreibt ihn in den
 // Datenbank-Emulator und fotografiert das TV. Für visuelle Abnahme und Design-Iteration ohne Durchspielen.
 // Voraussetzung: laufende Emulatoren (npm run emulators) und Vorschau des Builds (npx vite preview --port 4173).
-// Aufruf: node --import tsx tools/dev/scene-gallery.ts [--quality cinema|low] [--width 1920]
+// Aufruf: node --import tsx tools/dev/scene-gallery.ts [--quality cinema|low] [--width 1920] [--teams 2|3|4] [--only name,name]
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import type { Command, GameState } from '../../packages/contracts/index.js';
+import type { Command, GameState, Project, Team } from '../../packages/contracts/index.js';
 import { apply, createGame, currentTrial, toPublic } from '../../packages/core/index.js';
 import { wolkenkrone } from '../../packages/content/wolkenkrone.js';
 
@@ -16,6 +16,11 @@ const width = Number(option('width', '1920'));
 const base = option('base', 'http://127.0.0.1:4173');
 const db = option('db', '127.0.0.1:9000');
 const CODE = 'GALERY'.replace('O', 'Q');
+// Zusätzliche Beispielteams für die Prüfung der Inszenierung mit 3–4 Teams (nur Galerie, nicht Teil der Vorlagen).
+const extraTeams: Team[] = [{ id: 'c', name: 'Sternenkreis', color: '#b892f2', crest: 'star' }, { id: 'd', name: 'Flammenorden', color: '#e5705a', crest: 'flame' }];
+const teamCount = Math.min(4, Math.max(2, Number(option('teams', '2'))));
+const project: Project = { ...wolkenkrone, teams: [...wolkenkrone.teams, ...extraTeams].slice(0, teamCount) };
+const teamIdsUsed = project.teams.map(team => team.id);
 const ns = 'demo-wolkenkrone-default-rtdb';
 const out = resolve('.nexus-test-visual/gallery');
 mkdirSync(out, { recursive: true });
@@ -31,7 +36,7 @@ const put = async (path: string, value: unknown) => {
 };
 const publish = (state: GameState) => put(`rooms/${CODE}/public`, JSON.parse(JSON.stringify(toPublic(state))));
 
-const players = Object.fromEntries(['Ada', 'Cleo', 'Emil', 'Frida', 'Ben', 'Dario', 'Greta', 'Hugo'].map((name, index) => [`p${index}`, { name, teamId: index < 4 ? 'a' : 'b', ready: index !== 3, joinedAt: Date.now() }]));
+const players = Object.fromEntries(['Ada', 'Cleo', 'Emil', 'Frida', 'Ben', 'Dario', 'Greta', 'Hugo'].map((name, index) => [`p${index}`, { name, teamId: teamIdsUsed[Math.floor(index / (8 / teamIdsUsed.length)) % teamIdsUsed.length], ready: index !== 3, joinedAt: Date.now() }]));
 await put(`rooms/${CODE}`, null);
 await put(`rooms/${CODE}/meta`, { hostUid: 'gallery', createdAt: Date.now(), schemaVersion: 2, title: wolkenkrone.name });
 await put(`rooms/${CODE}/players`, players);
@@ -42,7 +47,7 @@ await context.addInitScript(([value]) => { localStorage.setItem('wk-tv-quality',
 const page = await context.newPage();
 page.on('pageerror', error => console.error('Seitenfehler:', error.message));
 
-let state = createGame(wolkenkrone, CODE, Date.now());
+let state = createGame(project, CODE, Date.now());
 state.rev = 1;
 await publish(state);
 await page.goto(`${base}/tv/?room=${CODE}&emulator=${db.split(':')[0]}`);
@@ -63,7 +68,7 @@ async function scene(name: string, next: GameState, wait = 3500) {
 const advance: Command = { type: 'advance' };
 await scene('lobby', state, 2500);
 await scene('intro', run(state, advance), 8500);
-await scene('teams', run(state, advance), 3000);
+await scene('teams', run(state, advance), 3000 + (teamCount - 2) * 1000);
 await scene('weltkarte', run(state, advance), 2500);
 // Zwei Inseln erobern, dann die dritte ansteuern
 for (const winner of ['a', 'b'] as const) {
@@ -83,10 +88,10 @@ await scene('pruefung-intro', run(state, advance), 4000);
 state = run(state, advance);
 await scene('quiz-countdown', state, 600);
 await scene('quiz-offen', state, 3000);
-await scene('quiz-aufloesung', run(state, { type: 'question.close' }, { type: 'question.reveal', answers: [
-  { uid: 'p0', teamId: 'a', value: (currentTrial(state) as { questions: { correct: number }[] }).questions[0].correct, at: Date.now() },
-  { uid: 'p4', teamId: 'b', value: 3, at: Date.now() },
-], teamSizes: { a: 4, b: 4 } }), 2500);
+const correct = (currentTrial(state) as { questions: { correct: number }[] }).questions[0].correct;
+const sizes = Object.fromEntries(teamIdsUsed.map(id => [id, Object.values(players).filter(player => player.teamId === id).length]));
+await scene('quiz-aufloesung', run(state, { type: 'question.close' }, { type: 'question.reveal', teamSizes: sizes,
+  answers: Object.entries(players).map(([uid, player], index) => ({ uid, teamId: player.teamId, value: index % 3 === 0 ? correct : (correct + 1) % 4, at: Date.now() })) }), 2500);
 while (state.phase === 'CHALLENGE_ACTIVE') state = run(state, state.challenge?.stage === 'revealed' && currentTrial(state).kind !== 'challenge' && state.challenge.qIndex < (currentTrial(state) as { questions: unknown[] }).questions.length - 1 ? { type: 'question.next' } : { type: 'trial.decide', winner: 'b' });
 await scene('pruefung-ergebnis', state, 4000);
 state = run(state, advance, advance);

@@ -194,8 +194,8 @@ function Theatre({ state, players, code, online, windowed, soundLocked }: { stat
   const showScores = !['LOBBY', 'INTRO', 'TEAM_INTRO', 'WINNER_REVEAL', 'GAME_OVER'].includes(state.phase);
   return <main className={cx('tv-theatre', idle && !preview && 'is-idle', preview && 'is-preview')}>
     <section ref={stage} className={cx('tv-stage', `q-${quality}`, `phase-${state.phase.toLowerCase()}`, state.paused && 'is-paused')}
-      style={{ '--trim': state.scenery.accent, '--intensity': state.scenery.atmosphere, '--cycle': `${state.scenery.motionSeconds}s`, '--sky': `url(${skyArt()})` } as Style}
-      aria-label={`Show-Bühne · ${phaseLabel[state.phase]}`} data-phase={state.phase}>
+      style={{ '--trim': state.scenery.accent, '--intensity': state.scenery.atmosphere, '--cycle': `${state.scenery.motionSeconds}s`, '--sky': `url(${skyArt()})`, '--teams': state.teamOrder.length } as Style}
+      aria-label={`Show-Bühne · ${phaseLabel[state.phase]}`} data-phase={state.phase} data-teams={state.teamOrder.length}>
       <div className="tv-sky" aria-hidden="true" />
       <div className="tv-atmosphere" aria-hidden="true"><i className="tv-rays" /><i className="tv-fog" /><i className="tv-fog tv-fog--near" /></div>
       <div className="tv-scene-host" key={sceneKey}>{scene}</div>

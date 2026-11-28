@@ -65,6 +65,8 @@ Fragen sind thematisch je Reich und auf Richtigkeit geprüft; Live-Challenges br
 
 ## Offene Gestaltungsentscheidungen (konfigurierbare Defaults)
 
-Nicht-lineare Gebietsauswahl durch Spieler (ändert die beschlossene feste Inselreihenfolge – nur nach Freigabe des Auftraggebers), Moderatorfigur/Stimme, mehr als zwei Teams in der Inszenierung (Engine unterstützt bis vier).
+Nicht-lineare Gebietsauswahl durch Spieler (ändert die beschlossene feste Inselreihenfolge – nur nach Freigabe des Auftraggebers), Moderatorfigur/Stimme.
+
+**Drei oder vier Teams** (eigene Shows): Engine, Regeln und alle TV-Szenen unterstützen bis zu vier Teams; Lobby (2 × 2 Karten), Teamvorstellung, Punkteleiste und Auflösung passen ihr Layout automatisch an (geprüft mit der Szenengalerie, `--teams 3|4`). Die Standardvorlagen bleiben bei zwei Teams.
 
 Die **Mehrheitsfrage** (`kind: "vote"`) steht seit 27.11.2026 für eigene Shows zur Verfügung (JSON-Import/Vorlage); die Standardvorlagen bleiben unverändert, die Testshow nutzt sie als dritte Finalprüfung. Das Orakel ist bei Mehrheitsfragen nicht einsetzbar (es gibt keine vorab bekannte Lösung). Bei sehr ungleichen Teamgrößen hat das größere Team mehr Einfluss auf die Mehrheit – Teams daher ausgeglichen besetzen.

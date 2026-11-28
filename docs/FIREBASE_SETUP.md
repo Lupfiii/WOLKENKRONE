@@ -1,6 +1,6 @@
 # Firebase einrichten (Projekt `nexus-8bddd`)
 
-Stand der Prüfung am 27.11.2026 (zweite Prüfung): **Authentication ist initialisiert**, die **Realtime Database existiert noch nicht** und `lupfiii.github.io` fehlt in den autorisierten Domains. Bis die Datenbank angelegt ist, zeigt die veröffentlichte Seite eine Einrichtungsanleitung – die Show läuft aber vollständig lokal mit den Emulatoren (siehe README, „Lokal ohne Cloud“).
+Stand der Prüfung am 27.11.2026 (dritte Prüfung, nur lesend): **Authentication** eingerichtet (Anonym ✅, E-Mail/Passwort ✅), **Realtime Database** in europe-west1 angelegt ✅, **Sicherheitsregeln veröffentlicht** ✅, allerdings eine ältere Fassung ohne den Knoten `/ping` – bitte die aktuelle `database.rules.json` erneut veröffentlichen (Abschnitt 3). `lupfiii.github.io` fehlt in den autorisierten Domains (empfohlen, nicht blockierend). Solange etwas fehlt, zeigt die veröffentlichte Seite eine passende Einrichtungsanleitung; lokal läuft die Show jederzeit mit den Emulatoren (README, „Lokal ohne Cloud“).
 
 Alle Schritte erfolgen in der [Firebase-Konsole](https://console.firebase.google.com/project/nexus-8bddd). Es entstehen **keine Kosten**: Der kostenlose Spark-Tarif genügt (Realtime Database: 100 gleichzeitige Verbindungen, 1 GB Speicher, 10 GB/Monat Download). Cloud Functions werden nicht benötigt.
 

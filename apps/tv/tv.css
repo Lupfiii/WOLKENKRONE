@@ -111,7 +111,7 @@ html, body { background: #000; overflow: hidden; }
 
 /* ── Teams ─────────────────────────────────────────────────────────────── */
 .tv-heralds { position: absolute; inset: 19% 8% 13%; display: flex; justify-content: center; gap: 9%; }
-.tv-herald { flex: 1; max-width: 40%; display: flex; flex-direction: column; align-items: center; text-align: center; animation: tv-unveil 1.6s cubic-bezier(.15, .74, .3, 1) var(--delay) both; }
+.tv-herald { flex: 1; min-width: 0; max-width: 40%; display: flex; flex-direction: column; align-items: center; text-align: center; animation: tv-unveil 1.6s cubic-bezier(.15, .74, .3, 1) var(--delay) both; }
 @keyframes tv-unveil { from { opacity: 0; transform: translateY(-18%); } }
 .tv-herald__banner { width: 62%; aspect-ratio: .78; display: grid; place-items: center; position: relative;
   background: linear-gradient(90deg, #0c172678, #ffffff12 18%, transparent 30%, #13223255 67%, #ffffff25 85%, #17202a6b), var(--team);
@@ -120,7 +120,7 @@ html, body { background: #000; overflow: hidden; }
 @keyframes tv-sway { to { transform: rotate(.8deg) skewX(.6deg); } }
 .tv-herald__banner .wk-team-crest { --size: calc(var(--u) * 10) !important; width: calc(var(--u) * 10); height: calc(var(--u) * 10); margin-top: -12%; }
 .tv-herald__banner .wk-icon { --size: calc(var(--u) * 5.6) !important; width: calc(var(--u) * 5.6); height: calc(var(--u) * 5.6); }
-.tv-herald h2 { font-size: calc(var(--u) * 3.4); margin: .35em 0 .2em; color: #fff6e0; text-shadow: 0 2px 12px #000; }
+.tv-herald h2 { font-size: calc(var(--u) * 3.4); margin: .35em 0 .2em; color: #fff6e0; text-shadow: 0 2px 12px #000; max-width: 100%; overflow-wrap: break-word; }
 .tv-herald p { font: 500 calc(var(--u) * 1.15) var(--wk-font-serif); color: #f3e6cc; max-width: 90%; margin: 0; }
 .tv-teams.is-settled .tv-herald { animation: none; }
 
@@ -331,3 +331,29 @@ html, body { background: #000; overflow: hidden; }
 @keyframes tv-tally { from { transform: scaleX(0); } }
 .tv-vote-hint { display: flex; align-items: center; justify-content: center; gap: .5em; margin: calc(var(--u) * 1.2) 0 0; font: 600 calc(var(--u) * 1.3) var(--wk-font-ui); color: #f6ead2; }
 .tv-vote-hint .wk-icon { --size: calc(var(--u) * 1.8) !important; width: calc(var(--u) * 1.8); height: calc(var(--u) * 1.8); }
+
+/* ── Drei oder vier Teams (data-teams auf der Bühne) ───────────────────── */
+.tv-stage:is([data-teams="3"], [data-teams="4"]) .tv-scorebar { display: grid; grid-template-columns: repeat(var(--teams), minmax(0, 1fr)); gap: calc(var(--u) * 1); left: 3.5%; right: 3.5%; }
+.tv-stage:is([data-teams="3"], [data-teams="4"]) .tv-scorebar__team,
+.tv-stage:is([data-teams="3"], [data-teams="4"]) .tv-scorebar__team:nth-child(2) { min-width: 0; flex-direction: row; gap: calc(var(--u) * .6);
+  padding: calc(var(--u) * .4) calc(var(--u) * 1.6) calc(var(--u) * .4) calc(var(--u) * .45);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--team) 34%, #0a0810e6), #0a0810d9 70%);
+  clip-path: polygon(0 0, calc(100% - calc(var(--u) * 1)) 0, 100% 50%, calc(100% - calc(var(--u) * 1)) 100%, 0 100%); }
+.tv-stage:is([data-teams="3"], [data-teams="4"]) .tv-scorebar__team:nth-child(2) b { margin: 0 0 0 auto; }
+.tv-stage:is([data-teams="3"], [data-teams="4"]) .tv-scorebar__name { min-width: 0; font-size: calc(var(--u) * 1.05); letter-spacing: .03em; }
+.tv-stage:is([data-teams="3"], [data-teams="4"]) .tv-scorebar__team b { font-size: calc(var(--u) * 2.1); }
+.tv-stage:is([data-teams="3"], [data-teams="4"]) .tv-scorebar__team .wk-team-crest { --size: calc(var(--u) * 2.1) !important; width: calc(var(--u) * 2.1); height: calc(var(--u) * 2.1); }
+
+.tv-stage:is([data-teams="3"], [data-teams="4"]) .tv-heralds { inset: 19% 4% 13%; gap: 3%; }
+.tv-stage[data-teams="3"] .tv-herald h2 { font-size: calc(var(--u) * 2.6); }
+.tv-stage[data-teams="4"] .tv-herald h2 { font-size: calc(var(--u) * 2.05); }
+.tv-stage[data-teams="4"] .tv-herald__banner { width: 72%; }
+.tv-stage[data-teams="4"] .tv-herald__banner .wk-team-crest { --size: calc(var(--u) * 7) !important; width: calc(var(--u) * 7); height: calc(var(--u) * 7); }
+
+.tv-stage:is([data-teams="3"], [data-teams="4"]) .tv-lobby__teams { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 1); }
+.tv-stage:is([data-teams="3"], [data-teams="4"]) .tv-roster { max-height: calc(var(--u) * 12); padding: calc(var(--u) * .8) calc(var(--u) * 1); }
+.tv-stage:is([data-teams="3"], [data-teams="4"]) .tv-roster h2 { font-size: calc(var(--u) * 1.3); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.tv-stage:is([data-teams="3"], [data-teams="4"]) .tv-reveal__teams { gap: calc(var(--u) * .8); flex-wrap: nowrap; }
+.tv-stage:is([data-teams="3"], [data-teams="4"]) .tv-reveal__team { font-size: calc(var(--u) * 1); padding: .45em .8em; min-width: 0; }
+.tv-stage:is([data-teams="3"], [data-teams="4"]) .tv-reveal__team .wk-team-crest { --size: calc(var(--u) * 1.7) !important; width: calc(var(--u) * 1.7); height: calc(var(--u) * 1.7); }
