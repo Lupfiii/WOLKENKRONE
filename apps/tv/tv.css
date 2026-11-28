@@ -262,7 +262,7 @@ html, body { background: #000; overflow: hidden; }
 
 /* ── Overlays ──────────────────────────────────────────────────────────── */
 .tv-overlay { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; pointer-events: none; }
-.tv-overlay--joker { background: radial-gradient(ellipse, #0a0810aa, #05040766); animation: wk-fade .3s both; }
+.tv-overlay--joker { background: radial-gradient(ellipse, #0a0810ee 30%, #050407d9); animation: wk-fade .3s both; }
 .tv-joker-card { display: grid; justify-items: center; text-align: center; animation: tv-flip 1s var(--wk-ease-out) both; }
 @keyframes tv-flip { from { transform: perspective(1200px) rotateY(100deg) scale(.6); opacity: 0; } }
 .tv-joker-card__face { --s: calc(var(--ss, 1) * 2.13); width: calc(var(--u) * 16); display: grid; place-items: center; box-shadow: 0 0 calc(var(--u) * 4) var(--team); }
@@ -357,3 +357,39 @@ html, body { background: #000; overflow: hidden; }
 .tv-stage:is([data-teams="3"], [data-teams="4"]) .tv-reveal__teams { gap: calc(var(--u) * .8); flex-wrap: nowrap; }
 .tv-stage:is([data-teams="3"], [data-teams="4"]) .tv-reveal__team { font-size: calc(var(--u) * 1); padding: .45em .8em; min-width: 0; }
 .tv-stage:is([data-teams="3"], [data-teams="4"]) .tv-reveal__team .wk-team-crest { --size: calc(var(--u) * 1.7) !important; width: calc(var(--u) * 1.7); height: calc(var(--u) * 1.7); }
+
+/* ── Joker-Inszenierung (je Joker eigene Effektebene) ───────────────────── */
+.tv-joker { position: absolute; inset: 0; display: grid; place-items: center; }
+.tv-joker .tv-joker-card { position: relative; z-index: 2; animation: tv-joker-charge 1.1s cubic-bezier(.2, 1.4, .35, 1) both; }
+.tv-joker .tv-joker-card__face { box-shadow: 0 0 calc(var(--u) * 4) var(--joker), 0 0 calc(var(--u) * 1) var(--team); color: var(--joker); }
+.tv-joker .tv-joker-card h2 { text-shadow: 0 0 calc(var(--u) * 2) var(--joker); }
+.tv-joker-card__team { display: inline-flex; align-items: center; gap: .5em; }
+.tv-joker-card__team .wk-team-crest { --size: calc(var(--u) * 2.3) !important; width: calc(var(--u) * 2.3); height: calc(var(--u) * 2.3); }
+.tv-joker-card__effect { max-width: calc(var(--u) * 46); margin: .9em auto 0 !important; padding: .5em 1.2em; font: 500 calc(var(--u) * 1.35) var(--wk-font-serif) !important; color: #fff6e0 !important; filter: none !important;
+  background: #0a0810cc; border: 1px solid color-mix(in srgb, var(--joker) 60%, transparent); animation: tv-rise .7s var(--wk-ease-out) .95s both; }
+@keyframes tv-joker-charge { 0% { opacity: 0; transform: scale(.4) rotate(-8deg); filter: brightness(2.5) blur(6px); } 55% { opacity: 1; transform: scale(1.08); filter: brightness(1.8); } 100% { transform: none; filter: none; } }
+.tv-joker__fx { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.tv-joker__fx > * { grid-area: 1 / 1; }
+.tv-joker__flash { width: 100%; height: 100%; background: radial-gradient(circle, color-mix(in srgb, var(--joker) 70%, #fff) 0, transparent 45%); opacity: 0; animation: tv-joker-flash .9s ease-out .5s both; }
+@keyframes tv-joker-flash { 0% { opacity: 0; transform: scale(.3); } 25% { opacity: .9; } 100% { opacity: 0; transform: scale(1.6); } }
+/* Zeitkristall: gegenläufige Uhrringe */
+.tv-joker__ring { width: calc(var(--u) * 34); aspect-ratio: 1; border-radius: 50%; border: calc(var(--u) * .25) dashed color-mix(in srgb, var(--joker) 80%, transparent);
+  box-shadow: 0 0 calc(var(--u) * 2) color-mix(in srgb, var(--joker) 40%, transparent); animation: tv-joker-spin 6s linear infinite, wk-fade .6s both; }
+.tv-joker__ring--b { width: calc(var(--u) * 26); border-style: dotted; animation-direction: reverse, normal; animation-duration: 3.5s, .6s; }
+.tv-joker__ring--c { width: calc(var(--u) * 42); border-width: calc(var(--u) * .1); border-style: solid; opacity: .5; animation-duration: 12s, .6s; }
+@keyframes tv-joker-spin { to { transform: rotate(360deg); } }
+/* Orakel: sich ausbreitende Wellen */
+.tv-joker__wave { width: calc(var(--u) * 20); aspect-ratio: 1; border-radius: 50%; border: calc(var(--u) * .3) solid var(--joker); opacity: 0; animation: tv-joker-wave 2.4s ease-out infinite; }
+.tv-joker__wave:nth-child(2) { animation-delay: .8s; } .tv-joker__wave:nth-child(3) { animation-delay: 1.6s; }
+@keyframes tv-joker-wave { 0% { opacity: .9; transform: scale(.6); } 100% { opacity: 0; transform: scale(2.6); } }
+/* Zweite Chance: Rückspul-Bogen */
+.tv-joker__rewind { width: calc(var(--u) * 36); aspect-ratio: 1; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 60%, color-mix(in srgb, var(--joker) 70%, transparent) 95%, transparent 100%);
+  mask: radial-gradient(circle, transparent 58%, #000 60%, #000 66%, transparent 68%); animation: tv-joker-spin 1.2s linear infinite reverse; }
+/* Doppelkrone: Strahlen und Multiplikator */
+.tv-joker__rays { width: calc(var(--u) * 60); aspect-ratio: 1; background: repeating-conic-gradient(color-mix(in srgb, var(--joker) 45%, transparent) 0 6deg, transparent 6deg 18deg);
+  mask: radial-gradient(circle, #000 10%, transparent 65%); animation: tv-joker-spin 14s linear infinite, wk-fade .8s both; }
+.tv-joker__times { z-index: 3; --tx: calc(var(--u) * 13); --ty: calc(var(--u) * -9); transform: translate(var(--tx), var(--ty)) rotate(-8deg); font: 900 calc(var(--u) * 9) var(--wk-font-display); color: var(--joker);
+  text-shadow: 0 0 calc(var(--u) * 3) var(--joker), 0 4px 0 #6b4310; animation: tv-joker-times 1.2s cubic-bezier(.2, 1.6, .4, 1) .7s both; }
+@keyframes tv-joker-times { 0% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(3) rotate(-20deg); } 100% { opacity: 1; transform: translate(var(--tx), var(--ty)) rotate(-8deg); } }
+.q-static .tv-joker__fx > *, .q-static .tv-joker .tv-joker-card { animation: none !important; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .tv-joker__fx > *, .tv-joker .tv-joker-card { animation: none !important; } }

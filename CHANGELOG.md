@@ -5,6 +5,7 @@ Format: neueste Einträge oben. Versionen folgen `package.json`.
 ## 2.0.0 – fortlaufend (27.–28.11.2026)
 
 ### 28.11.2026
+- **Joker-Inszenierung** auf dem TV: eigene Farbe, Effektebene, Partikel und Klangfolge je Joker, Effekttext aus der Joker-Definition.
 - **Audio:** Rückmeldetöne auf Smartphones (abschaltbar), Doppelauslöse-Schutz und Stimmenlimit im TV, Ticks in der kritischen Zeitphase, Beitrittsklang. Regie-Hauptaktion als feste Leiste.
 - **Globale Regie-Benachrichtigungen** mit Prioritäten, Deduplizierung, Gruppierung, Aktionen direkt in der Meldung (Joker, Buzzer, Antworten, Zeitablauf, Stechen) und Verlauf.
 - **Stechen begrenzt** (Engine): `rules.maxTiebreaks` (Standard 3), Zähler je Insel/Gesamtentscheidung, danach Pflicht zur Regieentscheidung; keine Endlosschleife, keine doppelte Eroberung. Statusanzeige in Regie, TV und Smartphone; einstellbar im Show-Editor.

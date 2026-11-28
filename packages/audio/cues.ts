@@ -25,7 +25,17 @@ export function playFx(engine: AudioEngine, fx: Fx, serverNow: number, countdown
     case 'capture': engine.synth('whoosh'); engine.synth('flag', 0.5); engine.synth('fanfare', 1.1); break;
     case 'reward': engine.play('coins', { at: 1.4, gain: 1.2 }); engine.synth('sparkle', 1.5); engine.play('coins', { at: 2.1, rate: 1.1 }); break;
     case 'final-unlock': engine.synth('gong'); engine.synth('crown', 1.2); break;
-    case 'joker': engine.play('wings'); engine.synth('sparkle', 0.3); break;
+    case 'joker':
+      // Eigener Klang je Joker; Aufladen → Einschlag (0,5 s) → Abschluss.
+      engine.play('wings'); engine.synth('whoosh', 0.05);
+      switch (fx.jokerId) {
+        case 'time': [0.5, 0.75, 1.0, 1.25].forEach((at, i) => engine.play('tick', { at, rate: 1 + i * 0.12, gain: 1.1, reverb: 0.3 })); engine.synth('sparkle', 1.4); break;
+        case 'oracle': engine.synth('reveal', 0.45); engine.synth('sparkle', 1.1); break;
+        case 'second': engine.play('unroll', { at: 0.45, rate: 0.8 }); engine.synth('gong', 0.9); break;
+        case 'double': engine.play('coins', { at: 0.6, gain: 1.2 }); engine.synth('fanfare-short', 0.7); engine.play('coins', { at: 1.2, rate: 1.15 }); break;
+        default: engine.synth('sparkle', 0.3);
+      }
+      break;
     case 'tiebreak': engine.synth('drumroll'); engine.synth('gong', 2.6); break;
     case 'winner': engine.synth('drumroll'); engine.synth('fanfare', 2.7); engine.synth('applause', 3.4); engine.synth('crown', 3.0); break;
     case 'score': if ((fx.points ?? 0) > 0) engine.play('coins'); else engine.play('deny'); break;

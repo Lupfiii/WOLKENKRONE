@@ -213,7 +213,7 @@ function Theatre({ state, players, code, online, windowed, soundLocked }: { stat
       {state.overlay && <SceneOverlay state={state} key={state.overlay} />}
       <div className="tv-frame" aria-hidden="true" />
       <div className="tv-brand" aria-hidden="true"><span className="tv-brand__crown" />NEXUS STUDIO</div>
-      {overlay && !(state.overlay === 'standings' && overlay.fx.kind === 'score') && <FxOverlay fx={overlay.fx} state={state} key={overlay.fx.id} />}
+      {overlay && !(state.overlay === 'standings' && overlay.fx.kind === 'score') && <FxOverlay fx={overlay.fx} state={state} quality={quality} key={overlay.fx.id} />}
       {state.paused && <div className="tv-status tv-status--pause" role="status"><Icon name="pause" size={60} /><span>Kurze Pause</span></div>}
       {!online && <div className="tv-status" role="status"><span className="wk-spinner" /> Verbindung wird wiederhergestellt …</div>}
       {windowed && !preview && <div className="tv-hint" role="status">Fenstermodus – Vollbild über die Bildschirmoptionen</div>}
@@ -232,11 +232,11 @@ function useQuality(state: PublicState): [Quality, (value: string) => void] {
   return [quality, set];
 }
 
-function FxOverlay({ fx, state }: { fx: Fx; state: PublicState }) {
+function FxOverlay({ fx, state, quality }: { fx: Fx; state: PublicState; quality: Quality }) {
   const team = fx.teamId ? state.teams[fx.teamId] : undefined;
   if (fx.kind === 'joker' && fx.jokerId && team) {
     const def = state.jokerDefs.find(item => item.id === fx.jokerId);
-    return <div className="tv-overlay tv-overlay--joker"><JokerBadge jokerId={fx.jokerId} team={team} name={def?.name ?? 'Joker'} /></div>;
+    return <div className="tv-overlay tv-overlay--joker"><JokerBadge jokerId={fx.jokerId} team={team} name={def?.name ?? 'Joker'} effect={def?.description} quality={quality} /></div>;
   }
   if (fx.kind === 'buzz' && team) {
     return <div className="tv-overlay tv-overlay--buzz" style={{ '--team': team.color } as Style} />;

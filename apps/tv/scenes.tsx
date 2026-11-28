@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import type { JokerId, Quality, TeamId } from '../../packages/contracts/index.js';
-import type { PublicState } from '../../packages/core/index.js';
+import type { PublicState, PublicTeam } from '../../packages/core/index.js';
 import { Atlas } from '../../packages/graphics/Atlas.js';
 import { Particles } from '../../packages/graphics/Particles.js';
 import { Scene3D } from '../../packages/graphics/Scene3D.js';
@@ -412,11 +412,31 @@ export function SceneOverlay({ state }: { state: PublicState }) {
   </div>;
 }
 
-export function JokerBadge({ jokerId, team, name }: { jokerId: JokerId; team: { name: string; color: string }; name: string }) {
-  return <div className="tv-joker-card" style={teamStyle(team.color)}>
-    <div className="tv-joker-card__face wk-slot wk-frame wk-slot--legendary"><Icon name={jokerIcon[jokerId]} size={150} /></div>
-    <p className="tv-eyebrow">Joker</p>
-    <h2 className="wk-display">{name}</h2>
-    <p>{team.name}</p>
+/** Eigene Identität je Joker: Farbe, Effektebene, Partikel. Inhaltliche Wirkung kommt aus der Joker-Definition. */
+const jokerLook: Record<JokerId, { color: string; particles: string[] }> = {
+  time: { color: '#6fe3ff', particles: ['#6fe3ff', '#d9f7ff', '#ffffff'] },
+  oracle: { color: '#c49bff', particles: ['#c49bff', '#efe2ff', '#8f6bff'] },
+  second: { color: '#7fe3a0', particles: ['#7fe3a0', '#e0ffe9', '#3fbf7a'] },
+  double: { color: '#ffcf5a', particles: ['#ffc266', '#fff0c4', '#e6a63a'] },
+};
+
+export function JokerBadge({ jokerId, team, name, effect, quality = 'cinema' }: { jokerId: JokerId; team: { name: string; color: string; crest?: PublicTeam['crest'] }; name: string; effect?: string; quality?: Quality }) {
+  const look = jokerLook[jokerId];
+  return <div className={cx('tv-joker', `tv-joker--${jokerId}`)} style={{ ...teamStyle(team.color), '--joker': look.color } as Style}>
+    <div className="tv-joker__fx" aria-hidden="true">
+      {jokerId === 'time' && <><i className="tv-joker__ring" /><i className="tv-joker__ring tv-joker__ring--b" /><i className="tv-joker__ring tv-joker__ring--c" /></>}
+      {jokerId === 'oracle' && <><i className="tv-joker__wave" /><i className="tv-joker__wave" /><i className="tv-joker__wave" /></>}
+      {jokerId === 'second' && <i className="tv-joker__rewind" />}
+      {jokerId === 'double' && <><i className="tv-joker__rays" /><b className="tv-joker__times">×2</b></>}
+      <i className="tv-joker__flash" />
+    </div>
+    {quality !== 'static' && <Particles kind={jokerId === 'double' ? 'gold' : 'embers'} colors={look.particles} burst density={quality === 'low' ? 0.4 : 0.8} />}
+    <div className="tv-joker-card">
+      <div className="tv-joker-card__face wk-slot wk-frame wk-slot--legendary"><Icon name={jokerIcon[jokerId]} size={150} /></div>
+      <p className="tv-eyebrow">Joker aktiviert</p>
+      <h2 className="wk-display">{name}</h2>
+      <p className="tv-joker-card__team">{team.crest && <TeamCrest crest={team.crest} color={team.color} size={44} />}{team.name}</p>
+      {effect && <p className="tv-joker-card__effect">{effect}</p>}
+    </div>
   </div>;
 }

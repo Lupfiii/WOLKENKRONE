@@ -83,11 +83,13 @@ for (const winner of ['a', 'b'] as const) {
 await scene('weltkarte-erobert', state, 3000);
 for (const overlay of ['standings', 'map', 'logo'] as const) await scene(`einblendung-${overlay}`, run(state, { type: 'scene.overlay', overlay }), 2500);
 state = run(state, { type: 'scene.overlay', overlay: 'none' });
-await scene('inselintro', run(state, advance, { type: 'joker.use', teamId: 'b', jokerId: 'double' }), 3500);
+await scene('inselintro', run(state, advance, { type: 'joker.use', teamId: 'b', jokerId: 'double' }), 1700);
 await scene('pruefung-intro', run(state, advance), 4000);
 state = run(state, advance);
 await scene('quiz-countdown', state, 600);
 await scene('quiz-offen', state, 3000);
+await scene('joker-zeit', run(state, { type: 'joker.use', teamId: 'a', jokerId: 'time' }), 1700);
+await scene('joker-orakel', run(state, { type: 'joker.use', teamId: 'b', jokerId: 'oracle' }), 1700);
 const correct = (currentTrial(state) as { questions: { correct: number }[] }).questions[0].correct;
 const sizes = Object.fromEntries(teamIdsUsed.map(id => [id, Object.values(players).filter(player => player.teamId === id).length]));
 await scene('quiz-aufloesung', run(state, { type: 'question.close' }, { type: 'question.reveal', teamSizes: sizes,
