@@ -393,3 +393,5 @@ html, body { background: #000; overflow: hidden; }
 @keyframes tv-joker-times { 0% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(3) rotate(-20deg); } 100% { opacity: 1; transform: translate(var(--tx), var(--ty)) rotate(-8deg); } }
 .q-static .tv-joker__fx > *, .q-static .tv-joker .tv-joker-card { animation: none !important; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .tv-joker__fx > *, .tv-joker .tv-joker-card { animation: none !important; } }
+.tv-herald__motto { font: italic 500 calc(var(--u) * 1.3) var(--wk-font-serif) !important; color: var(--wk-gold-0) !important; margin: 0 0 .4em !important; animation: tv-rise .8s var(--wk-ease-out) calc(var(--delay) + .6s) both; }
+.tv-teams.is-settled .tv-herald__motto { animation: none; }

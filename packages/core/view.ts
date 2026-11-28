@@ -1,14 +1,14 @@
 // Öffentliche Projektion des Spielzustands für TV und Spieler. Enthält keine Lösungen vor der Auflösung.
 // Die Security Rules lesen ausschließlich Felder dieser Projektion (public/…), um Eingaben zu validieren.
 import type {
-  AudioMood, AudioSettings, BuzzClaim, Chest, Crest, Fx, GameState, JokerDef, JokerId, Phase, Realm, Scenery, Stage, TeamId, TrialKind,
+  AudioMood, AudioSettings, BuzzClaim, Chest, Crest, CrestShape, Fx, GameState, JokerDef, JokerId, Phase, Realm, Scenery, Stage, TeamId, TrialKind,
 } from '../contracts/index.js';
 import {
   activeResults, currentIsland, currentTrial, isFinalIsland, islandWins, jokersLeft, jokerWindow, moodFor, ranking, scores, teamIds, winsNeeded,
 } from './engine.js';
 
 export interface PublicTeam {
-  id: TeamId; name: string; color: string; crest: Crest; score: number;
+  id: TeamId; name: string; color: string; crest: Crest; secondary?: string; shape?: CrestShape; motto?: string; score: number;
   captured: string[];
   jokers: Record<JokerId, { left: number; open: boolean }>;
 }
@@ -72,6 +72,7 @@ export function toPublic(state: GameState): PublicState {
     const open = jokerWindow(state, team.id);
     teams[team.id] = {
       id: team.id, name: team.name, color: team.color, crest: team.crest, score: totals[team.id],
+      ...(team.secondary ? { secondary: team.secondary } : {}), ...(team.shape ? { shape: team.shape } : {}), ...(team.motto ? { motto: team.motto } : {}),
       captured: project.islands.filter(island => state.captures[island.id] === team.id).map(island => island.id),
       jokers: Object.fromEntries((['time', 'oracle', 'second', 'double'] as JokerId[]).map(id => [id, { left: left[id], open: open[id] && left[id] > 0 }])) as PublicTeam['jokers'],
     };

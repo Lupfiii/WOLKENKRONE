@@ -172,7 +172,7 @@ function Context({ state, runtime, code, act, busy, players }: { state: GameStat
           <b className="wk-num">{timer.countdown > 0 ? timer.countdown : `${Math.floor(timer.seconds / 60)}:${String(timer.seconds % 60).padStart(2, '0')}`}</b>
         </div>
         {challenge.questionKey && <div className="desk-answers"><span className="wk-eyebrow">Antworten</span><b className="wk-num">{answered} / {activePlayers}</b></div>}
-        <div className="desk-trial-score">{teams.map(team => <span key={team.id} style={{ '--team': team.color } as Style}><TeamCrest crest={team.crest} color={team.color} size={20} />{challenge.scores[team.id] ?? 0}</span>)}</div>
+        <div className="desk-trial-score">{teams.map(team => <span key={team.id} style={{ '--team': team.color } as Style}><TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={20} />{challenge.scores[team.id] ?? 0}</span>)}</div>
       </div>
       <div className="admin-row">
         <Button size="s" disabled={busy || state.timer.status === 'idle'} onClick={() => void act(() => runtime.dispatch({ type: 'timer.add', seconds: -10 }))}>−10 s</Button>

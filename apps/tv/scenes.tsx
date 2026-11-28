@@ -24,7 +24,7 @@ export function ScoreBar({ state }: { state: PublicState }) {
     {state.teamOrder.map(id => {
       const team = state.teams[id]!;
       return <div key={id} className="tv-scorebar__team" style={teamStyle(team.color)}>
-        <TeamCrest crest={team.crest} color={team.color} size={44} />
+        <TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={44} />
         <span className="tv-scorebar__name">{team.name}</span>
         <span className="tv-scorebar__keys" aria-label={`${team.captured.length} Gebiete`}>{team.captured.map(id => <i key={id} />)}</span>
         <b className="wk-num" data-testid={`tv-score-${id}`}>{team.score}</b>
@@ -69,7 +69,7 @@ export function LobbyScene({ state, players, code }: SceneProps) {
         const team = state.teams[id]!;
         const members = Object.entries(players).filter(([, player]) => player.teamId === id && !player.kicked);
         return <section key={id} className="tv-roster" style={teamStyle(team.color)}>
-          <header><TeamCrest crest={team.crest} color={team.color} size={56} /><h2 className="wk-display">{team.name}</h2><b className="wk-num">{members.length}</b></header>
+          <header><TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={56} /><h2 className="wk-display">{team.name}</h2><b className="wk-num">{members.length}</b></header>
           <ul>{members.map(([uid, player]) => <li key={uid} className={cx(player.ready && 'is-ready')}>
             <span>{player.name}</span>{player.ready && <Icon name="check" size={22} label="bereit" />}
           </li>)}</ul>
@@ -102,8 +102,9 @@ export function TeamsScene({ state, players, settled }: SceneProps) {
         const team = state.teams[id]!;
         const members = Object.values(players).filter(player => player.teamId === id && !player.kicked);
         return <section key={id} className="tv-herald" style={{ ...teamStyle(team.color), '--delay': `${0.4 + index * 0.9}s` } as Style}>
-          <div className="tv-herald__banner"><TeamCrest crest={team.crest} color={team.color} size={150} /></div>
+          <div className="tv-herald__banner"><TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={150} /></div>
           <h2 className="wk-display">{team.name}</h2>
+          {team.motto && <p className="tv-herald__motto">„{team.motto}“</p>}
           <p>{members.map(member => member.name).join(' · ') || '—'}</p>
         </section>;
       })}
@@ -173,7 +174,7 @@ function BestOf({ state }: { state: PublicState }) {
   if (!trial || trial.isTiebreak) return null;
   return <div className="tv-bestof">
     {state.teamOrder.map(id => <span key={id} style={teamStyle(state.teams[id]!.color)}>
-      <TeamCrest crest={state.teams[id]!.crest} color={state.teams[id]!.color} size={36} />
+      <TeamCrest crest={state.teams[id]!.crest} color={state.teams[id]!.color} secondary={state.teams[id]!.secondary} shape={state.teams[id]!.shape} size={36} />
       <Pips total={trial.winsNeeded} filled={trial.wins[id] ?? 0} color={state.teams[id]!.color} label={`${state.teams[id]!.name}: ${trial.wins[id] ?? 0} Siege`} />
     </span>)}
   </div>;
@@ -277,7 +278,7 @@ function Reveal({ state }: { state: PublicState }) {
       const team = state.teams[id]!;
       const entry = reveal.perTeam[id];
       return <div key={id} className={cx('tv-reveal__team', reveal.winner === id && 'is-winner')} style={teamStyle(team.color)}>
-        <TeamCrest crest={team.crest} color={team.color} size={40} /><span>{team.name}</span>
+        <TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={40} /><span>{team.name}</span>
         {entry && reveal.correct !== undefined && <b className="wk-num">{entry.correct}/{entry.total} richtig</b>}
         {entry && reveal.tally && <b className="wk-num">{entry.correct}/{entry.total} mit der Mehrheit</b>}
         {entry?.value !== undefined && <b className="wk-num">Median {formatNumber(entry.value)} · ±{formatNumber(entry.delta ?? 0)}</b>}
@@ -297,7 +298,7 @@ export function ResultScene({ state, quality, settled }: SceneProps) {
     <div className="tv-result__copy" style={winner ? teamStyle(winner.color) : undefined}>
       <p className="tv-eyebrow">{state.lastResult?.trialTitle}</p>
       <h1 className="wk-display wk-gilded">{winner ? 'Prüfung gewonnen' : 'Unentschieden'}</h1>
-      {winner && <p className="tv-result__team"><TeamCrest crest={winner.crest} color={winner.color} size={72} /> {winner.name}</p>}
+      {winner && <p className="tv-result__team"><TeamCrest crest={winner.crest} color={winner.color} secondary={winner.secondary} shape={winner.shape} size={72} /> {winner.name}</p>}
       <BestOf state={state} />
     </div>
     {winner && !settled && quality !== 'static' && <Particles kind="gold" density={0.6} />}
@@ -357,7 +358,7 @@ export function WinnerScene({ state, quality, settled }: SceneProps) {
       <p className="tv-eyebrow">{winner ? 'Träger der Wolkenkrone' : 'Geteilte Krone'}</p>
       <h1 className="wk-display wk-gilded tv-winner__name" data-testid="tv-winner">{winner ? winner.name : 'Unentschieden'}</h1>
       <ol className="tv-ranking">{state.ranking.map((id, index) => <li key={id} style={teamStyle(state.teams[id]!.color)}>
-        <span className="wk-num">{index + 1}.</span><TeamCrest crest={state.teams[id]!.crest} color={state.teams[id]!.color} size={40} />
+        <span className="wk-num">{index + 1}.</span><TeamCrest crest={state.teams[id]!.crest} color={state.teams[id]!.color} secondary={state.teams[id]!.secondary} shape={state.teams[id]!.shape} size={40} />
         <strong>{state.teams[id]!.name}</strong><b className="wk-num">{state.teams[id]!.score}</b>
       </li>)}</ol>
     </div>}
@@ -403,7 +404,7 @@ export function SceneOverlay({ state }: { state: PublicState }) {
       const team = state.teams[id]!;
       return <li key={id} style={teamStyle(team.color)}>
         <span className="tv-standings__rank wk-num">{index + 1}</span>
-        <TeamCrest crest={team.crest} color={team.color} size={64} />
+        <TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={64} />
         <div><h2 className="wk-display">{team.name}</h2>
           <p>{team.captured.length ? team.captured.map(islandId => state.islands.find(island => island.id === islandId)?.name).join(' · ') : 'Noch kein Gebiet'}</p></div>
         <b className="wk-num">{team.score}</b>
@@ -420,7 +421,7 @@ const jokerLook: Record<JokerId, { color: string; particles: string[] }> = {
   double: { color: '#ffcf5a', particles: ['#ffc266', '#fff0c4', '#e6a63a'] },
 };
 
-export function JokerBadge({ jokerId, team, name, effect, quality = 'cinema' }: { jokerId: JokerId; team: { name: string; color: string; crest?: PublicTeam['crest'] }; name: string; effect?: string; quality?: Quality }) {
+export function JokerBadge({ jokerId, team, name, effect, quality = 'cinema' }: { jokerId: JokerId; team: Pick<PublicTeam, 'name' | 'color' | 'secondary' | 'shape'> & { crest?: PublicTeam['crest'] }; name: string; effect?: string; quality?: Quality }) {
   const look = jokerLook[jokerId];
   return <div className={cx('tv-joker', `tv-joker--${jokerId}`)} style={{ ...teamStyle(team.color), '--joker': look.color } as Style}>
     <div className="tv-joker__fx" aria-hidden="true">
@@ -435,7 +436,7 @@ export function JokerBadge({ jokerId, team, name, effect, quality = 'cinema' }: 
       <div className="tv-joker-card__face wk-slot wk-frame wk-slot--legendary"><Icon name={jokerIcon[jokerId]} size={150} /></div>
       <p className="tv-eyebrow">Joker aktiviert</p>
       <h2 className="wk-display">{name}</h2>
-      <p className="tv-joker-card__team">{team.crest && <TeamCrest crest={team.crest} color={team.color} size={44} />}{team.name}</p>
+      <p className="tv-joker-card__team">{team.crest && <TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={44} />}{team.name}</p>
       {effect && <p className="tv-joker-card__effect">{effect}</p>}
     </div>
   </div>;

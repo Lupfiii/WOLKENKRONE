@@ -110,7 +110,7 @@ function Join({ state, code, uid, players, onLeave }: { state: PublicState; code
           const team = state.teams[id]!;
           return <button type="button" key={id} role="radio" aria-checked={teamId === id} className={cx('play-team-card', teamId === id && 'is-selected')}
             style={{ '--team': team.color } as Style} onClick={() => { setTeamId(id); vibrate(15); }}>
-            <TeamCrest crest={team.crest} color={team.color} size={54} />
+            <TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={54} />
             <strong>{team.name}</strong>
             <span className="wk-muted">{counts[id] ?? 0} {counts[id] === 1 ? 'Mitglied' : 'Mitglieder'}</span>
           </button>;
@@ -161,7 +161,7 @@ function Controller(props: ControllerProps) {
   if (!team) return <ErrorScreen message="Dein Team existiert in dieser Show nicht mehr. Bitte neu beitreten." action={<Button onClick={() => void leaveRoom(props.code, props.uid).catch(() => undefined)}>Neu beitreten</Button>} />;
   return <main className="play-main">
     <section className="play-identity" aria-label="Dein Team">
-      <TeamCrest crest={team.crest} color={team.color} size={44} />
+      <TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={44} />
       <div><strong>{name}</strong><span>{team.name}</span></div>
       <div className="play-identity__score"><span className="wk-eyebrow">Punkte</span><b className="wk-num">{team.score}</b></div>
     </section>

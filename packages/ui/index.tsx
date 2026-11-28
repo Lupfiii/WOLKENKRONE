@@ -4,7 +4,7 @@ import {
   type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes,
 } from 'react';
 import { iconNames, type IconName } from './sprites/sprites.js';
-import type { Crest } from '../contracts/index.js';
+import type { Crest, CrestShape } from '../contracts/index.js';
 import './fonts.js';
 import './ui.css';
 
@@ -21,12 +21,13 @@ export function Icon({ name, tone = 'gold', size = 24, color, label, className }
     role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} />;
 }
 
-export const crestIcon: Record<Crest, IconName> = { sun: 'sun', moon: 'moon', star: 'star', crown: 'crown', flame: 'flame', leaf: 'leaf', bolt: 'bolt', shield: 'shield' };
+/** Wappensymbol → Icon (die Wappennamen sind Icon-Namen des lizenzierten Atlas). */
+export const crestIcon = (crest: Crest): IconName => crest;
 
-/** Teamwappen: Rautenschild in Teamfarbe mit goldenem Symbol. */
-export function TeamCrest({ crest, color, size = 40, className }: { crest: Crest; color: string; size?: number; className?: string }) {
-  return <span className={cx('wk-team-crest', className)} style={{ '--team': color, '--size': `${size}px` } as Style} aria-hidden="true">
-    <Icon name={crestIcon[crest]} tone="gold" size={Math.round(size * 0.56)} />
+/** Teamwappen: Schild (Raute, Wappenschild, Kreis, Sechseck) in Team- und Zweitfarbe mit goldenem Symbol. */
+export function TeamCrest({ crest, color, secondary, shape = 'diamond', size = 40, className }: { crest: Crest; color: string; secondary?: string; shape?: CrestShape; size?: number; className?: string }) {
+  return <span className={cx('wk-team-crest', `wk-team-crest--${shape}`, className)} style={{ '--team': color, ...(secondary ? { '--team2': secondary } : {}), '--size': `${size}px` } as Style} aria-hidden="true">
+    <Icon name={crestIcon(crest)} tone="gold" size={Math.round(size * (shape === 'diamond' ? 0.56 : 0.6))} />
   </span>;
 }
 

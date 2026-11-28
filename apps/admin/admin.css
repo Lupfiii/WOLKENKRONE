@@ -194,3 +194,14 @@ body { background:
 @keyframes desk-ready { from { transform: scale(.97); filter: brightness(1.4); } }
 @media (prefers-reduced-motion: reduce) { .desk-primary .desk-primary__btn { animation: none; } }
 @media (max-width: 1180px) { .desk-primary { width: calc(100vw - 24px); } }
+
+/* ── Teamgestaltung ───────────────────────────────────────────────────── */
+.team-designer { display: grid; gap: 8px; min-width: 0; }
+.team-designer__preview { display: flex; align-items: center; gap: 14px; padding: 10px 12px; background: linear-gradient(90deg, color-mix(in srgb, var(--team) 28%, #0009), #0006 70%); border-left: 3px solid var(--team); }
+.team-designer__preview b { display: block; font-size: 1.2rem; letter-spacing: .05em; }
+.team-designer__preview i { display: block; color: var(--wk-text-muted); font-family: var(--wk-font-serif); }
+.team-designer__shapes, .team-designer__icons { display: flex; flex-wrap: wrap; gap: 4px; }
+.team-designer__icons { max-height: 168px; overflow-y: auto; padding: 2px; }
+.team-designer__pick { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: #0005; border: 1px solid transparent; cursor: pointer; transition: transform var(--wk-dur-1) var(--wk-ease-out); }
+.team-designer__pick:hover { transform: scale(1.08); border-color: var(--wk-line-strong); }
+.team-designer__pick.is-active { border-color: var(--wk-gold-1); box-shadow: 0 0 12px #f0c66a55; background: #f0c66a1a; }

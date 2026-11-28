@@ -248,7 +248,7 @@ function FxOverlay({ fx, state, quality }: { fx: Fx; state: PublicState; quality
   }
   if (fx.kind === 'score' && team) {
     return <div className="tv-overlay tv-overlay--score" style={{ '--team': team.color } as Style}>
-      <TeamCrest crest={team.crest} color={team.color} size={70} /><span>{team.name}</span><b className="wk-num">{(fx.points ?? 0) > 0 ? '+' : ''}{fx.points}</b>
+      <TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={70} /><span>{team.name}</span><b className="wk-num">{(fx.points ?? 0) > 0 ? '+' : ''}{fx.points}</b>
     </div>;
   }
   return null;

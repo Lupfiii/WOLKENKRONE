@@ -22,13 +22,24 @@ export const realmSchema = z.enum(['forest', 'desert', 'sakura', 'asgard', 'xiba
 export type Realm = z.infer<typeof realmSchema>;
 export const chestSchema = z.enum(['classic', 'royal', 'pirate', 'crystal', 'ancient', 'void', 'jungle', 'ice', 'lava', 'magic']);
 export type Chest = z.infer<typeof chestSchema>;
-export const crestSchema = z.enum(['sun', 'moon', 'star', 'crown', 'flame', 'leaf', 'bolt', 'shield']);
+/** Wappensymbole: Teilmenge der lizenzierten Cinder-UI-Icons (Name = Icon-Name). Erweiterungen nur anhängen. */
+export const CRESTS = ['sun', 'moon', 'star', 'crown', 'flame', 'leaf', 'bolt', 'shield',
+  'amulet', 'anvil', 'armor', 'arrow', 'axe', 'bag', 'bomb', 'book', 'boots', 'bow', 'chest', 'coin', 'compass', 'dagger', 'droplet',
+  'eye', 'flag', 'gem', 'hammer', 'heart', 'helmet', 'hourglass', 'key', 'lantern', 'lock', 'map', 'paw', 'pickaxe', 'potion', 'quill',
+  'ring', 'scroll', 'skull', 'snowflake', 'staff', 'sword', 'target', 'torch', 'trophy'] as const;
+export const crestSchema = z.enum(CRESTS);
+export const crestShapeSchema = z.enum(['diamond', 'shield', 'circle', 'hex']);
+export type CrestShape = z.infer<typeof crestShapeSchema>;
 export type Crest = z.infer<typeof crestSchema>;
 export const qualitySchema = z.enum(['cinema', 'low', 'static']);
 export type Quality = z.infer<typeof qualitySchema>;
 
 // ── Projekt / Show-Vorlage ───────────────────────────────────────────────────
-export const teamSchema = z.object({ id: teamIdSchema, name: text(32), color, crest: crestSchema });
+export const teamSchema = z.object({
+  id: teamIdSchema, name: text(32), color, crest: crestSchema,
+  /** Optional: Zweitfarbe (Verlauf im Wappen), Schildform, Motto für die Teamvorstellung. */
+  secondary: color.optional(), shape: crestShapeSchema.optional(), motto: z.string().trim().max(60).optional(),
+});
 export type Team = z.infer<typeof teamSchema>;
 
 export const quizQuestionSchema = z.object({

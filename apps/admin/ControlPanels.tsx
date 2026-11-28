@@ -1,12 +1,13 @@
 // Module des Regiepults: Punkte, Joker, Spieler, Geräte, Audio, Protokoll, Show-Editor, Gefahrenzone.
 import { useEffect, useMemo, useState } from 'react';
 import { ref, serverTimestamp, set } from 'firebase/database';
-import { audioMoodSchema, type AudioMood, type Crest, type GameState, type JokerId, type Player, type Presence, type Project, type TeamId } from '../../packages/contracts/index.js';
+import { CRESTS, audioMoodSchema, type AudioMood, type CrestShape, type GameState, type JokerId, type Player, type Presence, type Project, type TeamId } from '../../packages/contracts/index.js';
 import { jokerWindow, jokersLeft, scores, type PublicState } from '../../packages/core/index.js';
 import type { DispatchResult, HostRuntime } from '../../packages/net/host.js';
 import { explainError, firebase } from '../../packages/net/firebase.js';
 import { paths } from '../../packages/net/paths.js';
 import { Button, Check, Field, Icon, Panel, Select, TeamCrest, TextInput, cx, useUi, type Style } from '../../packages/ui/index.js';
+import { colorIssues } from '../shared/colors.js';
 import { jokerIcon, jokerWhen } from '../shared/labels.js';
 import { useLog } from './useHost.js';
 
@@ -26,7 +27,7 @@ export function ScoreDesk({ state, runtime, act, busy }: { state: GameState; run
   };
   return <Panel variant="header" title="Punkte" icon="coin" className="desk-scores">
     {state.project.teams.map(team => <div key={team.id} className="desk-score" style={{ '--team': team.color } as Style}>
-      <TeamCrest crest={team.crest} color={team.color} size={34} />
+      <TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={34} />
       <b className="desk-score__name" title={team.name}>{team.name}</b>
       <small className="wk-muted desk-score__meta">{state.project.islands.filter(island => state.captures[island.id] === team.id).map(island => island.name).join(', ') || 'noch kein Gebiet'}</small>
       <strong className="wk-num" data-testid={`score-${team.id}`}>{totals[team.id]}</strong>
@@ -64,7 +65,7 @@ export function JokerDesk({ state, runtime, act, busy }: { state: GameState; run
         const left = jokersLeft(state, team.id);
         const window = jokerWindow(state, team.id);
         return <tr key={team.id} style={{ '--team': team.color } as Style}>
-          <th><TeamCrest crest={team.crest} color={team.color} size={20} /> {team.name}</th>
+          <th><TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={20} /> {team.name}</th>
           {state.project.jokers.map(joker => <td key={joker.id}>
             <span className={cx('desk-joker-left', left[joker.id] === 0 && 'is-used')}>{left[joker.id]}×</span>
             <Button size="s" disabled={busy || !window[joker.id]} onClick={() => void confirm({ title: `${joker.name} für ${team.name} einsetzen?`, body: joker.description, confirm: 'Einsetzen' })
@@ -82,7 +83,7 @@ export function PlayersPanel({ state, runtime, players, presence, view }: { stat
   const run = (task: Promise<void>, message: string) => void task.then(() => toast(message, 'ok')).catch(error => toast(explainError(error), 'error'));
   return <Panel variant="header" title={`Spieler (${Object.values(players).filter(player => !player.kicked).length})`} icon="group" className="desk-players">
     {groups.map(({ team, members }) => <div key={team.id} className="desk-team" style={{ '--team': team.color } as Style}>
-      <h3><TeamCrest crest={team.crest} color={team.color} size={22} /> {team.name} <span className="wk-muted">({members.filter(([, player]) => !player.kicked).length})</span></h3>
+      <h3><TeamCrest crest={team.crest} color={team.color} secondary={team.secondary} shape={team.shape} size={22} /> {team.name} <span className="wk-muted">({members.filter(([, player]) => !player.kicked).length})</span></h3>
       {members.length === 0 && <p className="wk-muted">Noch niemand.</p>}
       <ul>{members.map(([uid, player]) => {
         const online = presence[uid]?.online;
@@ -154,12 +155,45 @@ export function LogPanel({ code }: { code: string }) {
   </Panel>;
 }
 
-const crests: Crest[] = ['sun', 'moon', 'star', 'crown', 'flame', 'leaf', 'bolt', 'shield'];
+const shapeLabel: Record<CrestShape, string> = { diamond: 'Raute', shield: 'Wappenschild', circle: 'Medaillon', hex: 'Sechseck' };
+
+/** Teamgestaltung mit Live-Vorschau: Name, Farben, Schildform, Symbol (Raster), Motto. */
+function TeamDesigner({ item, onChange }: { item: Project['teams'][number]; onChange: (patch: Partial<Project['teams'][number]>) => void }) {
+  const [filter, setFilter] = useState('');
+  const shape = item.shape ?? 'diamond';
+  return <fieldset className="team-designer" style={{ '--team': item.color } as Style}>
+    <legend>Team {item.id.toUpperCase()}</legend>
+    <div className="team-designer__preview" aria-label="Vorschau">
+      <TeamCrest crest={item.crest} color={item.color} secondary={item.secondary} shape={shape} size={84} />
+      <div><b className="wk-display">{item.name || 'Teamname'}</b>{item.motto && <i>„{item.motto}“</i>}</div>
+    </div>
+    <Field label="Name"><TextInput value={item.name} maxLength={32} onChange={event => onChange({ name: event.target.value })} /></Field>
+    <Field label="Motto (optional)"><TextInput value={item.motto ?? ''} maxLength={60} placeholder="z. B. Wir greifen nach den Sternen" onChange={event => onChange({ motto: event.target.value || undefined })} /></Field>
+    <div className="admin-row">
+      <label className="desk-color">Farbe <input type="color" value={item.color} onChange={event => onChange({ color: event.target.value })} /></label>
+      <label className="desk-color">Zweitfarbe <input type="color" value={item.secondary ?? item.color} onChange={event => onChange({ secondary: event.target.value })} /></label>
+      {item.secondary && <Button size="s" variant="ghost" onClick={() => onChange({ secondary: undefined })}>Ohne Zweitfarbe</Button>}
+    </div>
+    <div className="team-designer__shapes" role="radiogroup" aria-label="Schildform">
+      {(Object.keys(shapeLabel) as CrestShape[]).map(value => <button key={value} type="button" role="radio" aria-checked={shape === value} title={shapeLabel[value]}
+        className={cx('team-designer__pick', shape === value && 'is-active')} onClick={() => onChange({ shape: value })}>
+        <TeamCrest crest={item.crest} color={item.color} secondary={item.secondary} shape={value} size={34} /></button>)}
+    </div>
+    <TextInput value={filter} onChange={event => setFilter(event.target.value.toLowerCase())} placeholder={`Symbol suchen (${CRESTS.length})`} aria-label="Symbol suchen" />
+    <div className="team-designer__icons" role="radiogroup" aria-label="Wappensymbol">
+      {CRESTS.filter(crest => crest.includes(filter)).map(crest => <button key={crest} type="button" role="radio" aria-checked={item.crest === crest} title={crest}
+        className={cx('team-designer__pick', item.crest === crest && 'is-active')} onClick={() => onChange({ crest })}>
+        <TeamCrest crest={crest} color={item.color} secondary={item.secondary} shape={shape} size={34} /></button>)}
+    </div>
+  </fieldset>;
+}
 export function ShowEditor({ state, runtime, act }: { state: GameState; runtime: HostRuntime; act: Act }) {
   const { confirm, toast } = useUi();
   const [draft, setDraft] = useState<Project>(state.project);
-  useEffect(() => setDraft(state.project), [state.project]);
-  const changed = JSON.stringify(draft) !== JSON.stringify(state.project);
+  // Nur bei inhaltlicher Änderung des Projekts zurücksetzen – sonst gingen Entwürfe bei jedem Spielstand-Update verloren.
+  const projectJson = useMemo(() => JSON.stringify(state.project), [state.project]);
+  useEffect(() => setDraft(JSON.parse(projectJson) as Project), [projectJson]);
+  const changed = JSON.stringify(draft) !== projectJson;
   const lobby = state.phase === 'LOBBY';
   const team = (id: TeamId, patch: Partial<Project['teams'][number]>) => setDraft({ ...draft, teams: draft.teams.map(item => item.id === id ? { ...item, ...patch } : item) });
   const apply = async () => {
@@ -182,14 +216,8 @@ export function ShowEditor({ state, runtime, act }: { state: GameState; runtime:
     <details open={lobby}>
       <summary>Teams, Regeln, Vorlage</summary>
       <Field label="Showname"><TextInput value={draft.name} maxLength={48} onChange={event => setDraft({ ...draft, name: event.target.value })} /></Field>
-      <div className="desk-editor__teams">{draft.teams.map(item => <fieldset key={item.id} style={{ '--team': item.color } as Style}>
-        <legend><TeamCrest crest={item.crest} color={item.color} size={20} /> Team {item.id.toUpperCase()}</legend>
-        <Field label="Name"><TextInput value={item.name} maxLength={32} onChange={event => team(item.id, { name: event.target.value })} /></Field>
-        <div className="admin-row">
-          <label className="desk-color">Farbe <input type="color" value={item.color} onChange={event => team(item.id, { color: event.target.value })} /></label>
-          <Select value={item.crest} onChange={event => team(item.id, { crest: event.target.value as Crest })} aria-label="Wappen">{crests.map(crest => <option key={crest} value={crest}>Wappen: {crest}</option>)}</Select>
-        </div>
-      </fieldset>)}</div>
+      <div className="desk-editor__teams">{draft.teams.map(item => <TeamDesigner key={item.id} item={item} onChange={patch => team(item.id, patch)} />)}</div>
+      {colorIssues(draft.teams).map(issue => <p key={issue.message} className="desk-warn" role="status"><Icon name="info" size={16} /> {issue.message}</p>)}
       <div className="desk-editor__rules">
         <Check label="Vorzeitige Eroberung bei sicherer Mehrheit" checked={draft.rules.earlyCapture} onChange={event => setDraft({ ...draft, rules: { ...draft.rules, earlyCapture: event.target.checked } })} />
         <Check label="Spätbeitritt erlauben" checked={draft.rules.lateJoin} onChange={event => setDraft({ ...draft, rules: { ...draft.rules, lateJoin: event.target.checked } })} />
