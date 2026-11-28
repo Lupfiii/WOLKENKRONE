@@ -146,6 +146,16 @@ function Theatre({ state, players, code, online, windowed, soundLocked }: { stat
   useEffect(() => { if (!preview) audio.setSettings(state.audio); }, [state.audio]);
   useEffect(() => { if (!preview) audio.setMood(state.paused ? 'silence' : state.mood); }, [state.mood, state.paused]);
   const timer = timerView(state, now);
+  // Kritische Zeitphase: Ticks in den letzten fünf Sekunden (je Sekunde genau einmal).
+  const critical = !preview && state.phase === 'CHALLENGE_ACTIVE' && timer.running && timer.countdown <= 0 && timer.seconds > 0 && timer.seconds <= 5 ? timer.seconds : 0;
+  useEffect(() => { if (critical) audio.play('tick', { gain: critical <= 2 ? 1.3 : 0.9, rate: critical <= 2 ? 1.25 : 1, reverb: 0.05 }); }, [critical]);
+  // Lobby: dezenter Klang, wenn jemand beitritt (nicht beim ersten Laden).
+  const playerCount = Object.values(players).filter(player => !player.kicked).length;
+  const lastCount = useRef<number | null>(null);
+  useEffect(() => {
+    if (!preview && lastCount.current !== null && playerCount > lastCount.current && state.phase === 'LOBBY') audio.synth('sparkle');
+    lastCount.current = playerCount;
+  }, [playerCount]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!preview) audio.setIntensity(state.phase === 'CHALLENGE_ACTIVE' && timer.running ? 1 - timer.fraction : 0); }, [state.phase, timer.running, Math.round(timer.fraction * 20)]);// eslint-disable-line react-hooks/exhaustive-deps
 
   const onFx = useCallback((fx: Fx) => {

@@ -115,3 +115,7 @@ Prozedural ergänzt (Web Audio, `packages/audio`): Buzzer-Gong, Fanfaren, Tromme
 1. **ZatAmazer Voxel Treasure Pack:** Bitte bestätigen, dass die Rechte vorliegen (z. B. eigenes Werk oder schriftliche Freigabe des Rechteinhabers). Bis dahin ist das Paket über `island.chest`/Szenen-Fallbacks vollständig austauschbar; ohne die Modelle laufen alle Szenen mit 2D-Fallback.
 2. Cinder UI: optionaler Credit „UI: Cinder UI by Ashbloom Games“ ist im Abspann der Show enthalten.
 3. KI-Herkunft: Voxel-Pack (KI-unterstütztes Modellieren) und Sounds (ElevenLabs) sind laut Herstellern KI-unterstützt erstellt; bei einer Veröffentlichung auf Plattformen mit KI-Kennzeichnungspflicht berücksichtigen.
+
+## Ergänzung 28.11.2026: Smartphone-Rückmeldetöne
+
+`packages/audio/feedback.ts` erzeugt alle Smartphone-Klänge per Web-Audio-Synthese zur Laufzeit (keine Audiodateien, keine Fremdlizenzen). Internetrecherche nach zusätzlichen CC0-Audiodateien wurde in dieser Sitzung nicht durchgeführt; es wurden keine externen Assets hinzugefügt.

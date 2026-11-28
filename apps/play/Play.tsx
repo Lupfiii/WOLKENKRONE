@@ -1,6 +1,7 @@
 // Player Controller: Beitritt per Raumcode/QR, Team, Bereitschaft, Buzzer, Antworten, Schätzungen, Joker.
 // Zeigt ausschließlich die Bedienelemente der aktuellen Phase. Smartphones bleiben stumm (Audio nur am TV), nutzen Haptik.
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { phoneSound } from '../../packages/audio/feedback.js';
 import { onValue, ref } from 'firebase/database';
 import type { JokerId, TeamId } from '../../packages/contracts/index.js';
 import type { PublicState, PublicTeam } from '../../packages/core/index.js';
@@ -44,7 +45,10 @@ export function Play() {
   return <div className="play" style={team ? { '--team': team.color } as Style : undefined}>
     <header className="play-top">
       <div className="play-top__brand"><span className="wk-display wk-gilded">Wolkenkrone</span><span className="wk-eyebrow">{code}</span></div>
-      <ConnectionBadge online={online} label={online ? undefined : 'Offline'} />
+      <div className="play-top__tools">
+        <SoundToggle />
+        <ConnectionBadge online={online} label={online ? undefined : 'Offline'} />
+      </div>
     </header>
     {!me ? <Join state={state} code={code} uid={user.uid} players={players} onLeave={() => enter(null)} />
       : <Controller state={state} code={code} uid={user.uid} name={me.name} teamId={me.teamId} ready={me.ready} players={players} onLeave={() => enter(null)} />}
@@ -123,7 +127,34 @@ interface ControllerProps {
   players: Record<string, { name: string; teamId: TeamId; ready: boolean; kicked?: boolean }>; onLeave: () => void;
 }
 
+/** Persönliche Rückmeldeklänge an/aus (pro Gerät gespeichert). Musik und Show-Effekte kommen nur vom TV. */
+function SoundToggle() {
+  const [on, setOn] = useState(phoneSound.enabled);
+  useEffect(() => {
+    const unlock = () => phoneSound.unlock();
+    window.addEventListener('pointerdown', unlock);
+    return () => window.removeEventListener('pointerdown', unlock);
+  }, []);
+  return <button type="button" className={cx('play-sound', on && 'is-on')} aria-pressed={on} aria-label={on ? 'Rückmeldetöne aus' : 'Rückmeldetöne an'}
+    onClick={() => { phoneSound.setEnabled(!on); setOn(!on); }}><Icon name={on ? 'sound' : 'mute'} size={18} /></button>;
+}
+
+/** Klänge zu Zustandswechseln – nie für den ersten Stand nach einem (Re-)Connect, jeder Wechsel genau einmal. */
+function usePhoneCues(state: PublicState, teamId: TeamId) {
+  const seen = useRef<string | null>(null);
+  const challenge = state.challenge;
+  const key = challenge ? `${challenge.key}:${challenge.question?.index ?? 0}:${challenge.stage}` : `${state.phase}:${state.winner ?? ''}`;
+  useEffect(() => {
+    if (seen.current === null || seen.current === key) { seen.current = key; return; }
+    seen.current = key;
+    if (challenge?.stage === 'open' && challenge.open) phoneSound.play('turn');
+    else if (challenge?.stage === 'revealed' && challenge.reveal?.winner) phoneSound.play(challenge.reveal.winner === teamId ? 'success' : 'fail');
+    else if (state.phase === 'WINNER_REVEAL' && state.winner === teamId) phoneSound.play('win');
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 function Controller(props: ControllerProps) {
+  usePhoneCues(props.state, props.teamId);
   const { state, teamId, name } = props;
   const team = state.teams[teamId];
   const now = useServerNow(200);
@@ -279,7 +310,9 @@ function Active({ state, code, uid, teamId, name, team, now }: ControllerProps &
       await submitAnswer(code, challenge.qkey, uid, teamId, value);
       setAnswerOverride({ key: challenge.qkey, value });
       vibrate(25);
+      phoneSound.play('sent');
     } catch (error) {
+      phoneSound.play('fail');
       toast(/abgelehnt/.test(explainError(error)) ? 'Zu spät – die Antwortzeit ist vorbei.' : explainError(error), 'error');
     } finally { setBusy(false); }
   };
@@ -287,8 +320,9 @@ function Active({ state, code, uid, teamId, name, team, now }: ControllerProps &
     if (!challenge.bkey || busy) return;
     setBusy(true);
     vibrate(60);
+    phoneSound.play('buzz');
     const won = await buzz(code, challenge.bkey, uid, teamId, name);
-    if (won) vibrate([80, 40, 120]);
+    if (won) { vibrate([80, 40, 120]); phoneSound.play('success'); }
     setBusy(false);
   };
 
@@ -437,6 +471,7 @@ function JokerTray({ state, code, uid, teamId, name }: { state: PublicState; cod
       await requestJoker(code, uid, teamId, name, jokerId);
       setPending(jokerId);
       vibrate([30, 30, 30]);
+      phoneSound.play('charge');
     } catch (error) { toast(/abgelehnt/.test(explainError(error)) ? 'Dieser Joker ist gerade nicht einsetzbar.' : explainError(error), 'error'); }
   };
   return <section className="play-jokers" aria-label="Jokerfach eures Teams">

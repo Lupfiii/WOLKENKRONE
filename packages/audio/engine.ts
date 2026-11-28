@@ -19,6 +19,22 @@ export class AudioEngine {
   private music?: MusicDirector;
   private settings: AudioSettings = { master: 0.85, music: 0.6, sfx: 0.9, muted: false };
   private pendingMood: AudioMood = 'lobby';
+  /** Letzte Startzeit je Klang und Zeitversatz: verhindert Doppelauslösungen (z. B. doppelt empfangene Ereignisse). */
+  private recent = new Map<string, number>();
+  private voices = 0;
+  private static readonly COOLDOWN_MS = 120;
+  private static readonly MAX_VOICES = 24;
+
+  /** false, wenn derselbe Klang gerade erst gestartet wurde oder zu viele Stimmen gleichzeitig laufen. */
+  private admit(name: string, delay: number, seconds: number) {
+    const key = `${name}@${Math.round(delay * 10)}`, now = performance.now();
+    if (now - (this.recent.get(key) ?? -Infinity) < AudioEngine.COOLDOWN_MS) return false;
+    if (this.voices >= AudioEngine.MAX_VOICES) return false;
+    this.recent.set(key, now);
+    this.voices++;
+    setTimeout(() => { this.voices = Math.max(0, this.voices - 1); }, (delay + seconds) * 1000 + 50);
+    return true;
+  }
 
   get ready() { return !!this.ctx && this.ctx.state === 'running'; }
 
@@ -79,6 +95,7 @@ export class AudioEngine {
   play(name: Sample, { gain = 1, rate = 1, at = 0, reverb = 0.25 }: { gain?: number; rate?: number; at?: number; reverb?: number } = {}) {
     const ctx = this.ctx, buffer = this.buffers.get(name);
     if (!ctx || !this.sfxBus || !this.ready) return;
+    if (!this.admit(name, at, buffer?.duration ?? 1)) return;
     if (!buffer) { this.synth(name === 'coins' ? 'sparkle' : name === 'deny' || name === 'rattle' ? 'heartbeat' : 'whoosh'); return; }
     const source = ctx.createBufferSource(); source.buffer = buffer; source.playbackRate.value = rate;
     const amp = ctx.createGain(); amp.gain.value = gain;
@@ -91,6 +108,7 @@ export class AudioEngine {
   synth(kind: Synth, delay = 0) {
     const ctx = this.ctx;
     if (!ctx || !this.sfxBus || !this.ready) return;
+    if (!this.admit(kind, delay, 3)) return;
     const t0 = ctx.currentTime + Math.max(0, delay);
     const out = ctx.createGain(); out.connect(this.sfxBus);
     if (this.reverbSend) { const send = ctx.createGain(); send.gain.value = 0.35; out.connect(send); send.connect(this.reverbSend); }

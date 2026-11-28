@@ -132,3 +132,6 @@
 .play-tally li.is-majority i { background: #f0c66a66; }
 .play-tally li.is-mine span::after { content: ' · deine Stimme'; color: var(--wk-text-muted); font-size: .85em; }
 .play-tally b { font-family: var(--wk-font-display); color: var(--wk-gold-0); }
+.play-top__tools { display: flex; align-items: center; gap: 8px; }
+.play-sound { display: grid; place-items: center; width: 36px; height: 36px; background: #0006; border: 1px solid var(--wk-line); color: var(--wk-text-muted); }
+.play-sound.is-on { color: var(--wk-gold-1); border-color: var(--wk-gold-2); }
