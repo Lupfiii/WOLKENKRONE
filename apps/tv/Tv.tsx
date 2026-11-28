@@ -18,6 +18,8 @@ import {
   ArenaScene, ChallengeScene, CreditsScene, FinalUnlockScene, IntroScene, JokerBadge, LobbyScene, MapScene, RewardScene, ResultScene, SceneOverlay, ScoreBar,
   TeamsScene, WinnerScene, type SceneProps,
 } from './scenes.js';
+import { CinemaLayers, useCinema } from './Cinema.js';
+import { SCENE_FX } from '../../packages/graphics/cinema.js';
 import '../../packages/graphics/atlas.css';
 import './tv.css';
 
@@ -118,10 +120,7 @@ function useSettled(code: string, key: string, fx: Fx[], kinds: Fx['kind'][]) {
   }, [code, key]);
 }
 
-const sceneFx: Partial<Record<PublicState['phase'], Fx['kind'][]>> = {
-  INTRO: ['intro'], TEAM_INTRO: ['teams'], WORLD_MAP: ['map'], ISLAND_INTRO: ['island'], CHALLENGE_INTRO: ['challenge'], TIEBREAK: ['tiebreak'],
-  CHALLENGE_RESULT: ['trial-won', 'trial-tie'], TERRITORY_CAPTURE: ['capture'], REWARD: ['reward'], FINAL_UNLOCK: ['final-unlock'], WINNER_REVEAL: ['winner'],
-};
+const sceneFx = SCENE_FX;
 
 function Theatre({ state, players, code, online, windowed, soundLocked }: { state: PublicState; players: SceneProps['players']; code: string; online: boolean; windowed: boolean; soundLocked: boolean }) {
   const stage = useRef<HTMLElement>(null);
@@ -129,8 +128,10 @@ function Theatre({ state, players, code, online, windowed, soundLocked }: { stat
   const now = useServerNow(state.phase === 'CHALLENGE_ACTIVE' ? 200 : 1000);
   const [overlay, setOverlay] = useState<{ fx: Fx; until: number } | null>(null);
   const [idle, setIdle] = useState(false);
-  const sceneKey = `${state.phase}:${state.islandIndex}:${state.trial?.index ?? 0}:${state.trial?.attempt ?? 0}`;
-  const settled = useSettled(code, sceneKey, state.fx, sceneFx[state.phase] ?? []) || quality === 'static';
+  const sceneKey = state.scene;
+  const seen = useSettled(code, sceneKey, state.fx, sceneFx[state.phase] ?? []) || quality === 'static';
+  const cinema = useCinema(state, quality, seen, !preview);
+  const settled = cinema.skipped;
 
   // Bühnenmaß: --u = 1 % der Bühnenbreite → identische Komposition auf Laptop, Beamer und 4K-TV.
   useLayoutEffect(() => {
@@ -203,12 +204,15 @@ function Theatre({ state, players, code, online, windowed, soundLocked }: { stat
   })();
   const showScores = !['LOBBY', 'INTRO', 'TEAM_INTRO', 'WINNER_REVEAL', 'GAME_OVER'].includes(state.phase);
   return <main className={cx('tv-theatre', idle && !preview && 'is-idle', preview && 'is-preview')}>
-    <section ref={stage} className={cx('tv-stage', `q-${quality}`, `phase-${state.phase.toLowerCase()}`, state.paused && 'is-paused')}
+    <section ref={stage} className={cx('tv-stage', `q-${quality}`, `phase-${state.phase.toLowerCase()}`, state.paused && 'is-paused', cinema.held && 'is-held')}
       style={{ '--trim': state.scenery.accent, '--intensity': state.scenery.atmosphere, '--cycle': `${state.scenery.motionSeconds}s`, '--sky': `url(${skyArt()})`, '--teams': state.teamOrder.length } as Style}
       aria-label={`Show-Bühne · ${phaseLabel[state.phase]}`} data-phase={state.phase} data-teams={state.teamOrder.length}>
       <div className="tv-sky" aria-hidden="true" />
       <div className="tv-atmosphere" aria-hidden="true"><i className="tv-rays" /><i className="tv-fog" /><i className="tv-fog tv-fog--near" /></div>
-      <div className="tv-scene-host" key={sceneKey}>{scene}</div>
+      <div className="tv-scene-host" key={`${sceneKey}#${cinema.take}`}>
+        <div className="tv-camera" data-camera={cinema.frame.camera.move} style={{ '--cam-ms': `${cinema.frame.camera.ms}ms` } as Style}>{scene}</div>
+      </div>
+      <CinemaLayers view={cinema} state={state} quality={quality} />
       {showScores && !state.overlay && <ScoreBar state={state} />}
       {state.overlay && <SceneOverlay state={state} key={state.overlay} />}
       <div className="tv-frame" aria-hidden="true" />

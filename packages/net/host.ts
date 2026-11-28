@@ -316,6 +316,7 @@ function summarize(before: GameState, after: GameState, command: Command): strin
     case 'audio.set': return 'Audio angepasst';
     case 'fx.cue': return `Effekt: ${command.cue}`;
     case 'show.finish': return 'Show vorzeitig zur Siegerehrung';
+    case 'cinema.control': return `Kinosequenz: ${({ skip: 'übersprungen', replay: 'wiederholt', hold: 'angehalten', play: 'fortgesetzt' })[command.action]}`;
     case 'scene.overlay': return command.overlay === 'none' ? 'Einblendung beendet' : `Einblendung: ${({ standings: 'Zwischenstand', map: 'Weltkarte', logo: 'Logo' })[command.overlay]}`;
   }
 }

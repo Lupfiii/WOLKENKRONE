@@ -1,10 +1,10 @@
 // Öffentliche Projektion des Spielzustands für TV und Spieler. Enthält keine Lösungen vor der Auflösung.
 // Die Security Rules lesen ausschließlich Felder dieser Projektion (public/…), um Eingaben zu validieren.
 import type {
-  AudioMood, AudioSettings, BuzzClaim, Chest, Crest, CrestShape, Fx, GameState, JokerDef, JokerId, Phase, Realm, Scenery, Stage, TeamId, TrialKind,
+  AudioMood, AudioSettings, BuzzClaim, Chest, CinemaControl, Crest, CrestShape, Fx, GameState, JokerDef, JokerId, Phase, Realm, Scenery, Stage, TeamId, TrialKind,
 } from '../contracts/index.js';
 import {
-  activeResults, currentIsland, currentTrial, isFinalIsland, islandWins, jokersLeft, jokerWindow, moodFor, ranking, scores, teamIds, winsNeeded,
+  activeResults, currentIsland, currentTrial, isFinalIsland, islandWins, jokersLeft, jokerWindow, moodFor, ranking, sceneKey, scores, teamIds, winsNeeded,
 } from './engine.js';
 
 export interface PublicTeam {
@@ -56,6 +56,9 @@ export interface PublicState {
   scenery: Scenery;
   lastResult?: { winner: TeamId | null; trialTitle: string };
   overlay?: 'standings' | 'map' | 'logo';
+  /** Schlüssel der aktuellen Szene und Regiesteuerung der Kinosequenz. */
+  scene: string;
+  cinema?: CinemaControl;
   /** Laufendes Stechen (Runde von maximal max); nur gesetzt, wenn mindestens ein Stechen gespielt wurde. */
   stechen?: { round: number; max: number };
 }
@@ -166,6 +169,7 @@ export function toPublic(state: GameState): PublicState {
     scenery: project.scenery,
     ...(last ? { lastResult: { winner: last.winner, trialTitle: currentTrial(state).title } } : {}),
     ...(state.overlay ? { overlay: state.overlay } : {}),
+    scene: sceneKey(state), ...(state.cinema && state.cinema.scene === sceneKey(state) ? { cinema: state.cinema } : {}),
     ...((state.stechen ?? 0) > 0 ? { stechen: { round: state.stechen, max: state.project.rules.maxTiebreaks } } : {}),
   };
 }

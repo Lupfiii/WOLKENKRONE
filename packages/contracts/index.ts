@@ -244,6 +244,11 @@ export const defaultAudio: AudioSettings = { master: 0.85, music: 0.6, sfx: 0.9,
 export const adjustmentSchema = z.object({ id: z.string().min(4).max(40), teamId: teamIdSchema, delta: z.number().int(), reason: text(80), at: z.number() });
 export type Adjustment = z.infer<typeof adjustmentSchema>;
 
+export const cinemaActionSchema = z.enum(['skip', 'replay', 'hold', 'play']);
+export type CinemaAction = z.infer<typeof cinemaActionSchema>;
+export const cinemaControlSchema = z.object({ scene: z.string().min(1).max(80), action: cinemaActionSchema, nonce: z.number().int().nonnegative(), at: z.number() });
+export type CinemaControl = z.infer<typeof cinemaControlSchema>;
+
 export const gameStateSchema = z.object({
   schemaVersion: z.literal(SCHEMA_VERSION),
   roomCode: roomCodeSchema,
@@ -274,6 +279,8 @@ export const gameStateSchema = z.object({
   lastCommand: z.object({ id: z.string(), type: z.string(), at: z.number() }).optional(),
   /** Von der Regie eingeblendete Zusatzszene über dem laufenden Bild (endet beim nächsten Phasenwechsel). */
   overlay: z.enum(['standings', 'map', 'logo']).optional(),
+  /** Regiesteuerung der laufenden Kinosequenz (gilt nur für die Szene `scene`). */
+  cinema: cinemaControlSchema.optional(),
   /** Revision, mit der die aktuelle Show begonnen hat (Undo geht nie davor zurück). */
   epoch: z.number().int().optional(),
   /** Gesetzt nach „Rückgängig“: Revision des wiederhergestellten Stands (für mehrfaches Undo). */
@@ -313,6 +320,7 @@ export const commandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('fx.cue'), cue: z.enum(['fanfare', 'drumroll', 'applause', 'gong', 'whoosh', 'sparkle']) }),
   z.object({ type: z.literal('show.finish') }),
   z.object({ type: z.literal('scene.overlay'), overlay: z.enum(['none', 'standings', 'map', 'logo']) }),
+  z.object({ type: z.literal('cinema.control'), action: cinemaActionSchema }),
 ]);
 export type Command = z.infer<typeof commandSchema>;
 export type CommandType = Command['type'];

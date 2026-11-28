@@ -210,8 +210,13 @@ function hasNextQuestion(state: GameState) {
   return challenge.qIndex < trial.questions.length - 1;
 }
 
+/** Eindeutiger Schlüssel der aktuell gezeigten Szene (TV und Regie beziehen Kinosteuerung darauf). */
+export function sceneKey(state: Pick<GameState, 'phase' | 'islandIndex' | 'trialIndex' | 'attempt'>): string {
+  return `${state.phase}:${state.islandIndex}:${state.trialIndex}:${state.attempt}`;
+}
+
 // ── Reducer ──────────────────────────────────────────────────────────────────
-const WHILE_PAUSED = new Set<Command['type']>(['resume', 'pause', 'audio.set', 'fx.cue', 'score.adjust', 'lobby.lock', 'joker.reject', 'joker.request', 'scene.overlay']);
+const WHILE_PAUSED = new Set<Command['type']>(['resume', 'pause', 'audio.set', 'fx.cue', 'score.adjust', 'lobby.lock', 'joker.reject', 'joker.request', 'scene.overlay', 'cinema.control']);
 
 export function apply(previous: GameState, command: Command, ctx: Ctx): GameState {
   const state = structuredClone(previous);
@@ -416,6 +421,11 @@ export function apply(previous: GameState, command: Command, ctx: Ctx): GameStat
     case 'lobby.lock': state.lobbyLocked = command.locked; break;
     case 'audio.set': state.audio = { ...state.audio, ...command.audio }; break;
     case 'fx.cue': fx('cue', { cue: command.cue }); break;
+    case 'cinema.control': {
+      // Gilt nur für die aktuelle Szene; ein Szenenwechsel macht ältere Steuerbefehle wirkungslos.
+      state.cinema = { scene: sceneKey(state), action: command.action, nonce: (state.cinema?.nonce ?? 0) + 1, at: ctx.now };
+      break;
+    }
     case 'scene.overlay': {
       if (command.overlay === 'none') delete state.overlay;
       else { state.overlay = command.overlay; fx('cue', { cue: 'whoosh' }); }

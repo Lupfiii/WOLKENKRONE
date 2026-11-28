@@ -9,7 +9,7 @@ import { Button, Check, Icon, Panel, Pips, TeamCrest, cx, useUi, type Style } fr
 import { ConnectionBadge, ErrorScreen, Loading } from '../shared/components.js';
 import { appUrl, timerView, useAnswered, useConnection, usePlayers, usePresenceMap, useServerNow, usePresence } from '../shared/hooks.js';
 import { formatNumber, kindIcon, kindLabel, optionLetter, phaseLabel, pointsLabel } from '../shared/labels.js';
-import { AudioDesk, DangerZone, Devices, JokerDesk, LogPanel, PlayersPanel, SceneDesk, ScoreDesk, ShowEditor } from './ControlPanels.js';
+import { AudioDesk, CinemaDesk, DangerZone, Devices, JokerDesk, LogPanel, PlayersPanel, SceneDesk, ScoreDesk, ShowEditor } from './ControlPanels.js';
 import { NoticeCenter } from './NoticeCenter.js';
 import { useAct, useHost } from './useHost.js';
 
@@ -80,6 +80,7 @@ function Desk({ code, runtime, state, online, onExit }: { code: string; runtime:
         </section>
         <Context state={state} runtime={runtime} code={code} act={act} busy={busy} players={players} />
         <JokerDesk state={state} runtime={runtime} act={act} busy={busy} />
+        <CinemaDesk state={state} runtime={runtime} act={act} busy={busy} />
         {state.phase !== 'LOBBY' && <SceneDesk state={state} runtime={runtime} act={act} busy={busy} />}
       </main>
 

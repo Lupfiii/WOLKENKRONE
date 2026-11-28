@@ -210,7 +210,19 @@ try {
   log('Lobby: 4 Spieler bereit, Eve entfernt');
 
   // ── Intro, Teams, Karte ─────────────────────────────────────────────────
-  await primary(/Intro starten/, 'INTRO'); await tvPhase('INTRO'); await snap(tv, 'e2e-02-tv-intro', 6800);
+  await primary(/Intro starten/, 'INTRO'); await tvPhase('INTRO');
+  // Kinosequenz: Letterbox läuft, Regie hält an, überspringt (Endzustand) und wiederholt.
+  await tv.locator('.tv-letterbox.is-on').waitFor();
+  await admin.getByText('Kinosequenz: Eröffnung').waitFor();
+  await admin.getByRole('button', { name: 'Anhalten' }).click();
+  await tv.locator('.tv-stage.is-held').waitFor();
+  await admin.getByTestId('cinema-skip').click();
+  await until(async () => !(await tv.locator('.tv-stage.is-held').count()) && !(await tv.locator('.tv-letterbox.is-on').count()) && await tv.locator('.tv-intro.is-settled').count() > 0, 'Kinosequenz übersprungen');
+  await admin.getByTestId('cinema-replay').click();
+  await tv.locator('.tv-letterbox.is-on').waitFor();
+  await until(async () => (await tv.locator('.tv-intro.is-settled').count()) === 0, 'Kinosequenz wiederholt');
+  log('Kinosequenz: Anhalten, Überspringen, Wiederholen auf dem TV');
+  await snap(tv, 'e2e-02-tv-intro', 6800);
   await primary(/Teams vorstellen/, 'TEAM_INTRO'); await tvPhase('TEAM_INTRO'); await snap(tv, 'e2e-03-tv-teams', 2600);
   await primary(/Weltkarte öffnen/, 'WORLD_MAP'); await tvPhase('WORLD_MAP'); await snap(tv, 'e2e-04-tv-map', 2200);
   await primary(/Kurs auf Quizinsel/, 'ISLAND_INTRO'); await tvPhase('ISLAND_INTRO');

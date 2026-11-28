@@ -364,3 +364,13 @@ body { background:
   .flow__palette { position: static; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
   .flow__side { position: static; max-height: none; }
 }
+
+/* ── Kinosequenz-Steuerung ─────────────────────────────────────────────── */
+.desk-cinema__timeline { position: relative; display: grid; gap: 3px; margin-bottom: 6px; }
+.desk-cinema__track { display: grid; grid-template-columns: 64px 1fr; align-items: center; font-size: .72rem; }
+.desk-cinema__track > span { opacity: .7; }
+.desk-cinema__track > div { position: relative; height: 10px; background: rgba(255, 255, 255, .05); border-radius: 3px; }
+.desk-cinema__track i { position: absolute; top: 1px; bottom: 1px; min-width: 4px; border-radius: 2px; background: #f6d98f; opacity: .85; }
+.desk-cinema__track i.is-grade { background: #de90c9; } .desk-cinema__track i.is-camera { background: #99d3e6; } .desk-cinema__track i.is-particles { background: #70cf96; }
+.desk-cinema__track i.is-flash { background: #fff; } .desk-cinema__track i.is-music { background: #e4ab54; } .desk-cinema__track i.is-letterbox { background: #888; }
+.desk-cinema__head { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #ff7a5c; box-shadow: 0 0 6px #ff7a5c; transition: left .25s linear; }

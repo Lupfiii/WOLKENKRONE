@@ -2,7 +2,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ref, serverTimestamp, set } from 'firebase/database';
 import { ALL_CRESTS, CRESTS, audioMoodSchema, type AudioMood, type Crest, type CrestShape, type GameState, type JokerId, type Player, type Presence, type Project, type TeamId } from '../../packages/contracts/index.js';
-import { jokerWindow, jokersLeft, scores, type PublicState } from '../../packages/core/index.js';
+import { jokerWindow, jokersLeft, sceneKey, scores, type PublicState } from '../../packages/core/index.js';
+import { SCENE_FX, timelineFor } from '../../packages/graphics/cinema.js';
+import { useServerNow } from '../shared/hooks.js';
 import type { DispatchResult, HostRuntime } from '../../packages/net/host.js';
 import { explainError, firebase } from '../../packages/net/firebase.js';
 import { paths } from '../../packages/net/paths.js';
@@ -296,6 +298,38 @@ export function SceneDesk({ state, runtime, act, busy }: { state: GameState; run
       {state.overlay && <Button size="s" icon="cross" disabled={busy} onClick={() => void act(() => runtime.dispatch({ type: 'scene.overlay', overlay: 'none' }))}>Ausblenden</Button>}
     </div>
     <p className="wk-muted">Legt die Szene über das laufende TV-Bild; endet automatisch beim nächsten „Weiter“.</p>
+  </Panel>;
+}
+
+/** Kinosequenz der aktuellen Szene: Fortschritt (geschätzt aus Szenenbeginn), Cue-Spuren, Regiesteuerung. */
+export function CinemaDesk({ state, runtime, act, busy }: { state: GameState; runtime: HostRuntime; act: Act; busy: boolean }) {
+  const now = useServerNow(250);
+  const timeline = timelineFor(state.phase);
+  if (!timeline) return null;
+  const control = state.cinema?.scene === sceneKey(state) ? state.cinema : undefined;
+  const kinds = SCENE_FX[state.phase] ?? [];
+  const begun = Math.max(0, ...state.fx.filter(item => kinds.includes(item.kind)).map(item => item.at), control?.action === 'replay' ? control.at : 0);
+  const elapsed = control?.action === 'skip' ? timeline.duration : control?.action === 'hold' ? control.at - begun : now - begun;
+  const progress = begun ? Math.min(1, Math.max(0, elapsed / timeline.duration)) : 1;
+  const status = control?.action === 'skip' ? 'übersprungen' : control?.action === 'hold' ? 'angehalten' : progress >= 1 ? 'beendet' : 'läuft';
+  const send = (action: 'skip' | 'replay' | 'hold' | 'play') => void act(() => runtime.dispatch({ type: 'cinema.control', action }));
+  const tracks = ['camera', 'grade', 'letterbox', 'particles', 'flash', 'music'] as const;
+  const trackLabel = { camera: 'Kamera', grade: 'Farbe', letterbox: 'Kino', particles: 'Partikel', flash: 'Blitz', music: 'Musik' };
+  return <Panel variant="header" title={`Kinosequenz: ${timeline.label}`} icon="eye" className="desk-cinema">
+    <div className="desk-cinema__timeline" aria-label={`Fortschritt ${Math.round(progress * 100)} %`}>
+      {tracks.map(track => <div key={track} className="desk-cinema__track"><span>{trackLabel[track]}</span><div>
+        {timeline.cues.filter(cue => cue.kind === track).map((cue, index) => <i key={index} className={`is-${track}`} style={{ left: `${cue.at / timeline.duration * 100}%`, width: 'ms' in cue && cue.ms ? `${Math.max(0.8, cue.ms / timeline.duration * 100)}%` : undefined }} title={`${(cue.at / 1000).toFixed(1)} s`} />)}
+      </div></div>)}
+      <b className="desk-cinema__head" style={{ left: `calc(64px + (100% - 64px) * ${progress})` }} />
+    </div>
+    <p className="wk-muted">{(timeline.duration / 1000).toFixed(1)} s · {status}{begun && progress < 1 ? ` · ca. ${(Math.max(0, elapsed) / 1000).toFixed(1)} s` : ''}</p>
+    <div className="admin-row">
+      <Button size="s" icon="arrow" disabled={busy || control?.action === 'skip'} onClick={() => send('skip')} data-testid="cinema-skip">Überspringen</Button>
+      <Button size="s" icon="refresh" disabled={busy} onClick={() => send('replay')} data-testid="cinema-replay">Wiederholen</Button>
+      {control?.action === 'hold'
+        ? <Button size="s" icon="play" disabled={busy} onClick={() => send('play')}>Fortsetzen</Button>
+        : <Button size="s" icon="pause" disabled={busy || progress >= 1} onClick={() => send('hold')}>Anhalten</Button>}
+    </div>
   </Panel>;
 }
 

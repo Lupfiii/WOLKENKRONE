@@ -23,6 +23,8 @@ export class AudioEngine {
   private music?: MusicDirector;
   private settings: AudioSettings = { master: 0.85, music: 0.6, sfx: 0.9, muted: false };
   private pendingMood: AudioMood = 'lobby';
+  /** Kinosequenz: Musik kurz anheben (0…1 → bis +50 %). */
+  private swellLevel = 0;
   /** Letzte Startzeit je Klang und Zeitversatz: verhindert Doppelauslösungen (z. B. doppelt empfangene Ereignisse). */
   private recent = new Map<string, number>();
   private voices = 0;
@@ -83,17 +85,24 @@ export class AudioEngine {
     if (!this.ctx || !this.master || !this.musicBus || !this.sfxBus) return;
     const t = this.ctx.currentTime;
     this.master.gain.setTargetAtTime(this.settings.muted ? 0 : this.settings.master, t, 0.08);
-    this.musicBus.gain.setTargetAtTime(this.settings.music * 0.55, t, 0.15);
+    this.musicBus.gain.setTargetAtTime(this.musicBase(), t, 0.15);
     this.sfxBus.gain.setTargetAtTime(this.settings.sfx, t, 0.05);
   }
 
   setMood(mood: AudioMood) { this.pendingMood = mood; if (this.ready) this.music?.setMood(mood); }
   /** 0…1: Spannung (z. B. ablaufender Timer) → dichtere Percussion, hellerer Filter. */
   setIntensity(value: number) { this.music?.setIntensity(value); }
+  private musicBase() { return this.settings.music * 0.55 * (1 + this.swellLevel * 0.5); }
+  /** Musik-Schwelle einer Kinosequenz: Pegel über `ms` Millisekunden auf 0…1 anheben bzw. zurückführen. */
+  swell(value: number, ms = 1000) {
+    this.swellLevel = Math.max(0, Math.min(1, value));
+    if (!this.ctx || !this.musicBus) return;
+    this.musicBus.gain.setTargetAtTime(this.musicBase(), this.ctx.currentTime, Math.max(0.05, ms / 3000));
+  }
   /** Musik kurz absenken (Ducking), z. B. während Fanfaren. */
   duck(amount = 0.35, seconds = 1.6) {
     if (!this.ctx || !this.musicBus) return;
-    const t = this.ctx.currentTime, gain = this.musicBus.gain, base = this.settings.music * 0.55;
+    const t = this.ctx.currentTime, gain = this.musicBus.gain, base = this.musicBase();
     gain.cancelScheduledValues(t); gain.setTargetAtTime(base * amount, t, 0.05); gain.setTargetAtTime(base, t + seconds, 0.4);
   }
 
