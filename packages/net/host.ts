@@ -334,6 +334,14 @@ function summarize(before: GameState, after: GameState, command: Command): strin
     case 'fx.cue': return `Effekt: ${command.cue}`;
     case 'show.finish': return 'Show vorzeitig zur Siegerehrung';
     case 'cinema.control': return `Kinosequenz: ${({ skip: 'übersprungen', replay: 'wiederholt', hold: 'angehalten', play: 'fortgesetzt' })[command.action]}`;
+    case 'custom.score': return `Spielstand ${team(command.teamId)} ${command.delta > 0 ? '+' : ''}${command.delta} (intern)`;
+    case 'custom.set': return `Spielstand ${team(command.teamId)} = ${command.value} (intern)`;
+    case 'custom.round': return `Runde ${(before.challenge?.custom?.round ?? 1)} gewertet · ${command.winner ? team(command.winner) : 'ohne Sieger'}`;
+    case 'custom.view': return `TV-Ansicht: ${({ intro: 'Vorstellung', rules: 'Regeln', scoreboard: 'Punktetafel', ambient: 'Ambiente', external: 'Externer Bildschirm' })[command.view]}`;
+    case 'custom.notify': return command.text ? `Hinweis an alle: ${command.text}` : 'Hinweis ausgeblendet';
+    case 'custom.eliminate': return `${team(command.teamId)} scheidet aus`;
+    case 'custom.joker': return `Manueller Joker ${command.done ? 'umgesetzt' : 'nicht umgesetzt (zurückerstattet)'}`;
+    case 'custom.vote': return 'Abstimmung per Smartphone geöffnet';
     case 'scene.overlay': return command.overlay === 'none' ? 'Einblendung beendet' : `Einblendung: ${({ standings: 'Zwischenstand', map: 'Weltkarte', logo: 'Logo' })[command.overlay]}`;
   }
 }

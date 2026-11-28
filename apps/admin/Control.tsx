@@ -216,6 +216,7 @@ function Crib({ state }: { state: GameState }) {
   const trial = currentTrial(state);
   const challenge = state.challenge!;
   if (trial.kind === 'challenge') return <p className="desk-crib"><Icon name="flag" size={16} /> Ziel: {trial.goal}</p>;
+  if (trial.kind === 'custom') return null;
   const question = trial.questions[challenge.qIndex];
   return <div className="desk-crib">
     <p className="wk-eyebrow">Frage {challenge.qIndex + 1} von {trial.questions.length} · nur für die Regie</p>
@@ -229,7 +230,7 @@ function Crib({ state }: { state: GameState }) {
   </div>;
 }
 
-function cribAnswer(trial: Exclude<Trial, { kind: 'challenge' }>, qIndex: number): string {
+function cribAnswer(trial: Exclude<Trial, { kind: 'challenge' | 'custom' }>, qIndex: number): string {
   switch (trial.kind) {
     case 'quiz': { const question = trial.questions[qIndex]; return `${optionLetter(question.correct)} · ${question.options[question.correct]}`; }
     case 'estimate': { const question = trial.questions[qIndex]; return `${formatNumber(question.answer)} ${question.unit ?? ''}`.trim(); }

@@ -2,6 +2,8 @@
 // Keine Inselnamen, Punktwerte oder Teamfarben fest codiert: alles stammt aus dem Projekt (Vorlage).
 import { z } from 'zod';
 import { ICON_CREST_IDS } from '../ui/crests/catalog.js';
+import { customGameSchema, customRuntimeSchema, tvViewSchema } from './game.js';
+export * from './game.js';
 
 export const SCHEMA_VERSION = 2 as const;
 
@@ -68,10 +70,12 @@ export const trialSchema = z.discriminatedUnion('kind', [
   z.object({ ...trialBase, kind: z.literal('estimate'), questions: z.array(estimateQuestionSchema).min(1).max(5) }),
   z.object({ ...trialBase, kind: z.literal('challenge'), goal: text(240) }),
   z.object({ ...trialBase, kind: z.literal('vote'), questions: z.array(voteQuestionSchema).min(1).max(10) }),
+  /** Eigenes Spiel: Kopie der Bibliotheksdefinition (spätere Änderungen an der Vorlage berühren laufende Shows nicht). */
+  z.object({ ...trialBase, kind: z.literal('custom'), game: customGameSchema, gameRef: z.string().max(48).optional() }),
 ]);
 export type Trial = z.infer<typeof trialSchema>;
 export type TrialKind = Trial['kind'];
-export const TRIAL_KINDS: readonly TrialKind[] = ['quiz', 'buzzer', 'estimate', 'challenge', 'vote'];
+export const TRIAL_KINDS: readonly TrialKind[] = ['quiz', 'buzzer', 'estimate', 'challenge', 'vote', 'custom'];
 
 export const islandSchema = z.object({
   id: slug, name: text(40), realm: realmSchema, chest: chestSchema,
@@ -197,7 +201,7 @@ export type BuzzClaim = z.infer<typeof buzzClaimSchema>;
 
 export const challengeSchema = z.object({
   key: z.string().regex(/^[a-z0-9-]{4,40}$/),
-  kind: z.enum(['quiz', 'buzzer', 'estimate', 'challenge', 'vote']),
+  kind: z.enum(['quiz', 'buzzer', 'estimate', 'challenge', 'vote', 'custom']),
   attempt: z.number().int().min(1),
   qIndex: z.number().int().nonnegative(),
   stage: stageSchema,
@@ -211,6 +215,8 @@ export const challengeSchema = z.object({
   buzzWinner: buzzClaimSchema.optional(),
   oracle: teamRecord(z.array(z.number().int().min(0).max(3))).default({}),
   hints: teamRecord(z.string().max(120)).default({}),
+  /** Nur eigenes Spiel: Runde, Rundensiege, TV-Ansicht, Hinweise, manuelle Joker. */
+  custom: customRuntimeSchema.optional(),
 });
 export type Challenge = z.infer<typeof challengeSchema>;
 
@@ -321,6 +327,15 @@ export const commandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('show.finish') }),
   z.object({ type: z.literal('scene.overlay'), overlay: z.enum(['none', 'standings', 'map', 'logo']) }),
   z.object({ type: z.literal('cinema.control'), action: cinemaActionSchema }),
+  // ── Eigenes Spiel ──
+  z.object({ type: z.literal('custom.score'), teamId: teamIdSchema, delta: z.number().int().min(-100000).max(100000).refine(value => value !== 0) }),
+  z.object({ type: z.literal('custom.set'), teamId: teamIdSchema, value: z.number().int().min(-1000000).max(1000000) }),
+  z.object({ type: z.literal('custom.round'), winner: teamIdSchema.nullable() }),
+  z.object({ type: z.literal('custom.view'), view: tvViewSchema }),
+  z.object({ type: z.literal('custom.notify'), text: z.string().trim().max(140) }),
+  z.object({ type: z.literal('custom.eliminate'), teamId: teamIdSchema }),
+  z.object({ type: z.literal('custom.joker'), id: z.string().min(4).max(40), done: z.boolean() }),
+  z.object({ type: z.literal('custom.vote') }),
 ]);
 export type Command = z.infer<typeof commandSchema>;
 export type CommandType = Command['type'];

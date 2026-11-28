@@ -2,7 +2,8 @@
 // Farbton, Sage) und Prüfungen (Art, Titel, Einleitung, Zeit, Ziel). Fragen kommen anschließend aus der Datenbank
 // (fillProject); Platzhalter sind über die ID-Vorsilbe „platzhalter-“ erkennbar und werden in der Validierung gemeldet.
 // Reine Funktionen ohne UI/Netz; Texte sind Inhalte (Content-Paket), nicht Teil des Cores.
-import { projectSchema, type Chest, type Island, type Project, type Realm, type Trial, type TrialKind } from '../contracts/index.js';
+import { projectSchema, type Chest, type CustomGame, type Island, type Project, type Realm, type Trial, type TrialKind } from '../contracts/index.js';
+import { DEFAULT_GAME_ID, gameTemplate } from './games/templates.js';
 import { fillProject, random, type BankQuestion, type CategoryId, type Verification } from './bank/index.js';
 
 export const GENERATOR_VERSION = 1;
@@ -34,7 +35,7 @@ export const REALM_LABEL: Record<Realm, string> = {
 export const CHEST_LABEL: Record<Chest, string> = {
   classic: 'Klassisch', royal: 'Königlich', pirate: 'Piraten', crystal: 'Kristall', ancient: 'Uralt', void: 'Leere', jungle: 'Dschungel', ice: 'Eis', lava: 'Lava', magic: 'Magie',
 };
-export const KIND_LABEL: Record<TrialKind, string> = { quiz: 'Quiz', buzzer: 'Buzzer', estimate: 'Schätzen', challenge: 'Aufgabe', vote: 'Mehrheit' };
+export const KIND_LABEL: Record<TrialKind, string> = { quiz: 'Quiz', buzzer: 'Buzzer', estimate: 'Schätzen', challenge: 'Aufgabe', vote: 'Mehrheit', custom: 'Eigenes Spiel' };
 
 /** Vorschlagsfarbe je Reich (Aura auf der Karte). */
 export const REALM_ACCENT: Record<Realm, string> = {
@@ -70,6 +71,7 @@ const TRIAL_TEXT: Record<TrialKind, { titles: string[]; intros: string[] }> = {
     intros: ['Eine Aufgabe für alle: Die Spielleitung entscheidet, welches Team sie am besten löst.', 'Jetzt zählt Zusammenarbeit – zeigt dem Publikum, was ihr könnt.'] },
   vote: { titles: ['Stimme des Volkes', 'Mehrheitsorakel', 'Schwarmgedanke', 'Volksentscheid'],
     intros: ['Hier gibt es keine richtige Antwort: Wer mit der Mehrheit aller Stimmen geht, punktet.', 'Errate, was die meisten denken – nicht, was du selbst denkst.'] },
+  custom: { titles: ['Eigenes Spiel'], intros: ['Die Spielleitung erklärt die Regeln.'] },
 };
 /** Eigene Aufgaben für „challenge“-Prüfungen (Bewertung durch die Spielleitung). */
 export const CHALLENGE_GOALS = [
@@ -96,15 +98,15 @@ export const VOTE_PROMPTS: { prompt: string; options: string[] }[] = [
   { prompt: 'Welches Abenteuer klingt am spannendsten?', options: ['Tiefsee', 'Weltraum', 'Vulkan', 'Polarkreis'] },
 ];
 
-const DEFAULT_TIME: Record<TrialKind, number> = { quiz: 25, estimate: 30, buzzer: 240, challenge: 120, vote: 20 };
-const QUESTION_COUNT: Record<TrialKind, number> = { quiz: 4, estimate: 3, buzzer: 6, challenge: 0, vote: 2 };
+const DEFAULT_TIME: Record<TrialKind, number> = { quiz: 25, estimate: 30, buzzer: 240, challenge: 120, vote: 20, custom: 600 };
+const QUESTION_COUNT: Record<TrialKind, number> = { quiz: 4, estimate: 3, buzzer: 6, challenge: 0, vote: 2, custom: 0 };
 
 const slugify = (text: string) => text.toLocaleLowerCase('de').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
   .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'insel';
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
 /** Platzhalterfragen (gültig nach Schema, aber deutlich markiert) – werden aus der Datenbank ersetzt. */
-export function placeholderTrial(kind: TrialKind, id: string, title: string, intro: string, timeLimitSec: number, extra: { goal?: string; vote?: { prompt: string; options: string[] }[] } = {}): Trial {
+export function placeholderTrial(kind: TrialKind, id: string, title: string, intro: string, timeLimitSec: number, extra: { goal?: string; vote?: { prompt: string; options: string[] }[]; game?: CustomGame } = {}): Trial {
   const base = { id, title, intro, timeLimitSec };
   const count = QUESTION_COUNT[kind];
   const qid = (index: number) => `${PLACEHOLDER_PREFIX}${index + 1}`;
@@ -114,9 +116,16 @@ export function placeholderTrial(kind: TrialKind, id: string, title: string, int
     case 'buzzer': return { ...base, kind, target: 3, questions: Array.from({ length: count }, (_, index) => ({ id: qid(index), prompt: `Platzhalter ${index + 1}: Buzzerfrage aus der Datenbank ziehen`, answer: 'Platzhalter' })) };
     case 'challenge': return { ...base, kind, goal: extra.goal ?? CHALLENGE_GOALS[0] };
     case 'vote': return { ...base, kind, questions: (extra.vote ?? VOTE_PROMPTS.slice(0, count)).map((item, index) => ({ id: `abstimmung-${index + 1}`, ...item })) };
+    case 'custom': return customTrial(extra.game ?? gameTemplate(DEFAULT_GAME_ID)!, id);
   }
 }
 export const DEFAULT_TIME_SEC = DEFAULT_TIME;
+
+/** Prüfung „Eigenes Spiel“ aus einer Bibliotheksdefinition (Kopie; spätere Änderungen an der Vorlage wirken nicht zurück). */
+export function customTrial(game: CustomGame, id = game.id): Trial {
+  const seconds = game.timer.mode === 'none' || game.timer.mode === 'stopwatch' ? Math.min(900, game.durationMin * 60) : Math.min(900, Math.max(5, game.timer.seconds));
+  return { id: id.slice(0, 48), kind: 'custom', title: game.name.slice(0, 48), intro: (game.subtitle ? `${game.subtitle}. ` : '') + game.description.slice(0, 400), timeLimitSec: Math.max(5, seconds), game: structuredClone(game), gameRef: game.id };
+}
 
 /** Zählt Platzhalterfragen (Hinweis vor dem Veröffentlichen). */
 export function placeholderCount(project: Pick<Project, 'islands'>): number {

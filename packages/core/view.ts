@@ -1,11 +1,12 @@
 // Öffentliche Projektion des Spielzustands für TV und Spieler. Enthält keine Lösungen vor der Auflösung.
 // Die Security Rules lesen ausschließlich Felder dieser Projektion (public/…), um Eingaben zu validieren.
 import type {
-  AudioMood, AudioSettings, BuzzClaim, Chest, CinemaControl, Crest, CrestShape, Fx, GameState, JokerDef, JokerId, Phase, Realm, Scenery, Stage, TeamId, TrialKind,
+  AudioMood, AudioSettings, BuzzClaim, Chest, CinemaControl, Crest, CustomGame, CustomRuntime, CrestShape, Fx, GameState, JokerDef, JokerId, Phase, Realm, Scenery, Stage, TeamId, TrialKind,
 } from '../contracts/index.js';
 import {
   activeResults, currentIsland, currentTrial, isFinalIsland, islandWins, jokersLeft, jokerWindow, moodFor, ranking, sceneKey, scores, teamIds, winsNeeded,
 } from './engine.js';
+import { plannedRounds } from './custom.js';
 
 export interface PublicTeam {
   id: TeamId; name: string; color: string; crest: Crest; secondary?: string; shape?: CrestShape; motto?: string; score: number;
@@ -21,6 +22,15 @@ export interface PublicTrial {
   id: string; kind: TrialKind; title: string; intro: string; goal?: string; timeLimitSec: number;
   index: number; count: number; attempt: number; isTiebreak: boolean; target?: number; questionCount: number;
   wins: Partial<Record<TeamId, number>>; winsNeeded: number; results: ('a' | 'b' | 'c' | 'd' | 'tie')[];
+  game?: PublicGame;
+}
+/** Öffentliche Sicht auf ein eigenes Spiel – ohne Regienotizen und ohne Lösung der Stechfrage. */
+export type PublicGame = Omit<CustomGame, 'hostNotes' | 'tiebreak'> & { tiebreak: { mode: CustomGame['tiebreak']['mode']; max: number; final: CustomGame['tiebreak']['final']; question?: string } };
+export interface PublicCustom {
+  round: number; planned: number | null; roundWins: Partial<Record<TeamId, number>>; view: CustomRuntime['view'];
+  notice?: string; noticeAt?: number; turn?: TeamId; eliminated: TeamId[]; voting: boolean; extra: boolean; elapsedMs?: number;
+  /** Offene manuelle Joker (für TV-Hinweis). */
+  manualOpen: { teamId: TeamId; jokerId: JokerId }[];
 }
 export interface PublicChallenge {
   key: string; kind: TrialKind; stage: Stage;
@@ -38,6 +48,7 @@ export interface PublicChallenge {
   oracle: Partial<Record<TeamId, number[]>>;
   hints: Partial<Record<TeamId, string>>;
   history: (TeamId | 'tie')[];
+  custom?: PublicCustom;
 }
 export interface PublicState {
   schemaVersion: 2; rev: number; roomCode: string; title: string; tagline?: string;
@@ -64,6 +75,12 @@ export interface PublicState {
 }
 
 const showTrialDetails = (phase: Phase) => ['ISLAND_INTRO', 'CHALLENGE_INTRO', 'CHALLENGE_ACTIVE', 'CHALLENGE_RESULT', 'TIEBREAK'].includes(phase);
+
+/** Öffentliche Spieldefinition: Regienotizen und Lösung der Stechfrage bleiben beim Host. */
+function publicGame(game: CustomGame): PublicGame {
+  const { hostNotes: _notes, tiebreak, ...rest } = game;
+  return { ...rest, tiebreak: { mode: tiebreak.mode, max: tiebreak.max, final: tiebreak.final, ...(tiebreak.question ? { question: tiebreak.question.prompt } : {}) } };
+}
 
 export function toPublic(state: GameState): PublicState {
   const { project } = state;
@@ -99,7 +116,8 @@ export function toPublic(state: GameState): PublicState {
     trial = {
       id: current.id, kind: current.kind, title: current.title, intro: current.intro, timeLimitSec: current.timeLimitSec,
       ...(current.kind === 'challenge' ? { goal: current.goal } : {}), ...(current.kind === 'buzzer' ? { target: current.target } : {}),
-      questionCount: current.kind === 'challenge' ? 1 : current.questions.length,
+      ...(current.kind === 'custom' ? { game: publicGame(current.game) } : {}),
+      questionCount: current.kind === 'challenge' || current.kind === 'custom' ? 1 : current.questions.length,
       index: state.tiebreak ? 0 : state.trialIndex, count, attempt: state.attempt, isTiebreak: state.tiebreak,
       wins: state.tiebreak ? {} : islandWins(state), winsNeeded: winsNeeded(count),
       results: activeResults(state).map(result => result.winner ?? 'tie'),
@@ -122,7 +140,15 @@ export function toPublic(state: GameState): PublicState {
       scores: c.scores, oracle: c.oracle, hints: c.hints,
       history: c.questionResults.map(result => result.winner ?? 'tie'),
     };
-    if (current.kind !== 'challenge') {
+    if (current.kind === 'custom' && c.custom) {
+      const r = c.custom;
+      challenge.custom = {
+        round: r.round, planned: plannedRounds(current.game), roundWins: r.roundWins, view: r.view, eliminated: r.eliminated, voting: !!r.voting, extra: !!r.extra,
+        ...(r.notice ? { notice: r.notice, noticeAt: r.noticeAt } : {}), ...(r.turn ? { turn: r.turn } : {}), ...(r.elapsedMs !== undefined ? { elapsedMs: r.elapsedMs } : {}),
+        manualOpen: r.manual.filter(item => item.status === 'open').map(({ teamId, jokerId }) => ({ teamId, jokerId })),
+      };
+      if (r.voting) challenge.question = { index: r.round - 1, count: 1, prompt: 'Welches Team war am besten? (Nicht das eigene)', options: order.map(id => project.teams.find(team => team.id === id)!.name) };
+    } else if (current.kind !== 'challenge' && current.kind !== 'custom') {
       const question = current.questions[c.qIndex];
       challenge.question = {
         index: c.qIndex, count: current.questions.length, prompt: question.prompt,

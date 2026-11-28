@@ -41,7 +41,7 @@ function winTrial(state: GameState, winner: TeamId): GameState {
   assert.equal(state.phase, 'CHALLENGE_INTRO');
   state = advance(state);
   const trial = currentTrial(state);
-  if (trial.kind === 'challenge') return run(state, { type: 'trial.decide', winner });
+  if (trial.kind === 'challenge' || trial.kind === 'custom') return run(state, { type: 'trial.decide', winner });
   for (;;) {
     if (trial.kind === 'buzzer') {
       state = run(state, { type: 'buzzer.claim', claim: { uid: `${winner}-0`, teamId: winner, name: 'Test', at: clock } });

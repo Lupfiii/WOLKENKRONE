@@ -9,14 +9,15 @@ export const phaseLabel: Record<Phase, string> = {
   WINNER_REVEAL: 'Siegerehrung', GAME_OVER: 'Showende',
 };
 
-export const kindLabel: Record<TrialKind, string> = { quiz: 'Quiz', buzzer: 'Buzzer-Duell', estimate: 'Schätzfrage', challenge: 'Live-Challenge', vote: 'Mehrheitsfrage' };
-export const kindIcon: Record<TrialKind, IconName> = { quiz: 'scroll', buzzer: 'bolt', estimate: 'target', challenge: 'flag', vote: 'group' };
+export const kindLabel: Record<TrialKind, string> = { quiz: 'Quiz', buzzer: 'Buzzer-Duell', estimate: 'Schätzfrage', challenge: 'Live-Challenge', vote: 'Mehrheitsfrage', custom: 'Eigenes Spiel' };
+export const kindIcon: Record<TrialKind, IconName> = { quiz: 'scroll', buzzer: 'bolt', estimate: 'target', challenge: 'flag', vote: 'group', custom: 'star' };
 export const kindHowTo: Record<TrialKind, string> = {
   quiz: 'Antwortet auf euren Smartphones. Die höhere Trefferquote gewinnt die Frage.',
   buzzer: 'Wer zuerst buzzert, antwortet. Bei falscher Antwort ist das andere Team dran.',
   estimate: 'Schätzt einzeln. Der Median eures Teams zählt – wer näher dran ist, gewinnt.',
   challenge: 'Live vor Ort. Die Spielleitung entscheidet über den Sieg.',
   vote: 'Stimmt geheim und ohne Absprache ab. Die Mehrheit im Raum gilt als richtig – das Team mit mehr Mehrheitsstimmen gewinnt die Frage.',
+  custom: 'Ein eigenes Spiel – die Spielleitung erklärt die Regeln und wertet das Ergebnis.',
 };
 
 export const jokerIcon: Record<JokerId, IconName> = { time: 'hourglass', oracle: 'eye', second: 'refresh', double: 'crown' };

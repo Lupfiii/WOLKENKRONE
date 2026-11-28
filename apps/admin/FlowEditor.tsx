@@ -22,7 +22,7 @@ const clamp = (value: number, low: number, high: number) => Math.min(high, Math.
 type PaletteItem = { key: string; label: string; type: FlowNodeType; kind?: TrialKind; icon: 'map' | 'crown' | 'flag' | 'question' | 'bolt' | 'target' | 'group' | 'star' | 'scroll' };
 const PALETTE: PaletteItem[] = [
   { key: 'island', label: 'Insel', type: 'island', icon: 'map' },
-  ...TRIAL_KINDS.map(kind => ({ key: `trial-${kind}`, label: `Prüfung: ${KIND_LABEL[kind]}`, type: 'trial' as const, kind, icon: ({ quiz: 'question', buzzer: 'bolt', estimate: 'target', challenge: 'star', vote: 'group' } as const)[kind] })),
+  ...TRIAL_KINDS.map(kind => ({ key: `trial-${kind}`, label: `Prüfung: ${KIND_LABEL[kind]}`, type: 'trial' as const, kind, icon: ({ quiz: 'question', buzzer: 'bolt', estimate: 'target', challenge: 'star', vote: 'group', custom: 'crown' } as const)[kind] })),
   { key: 'decider', label: 'Entscheidung (Gleichstand)', type: 'decider', kind: 'estimate', icon: 'scroll' },
   { key: 'start', label: 'Start', type: 'start', icon: 'flag' },
   { key: 'end', label: 'Ziel (Krönung)', type: 'end', icon: 'crown' },

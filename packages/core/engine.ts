@@ -5,6 +5,7 @@ import {
   type AnswerInput, type Challenge, type Command, type Fx, type FxKind, type GameState, type Island,
   type JokerId, type Phase, type Project, type TeamId, type Trial, type TrialResult,
 } from '../contracts/index.js';
+import { STOPWATCH_MS, customComplete, customWinner, initialRuntime, jokerMode, lots, plannedRounds, tiedLeaders, turnFor } from './custom.js';
 
 export class EngineError extends Error {
   constructor(readonly code: string, message: string) { super(message); this.name = 'EngineError'; }
@@ -119,6 +120,15 @@ export function jokerWindow(state: GameState, teamId: TeamId): Record<JokerId, b
     trial?.kind !== 'vote' && (trial?.kind !== 'quiz' || (trial.questions[challenge!.qIndex]?.options.length ?? 0) > 2);
   const last = activeResults(state).at(-1);
   open.second = left.second > 0 && state.phase === 'CHALLENGE_RESULT' && !state.tiebreak && !!last?.winner && last.winner !== teamId;
+  if (trial?.kind === 'custom') {
+    const game = trial.game;
+    const live = active && challenge!.stage !== 'revealed';
+    const mode = (id: JokerId) => jokerMode(game, id);
+    open.time = left.time > 0 && live && (mode('time') === 'manual' || (mode('time') === 'auto' && state.timer.status !== 'idle'));
+    open.oracle = left.oracle > 0 && live && mode('oracle') === 'manual' && !(challenge!.custom?.manual.some(item => item.teamId === teamId && item.jokerId === 'oracle'));
+    if (mode('second') === 'off') open.second = false;
+    if (mode('second') === 'manual') open.second = left.second > 0 && live;
+  }
   open.double = left.double > 0 && state.phase === 'ISLAND_INTRO' && !state.tiebreak &&
     (!isFinalIsland(state) || state.project.rules.doubleOnFinal) && !(state.doubled[currentIsland(state).id] ?? []).includes(teamId);
   return open;
@@ -155,6 +165,7 @@ export function nextAction(state: GameState): NextAction | null {
     case 'CHALLENGE_ACTIVE': {
       const challenge = state.challenge!;
       const trial = currentTrial(state);
+      if (trial.kind === 'custom') return customNext(state, trial.game, challenge);
       switch (challenge.stage) {
         case 'ready': return { type: 'question.open', label: 'Frage starten' };
         case 'open': return { type: 'question.close', label: trial.kind === 'challenge' ? 'Zeit stoppen' : trial.kind === 'buzzer' ? 'Runde ohne Buzzer beenden' : trial.kind === 'vote' ? 'Abstimmung schließen' : 'Antworten schließen' };
@@ -190,7 +201,9 @@ export function nextAction(state: GameState): NextAction | null {
 
 /** Stand des Stechens: gespielte Runden, Obergrenze, verbleibende Runden. */
 export function stechenInfo(state: GameState) {
-  const max = state.project.rules.maxTiebreaks;
+  const trial = state.phase === 'LOBBY' ? undefined : currentTrial(state);
+  // Eigenes Spiel: Spielwiederholung nur bei Stechen-Modus „ganzes Spiel“, sonst keine Wiederholung (Regie/Zusatzrunde entscheidet).
+  const max = trial?.kind === 'custom' ? (trial.game.tiebreak.mode === 'replayGame' ? trial.game.tiebreak.max : 0) : state.project.rules.maxTiebreaks;
   const round = state.stechen ?? 0;
   return { round, max, left: Math.max(0, max - round) };
 }
@@ -206,6 +219,7 @@ function hasNextQuestion(state: GameState) {
   const trial = currentTrial(state);
   const challenge = state.challenge;
   if (!challenge || trial.kind === 'challenge') return false;
+  if (trial.kind === 'custom') return !challenge.custom || !customComplete(trial.game, challenge.scores, challenge.custom, challenge.stage, teamIds(state));
   if (trial.kind === 'buzzer' && teamIds(state).some(id => (challenge.scores[id] ?? 0) >= trial.target)) return false;
   return challenge.qIndex < trial.questions.length - 1;
 }
@@ -249,13 +263,14 @@ export function apply(previous: GameState, command: Command, ctx: Ctx): GameStat
     case 'question.open': {
       const challenge = requireChallenge(state);
       if (challenge.stage !== 'ready') fail('STAGE', 'Die Frage läuft bereits.');
-      openQuestion(state, ctx, key, fx);
+      if (challenge.kind === 'custom') openCustomRound(state, ctx, fx); else openQuestion(state, ctx, key, fx);
       break;
     }
     case 'question.close': {
       const challenge = requireChallenge(state);
       if (challenge.stage !== 'open') fail('STAGE', 'Es ist keine Antwortrunde offen.');
       challenge.stage = 'closed'; challenge.closedAt = ctx.now;
+      if (challenge.custom) challenge.custom.elapsedMs = Math.max(0, ctx.now - (challenge.startsAt ?? ctx.now));
       stopTimer(state, ctx);
       break;
     }
@@ -263,9 +278,11 @@ export function apply(previous: GameState, command: Command, ctx: Ctx): GameStat
       const challenge = requireChallenge(state);
       const trial = currentTrial(state);
       if (trial.kind === 'challenge') fail('KIND', 'Live-Challenges werden über den Sieger entschieden.');
+      if (trial.kind === 'custom' && !challenge.custom?.voting) fail('KIND', 'Im eigenen Spiel wird nur eine Abstimmung ausgezählt.');
       if (challenge.stage === 'open') { challenge.stage = 'closed'; challenge.closedAt = ctx.now; stopTimer(state, ctx); }
       if (challenge.stage !== 'closed') fail('STAGE', 'Erst die Antwortrunde schließen.');
       if (trial.kind === 'quiz' || trial.kind === 'estimate' || trial.kind === 'vote') evaluate(state, trial, challenge, command.answers, command.teamSizes);
+      if (trial.kind === 'custom') tallyCustomVote(state, challenge, command.answers);
       challenge.stage = 'revealed';
       fx('reveal');
       break;
@@ -275,7 +292,7 @@ export function apply(previous: GameState, command: Command, ctx: Ctx): GameStat
       if (challenge.stage !== 'revealed') fail('STAGE', 'Erst die aktuelle Frage auflösen.');
       if (!hasNextQuestion(state)) fail('LAST', 'Keine weitere Frage – Ergebnis zeigen.');
       challenge.qIndex++;
-      openQuestion(state, ctx, key, fx);
+      if (challenge.custom) { nextCustomRound(state, challenge); openCustomRound(state, ctx, fx); } else openQuestion(state, ctx, key, fx);
       break;
     }
     case 'buzzer.claim': {
@@ -319,6 +336,7 @@ export function apply(previous: GameState, command: Command, ctx: Ctx): GameStat
       const challenge = requireChallenge(state);
       const trial = currentTrial(state);
       if (trial.kind === 'challenge') fail('KIND', 'Bei Live-Challenges den Sieger festlegen.');
+      if (trial.kind === 'custom') { finishCustom(state, trial.game, challenge, ctx, fx); break; }
       if (challenge.stage !== 'revealed' || hasNextQuestion(state)) fail('STAGE', 'Es stehen noch Fragen aus.');
       let winner = uniqueLeader(challenge.scores, teamIds(state));
       if (!winner && (trial.kind === 'quiz' || trial.kind === 'vote')) {
@@ -431,6 +449,75 @@ export function apply(previous: GameState, command: Command, ctx: Ctx): GameStat
       else { state.overlay = command.overlay; fx('cue', { cue: 'whoosh' }); }
       break;
     }
+    case 'custom.score': case 'custom.set': {
+      const { challenge, game } = requireCustom(state);
+      if (!teamIds(state).includes(command.teamId)) fail('TEAM', 'Unbekanntes Team.');
+      if (game.scoring.mode === 'none' && game.winner.rule !== 'vote') fail('SCORING', 'Dieses Spiel hat keine internen Punkte – Gewinner direkt festlegen.');
+      const before = challenge.scores[command.teamId] ?? 0;
+      challenge.scores[command.teamId] = command.type === 'custom.score' ? before + command.delta : command.value;
+      if (game.flow.model === 'target' && challenge.stage !== 'revealed' && (challenge.scores[command.teamId] ?? 0) >= (game.flow.target ?? Infinity)) {
+        endCustomRound(state, game, challenge, command.teamId, ctx, fx);
+      }
+      break;
+    }
+    case 'custom.round': {
+      const { challenge, game } = requireCustom(state);
+      if (challenge.stage === 'revealed') fail('STAGE', 'Diese Runde ist bereits gewertet – nächste Runde starten oder Spiel auswerten.');
+      if (challenge.custom!.voting) fail('STAGE', 'Erst die Abstimmung auszählen.');
+      if (command.winner && (!teamIds(state).includes(command.winner) || challenge.custom!.eliminated.includes(command.winner))) fail('TEAM', 'Dieses Team kann die Runde nicht gewinnen.');
+      endCustomRound(state, game, challenge, command.winner, ctx, fx);
+      break;
+    }
+    case 'custom.view': {
+      const { challenge } = requireCustom(state);
+      challenge.custom!.view = command.view;
+      fx('cue', { cue: 'whoosh' });
+      break;
+    }
+    case 'custom.notify': {
+      const { challenge } = requireCustom(state);
+      if (command.text) { challenge.custom!.notice = command.text; challenge.custom!.noticeAt = ctx.now; fx('cue', { cue: 'sparkle' }); }
+      else { delete challenge.custom!.notice; delete challenge.custom!.noticeAt; }
+      break;
+    }
+    case 'custom.eliminate': {
+      const { challenge, game } = requireCustom(state);
+      const runtime = challenge.custom!;
+      if (!teamIds(state).includes(command.teamId) || runtime.eliminated.includes(command.teamId)) fail('TEAM', 'Team ist bereits ausgeschieden.');
+      const left = teamIds(state).filter(id => !runtime.eliminated.includes(id) && id !== command.teamId);
+      if (!left.length) fail('LAST', 'Mindestens ein Team muss im Spiel bleiben.');
+      runtime.eliminated = [...runtime.eliminated, command.teamId];
+      fx('wrong', { teamId: command.teamId });
+      if (left.length === 1 && challenge.stage !== 'revealed') endCustomRound(state, game, challenge, left[0], ctx, fx);
+      else { const turn = turnFor(game, runtime, teamIds(state)); if (turn) runtime.turn = turn; }
+      break;
+    }
+    case 'custom.joker': {
+      const { challenge } = requireCustom(state);
+      const entry = challenge.custom!.manual.find(item => item.id === command.id);
+      if (!entry || entry.status !== 'open') fail('UNKNOWN', 'Dieser Joker wartet nicht mehr auf Umsetzung.');
+      entry!.status = command.done ? 'done' : 'rejected';
+      if (!command.done) {
+        // Nicht umgesetzt → Joker wird zurückerstattet (nachvollziehbar im Protokoll).
+        const used = state.jokersUsed[entry!.teamId] ?? {};
+        state.jokersUsed[entry!.teamId] = { ...used, [entry!.jokerId]: Math.max(0, (used[entry!.jokerId] ?? 1) - 1) };
+      }
+      break;
+    }
+    case 'custom.vote': {
+      const { challenge, game } = requireCustom(state);
+      if (!game.phone.features.includes('vote')) fail('VOTE', 'Für dieses Spiel ist die Abstimmung per Smartphone nicht aktiviert.');
+      if (challenge.stage === 'open') fail('STAGE', 'Erst die laufende Runde beenden.');
+      challenge.custom!.voting = true;
+      challenge.questionKey = key('q');
+      challenge.stage = 'open';
+      challenge.startsAt = ctx.now + 3000;
+      delete challenge.closedAt;
+      const duration = (game.timer.mode === 'none' || game.timer.mode === 'stopwatch' ? 30 : Math.min(game.timer.seconds, 120)) * 1000;
+      state.timer = { status: 'running', endsAt: challenge.startsAt + duration, remainingMs: duration, durationMs: duration };
+      fx('countdown');
+      break;
+    }
     case 'show.finish': {
       if (state.phase === 'LOBBY' || state.phase === 'WINNER_REVEAL' || state.phase === 'GAME_OVER') fail('PHASE', 'Die Show kann hier nicht vorzeitig beendet werden.');
       state.challenge = undefined; stopTimer(state, ctx);
@@ -531,8 +618,157 @@ function startChallenge(state: GameState, ctx: Ctx, fx: FxFn) {
     scores: zero, questionResults: [], lockedTeams: [], oracle: {}, hints: {},
   };
   setPhase(state, 'CHALLENGE_ACTIVE');
+  if (trial.kind === 'custom') {
+    // Eigenes Spiel startet in Bereitschaft: Regie startet die erste Runde bewusst (Vorstellung, Aufbau, Konsole umschalten …).
+    state.challenge.custom = initialRuntime(trial.game, teamIds(state));
+    state.timer = { status: 'idle', remainingMs: 0, durationMs: 0 };
+    fx('countdown');
+    return;
+  }
   const key: KeyFn = prefix => slotKey(prefix, ctx.id);
   openQuestion(state, ctx, key, fx);
+}
+
+function requireCustom(state: GameState) {
+  const challenge = requireChallenge(state);
+  const trial = currentTrial(state);
+  if (trial.kind !== 'custom' || !challenge.custom) fail('KIND', 'Gilt nur für eigene Spiele.');
+  return { challenge, game: (trial as Extract<Trial, { kind: 'custom' }>).game };
+}
+
+function customNext(state: GameState, game: Extract<Trial, { kind: 'custom' }>['game'], challenge: Challenge): NextAction | null {
+  const runtime = challenge.custom;
+  if (!runtime) return null;
+  const planned = plannedRounds(game);
+  const label = `${runtime.extra ? 'Stechen-Runde' : `Runde ${runtime.round}${planned ? `/${planned}` : ''}`} starten`;
+  switch (challenge.stage) {
+    case 'ready': return { type: 'question.open', label, hint: runtime.extra && game.tiebreak.question ? 'Stechfrage stellen, dann Rundensieger wählen.' : undefined };
+    case 'open': return runtime.voting ? { type: 'question.reveal', label: 'Stimmen auszählen' } : { type: 'question.close', label: game.timer.mode === 'stopwatch' ? 'Stoppuhr anhalten' : 'Runde stoppen', hint: 'Danach den Rundensieger im Spielpanel wählen.' };
+    case 'buzzed': case 'closed': return null;
+    case 'revealed': {
+      if (!customComplete(game, challenge.scores, runtime, challenge.stage, teamIds(state))) {
+        const next = runtime.round + 1;
+        return { type: 'question.next', label: `Runde ${next}${planned ? `/${planned}` : ''} starten` };
+      }
+      return game.winner.rule === 'manual' ? null : { type: 'trial.finish', label: 'Spiel auswerten' };
+    }
+  }
+  return null;
+}
+
+function nextCustomRound(state: GameState, challenge: Challenge) {
+  const trial = currentTrial(state) as Extract<Trial, { kind: 'custom' }>;
+  const runtime = challenge.custom!;
+  runtime.round++;
+  delete runtime.elapsedMs;
+  const turn = turnFor(trial.game, runtime, teamIds(state));
+  if (turn) runtime.turn = turn; else delete runtime.turn;
+}
+
+/** Runde starten: Timer nach Spielkonfiguration (Countdown, gemeinsamer Countdown, Stoppuhr oder keiner). */
+function openCustomRound(state: GameState, ctx: Ctx, fx: FxFn) {
+  const challenge = state.challenge!;
+  const game = (currentTrial(state) as Extract<Trial, { kind: 'custom' }>).game;
+  const startsAt = ctx.now + game.timer.prepSec * 1000;
+  challenge.stage = 'open';
+  challenge.startsAt = startsAt;
+  delete challenge.closedAt;
+  delete challenge.questionKey; delete challenge.buzzKey;
+  challenge.custom!.voting = false;
+  const mode = game.timer.mode;
+  if (mode === 'none') state.timer = { status: 'idle', remainingMs: 0, durationMs: 0 };
+  else if (mode === 'stopwatch') state.timer = { status: 'running', endsAt: startsAt + STOPWATCH_MS, remainingMs: STOPWATCH_MS, durationMs: STOPWATCH_MS };
+  else if (mode === 'shared' && state.timer.durationMs > 0) {
+    // Gemeinsamer Countdown läuft über alle Runden weiter.
+    if (state.timer.status !== 'running') state.timer = { ...state.timer, status: 'running', endsAt: ctx.now + state.timer.remainingMs, frozen: undefined };
+  } else {
+    const duration = game.timer.seconds * 1000;
+    state.timer = { status: 'running', endsAt: startsAt + duration, remainingMs: duration, durationMs: duration };
+  }
+  fx('countdown');
+}
+
+/** Rundenergebnis: Rundensieg, ggf. Rundenpunkte; danach automatisch auswerten, falls konfiguriert und Spielende erreicht. */
+function endCustomRound(state: GameState, game: Extract<Trial, { kind: 'custom' }>['game'], challenge: Challenge, winner: TeamId | null, ctx: Ctx, fx: FxFn) {
+  const runtime = challenge.custom!;
+  if (challenge.stage === 'open') runtime.elapsedMs = Math.max(0, ctx.now - (challenge.startsAt ?? ctx.now));
+  if (game.timer.mode === 'shared' && state.timer.status === 'running') {
+    state.timer = { ...state.timer, status: 'paused', remainingMs: Math.max(0, (state.timer.endsAt ?? ctx.now) - ctx.now), endsAt: undefined };
+  } else if (game.timer.mode !== 'shared') stopTimer(state, ctx);
+  challenge.questionResults.push({ qIndex: runtime.round - 1, winner, perTeam: {} });
+  if (winner) {
+    runtime.roundWins[winner] = (runtime.roundWins[winner] ?? 0) + 1;
+    if (game.scoring.mode === 'perRound' && game.scoring.perRound > 0) challenge.scores[winner] = (challenge.scores[winner] ?? 0) + game.scoring.perRound;
+    fx('cue', { cue: 'fanfare' });
+  } else fx('cue', { cue: 'gong' });
+  challenge.stage = 'revealed';
+  if (game.flow.autoFinish && customComplete(game, challenge.scores, runtime, challenge.stage, teamIds(state)) && game.winner.rule !== 'manual') {
+    finishCustom(state, game, challenge, ctx, fx);
+  }
+}
+
+/** Abstimmung: Antwort = Index des Teams in der Teamreihenfolge; Stimmen für das eigene Team zählen nicht. */
+function tallyCustomVote(state: GameState, challenge: Challenge, answers: AnswerInput[]) {
+  const ids = teamIds(state);
+  const runtime = challenge.custom!;
+  const deadline = (challenge.closedAt ?? Infinity) + 500;
+  const seen = new Set<string>();
+  const tally = ids.map(() => 0);
+  for (const answer of answers) {
+    if (seen.has(answer.uid) || answer.at > deadline || !ids.includes(answer.teamId)) continue;
+    seen.add(answer.uid);
+    const target = ids[answer.value];
+    if (!Number.isInteger(answer.value) || !target || target === answer.teamId || runtime.eliminated.includes(target)) continue;
+    tally[answer.value]++;
+  }
+  ids.forEach((id, index) => { challenge.scores[id] = tally[index]; });
+  const top = Math.max(...tally);
+  const winners = ids.filter((_, index) => tally[index] === top && top > 0);
+  challenge.questionResults.push({ qIndex: runtime.round - 1, winner: winners.length === 1 ? winners[0] : null, perTeam: {}, tally });
+  runtime.voting = false;
+}
+
+/** Spiel auswerten: Gewinnerregel, Zweitkriterium, konfigurierbares Stechen mit harter Obergrenze und finaler Regel. */
+function finishCustom(state: GameState, game: Extract<Trial, { kind: 'custom' }>['game'], challenge: Challenge, ctx: Ctx, fx: FxFn) {
+  const runtime = challenge.custom!;
+  if (runtime.voting) fail('STAGE', 'Erst die Abstimmung auszählen.');
+  if (challenge.stage === 'open' || challenge.stage === 'closed') {
+    if (challenge.stage === 'open') stopTimer(state, ctx);
+    if (game.flow.model !== 'manual' && game.flow.model !== 'event' && game.winner.rule === 'mostRounds') fail('STAGE', 'Erst den Rundensieger der laufenden Runde wählen.');
+  }
+  if (game.winner.rule === 'manual') fail('MANUAL', 'Bei diesem Spiel legt die Spielleitung den Gewinner fest.');
+  const ids = teamIds(state);
+  let winner: TeamId | null;
+  if (runtime.extra) winner = challenge.questionResults.at(-1)?.winner ?? null;
+  else winner = customWinner(game, challenge.scores, runtime, ids);
+  if (!winner) {
+    const mode = game.tiebreak.mode;
+    const used = state.stechen ?? 0;
+    const canExtra = (mode === 'replayRound' || mode === 'question') && used < game.tiebreak.max;
+    if (canExtra) {
+      state.stechen = used + 1;
+      runtime.extra = true;
+      runtime.round++;
+      challenge.stage = 'ready';
+      state.timer = { status: 'idle', remainingMs: 0, durationMs: 0 };
+      fx('tiebreak');
+      return;
+    }
+    // Obergrenze erreicht bzw. kein Zusatzrunden-Modus: finale Entscheidungsregel – nie eine Endlosschleife.
+    const limited = mode === 'replayRound' || mode === 'question' || mode === 'secondary';
+    if (limited) {
+      if (game.tiebreak.final === 'mostRounds') {
+        const active = ids.filter(id => !runtime.eliminated.includes(id));
+        const wins = Object.fromEntries(active.map(id => [id, runtime.roundWins[id] ?? 0])) as Partial<Record<TeamId, number>>;
+        const best = Math.max(...active.map(id => wins[id] ?? 0));
+        const top = active.filter(id => (wins[id] ?? 0) === best);
+        winner = top.length === 1 ? top[0] : null;
+      } else if (game.tiebreak.final === 'lots') {
+        winner = lots(tiedLeaders(game, challenge.scores, runtime, ids), ctx.id);
+      }
+    }
+  }
+  recordResult(state, winner, 'engine', fx);
 }
 
 function openQuestion(state: GameState, ctx: Ctx, key: KeyFn, fx: FxFn) {
@@ -660,6 +896,12 @@ function applyJoker(state: GameState, teamId: TeamId, jokerId: JokerId, ctx: Ctx
   const used = state.jokersUsed[teamId] ?? {};
   state.jokersUsed[teamId] = { ...used, [jokerId]: (used[jokerId] ?? 0) + 1 };
   const trial = state.phase === 'LOBBY' ? undefined : currentTrial(state);
+  if (trial?.kind === 'custom' && state.challenge?.custom && jokerId !== 'double' && jokerMode(trial.game, jokerId) === 'manual') {
+    // Manuell umzusetzender Joker: Regie erhält eine Handlungsanweisung und bestätigt die Umsetzung (oder erstattet zurück).
+    state.challenge.custom.manual = [...state.challenge.custom.manual, { id: ctx.id.slice(0, 40), teamId, jokerId, status: 'open', at: ctx.now }];
+    fx('joker', { teamId, jokerId });
+    return;
+  }
   switch (jokerId) {
     case 'time': {
       const bonus = state.project.rules.timeBonusSec * 1000;
