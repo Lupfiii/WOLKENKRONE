@@ -338,6 +338,20 @@ try {
   assert.equal(backup.state.overlay, 'standings');
   assert.equal(backup.state.rev, await rev(), 'Sicherung entspricht der aktuellen Revision');
   log('Einblendung Zwischenstand und JSON-Sicherung geprüft');
+  // Wiederherstellung: Punkte ändern, Sicherung einspielen → alter Stand, Show angehalten, danach fortsetzen.
+  const scoreBefore = await db<number>(`rooms/${code}/public/teams/a/score`);
+  await admin.getByRole('button', { name: 'Korrigieren' }).first().click();
+  await admin.getByLabel('Punkte (+/−)').fill('7');
+  await admin.getByLabel('Grund (Protokoll)').fill('Vor Wiederherstellung');
+  await admin.getByRole('button', { name: 'Übernehmen' }).first().click();
+  await until(async () => (await db<number>(`rooms/${code}/public/teams/a/score`)) === scoreBefore + 7, 'Korrektur vor Wiederherstellung');
+  await admin.getByTestId('restore-file').setInputFiles(await download.path());
+  await confirmDialog(admin, 'Wiederherstellen');
+  await until(async () => (await db<number>(`rooms/${code}/public/teams/a/score`)) === scoreBefore && (await db<boolean>(`rooms/${code}/public/paused`)) === true, 'Sicherung wiederhergestellt (angehalten)');
+  assert.equal(await phase(), 'REWARD');
+  await admin.getByRole('button', { name: 'Fortsetzen', exact: true }).click();
+  await until(async () => (await db<boolean>(`rooms/${code}/public/paused`)) === false, 'Fortgesetzt nach Wiederherstellung');
+  log('Spielstand aus JSON-Sicherung wiederhergestellt und fortgesetzt');
 
   // ── Finale ──────────────────────────────────────────────────────────────
   await primary(/Finale freischalten/, 'FINAL_UNLOCK'); await snap(tv, 'e2e-13-tv-final-unlock', 4800);

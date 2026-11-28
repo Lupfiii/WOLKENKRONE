@@ -5,6 +5,7 @@ import { ALL_CRESTS, CRESTS, audioMoodSchema, type AudioMood, type Crest, type C
 import { jokerWindow, jokersLeft, sceneKey, scores, type PublicState } from '../../packages/core/index.js';
 import { SCENE_FX, timelineFor } from '../../packages/graphics/cinema.js';
 import { useServerNow } from '../shared/hooks.js';
+import { parseBackup, planRestore } from '../../packages/net/restore.js';
 import type { DispatchResult, HostRuntime } from '../../packages/net/host.js';
 import { explainError, firebase } from '../../packages/net/firebase.js';
 import { paths } from '../../packages/net/paths.js';
@@ -343,10 +344,19 @@ function exportState(runtime: HostRuntime) {
 }
 
 export function DangerZone({ state, runtime, act, onExit }: { state: GameState; runtime: HostRuntime; act: Act; onExit: () => void }) {
-  const { confirm } = useUi();
+  const { confirm, toast } = useUi();
+  const restoreFile = async (file: File) => {
+    const { backup, error } = parseBackup(await file.text());
+    if (!backup) { toast(error ?? 'Datei ungültig.', 'error'); return; }
+    const plan = planRestore(backup, runtime.code, state.rev, Date.now());
+    if (!await confirm({ title: 'Spielstand wiederherstellen?', body: `${plan.summary}. Der aktuelle Stand wird ersetzt (bleibt im Protokoll); die Show startet angehalten – mit „Fortsetzen“ weiter.${plan.warnings.length ? ' Hinweise: ' + plan.warnings.join(' ') : ''}`, confirm: 'Wiederherstellen', danger: true })) return;
+    await act(() => runtime.restore(backup), 'Spielstand wiederhergestellt – Show ist angehalten.');
+  };
   return <Panel variant="header" title="Show-Steuerung" icon="skull" className="desk-danger">
     <div className="admin-row">
       <Button icon="save" onClick={() => exportState(runtime)}>Spielstand sichern (JSON)</Button>
+      <label className="wk-btn wk-frame desk-file">Spielstand wiederherstellen …
+        <input type="file" accept="application/json,.json" data-testid="restore-file" onChange={event => { const file = event.target.files?.[0]; if (file) void restoreFile(file); event.target.value = ''; }} /></label>
       <Button disabled={['LOBBY', 'WINNER_REVEAL', 'GAME_OVER'].includes(state.phase)} onClick={() => void confirm({ title: 'Direkt zur Siegerehrung?', body: 'Die laufende Prüfung wird abgebrochen. Es zählt der aktuelle Punktestand.', confirm: 'Zur Siegerehrung', danger: true })
         .then(ok => ok && act(() => runtime.dispatch({ type: 'show.finish' })))}>Zur Siegerehrung springen</Button>
       <Button onClick={() => void confirm({ title: 'Neue Show in diesem Raum?', body: 'Punkte, Eroberungen und Joker werden zurückgesetzt. Spieler bleiben im Raum und müssen erneut „bereit“ melden.', confirm: 'Neue Show starten', danger: true })

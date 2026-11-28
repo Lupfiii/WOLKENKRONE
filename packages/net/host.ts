@@ -12,6 +12,8 @@ import { EngineError, apply, createGame, currentIsland, currentTrial, toPublic }
 import { serverNow, startClock } from './clock.js';
 import { explainError, firebase } from './firebase.js';
 import { newId, newRoomCode, paths } from './paths.js';
+import type { Backup } from './restore.js';
+import { planRestore } from './restore.js';
 
 export interface DispatchResult { ok: boolean; error?: string; code?: string }
 export const HISTORY_DEPTH = 40;
@@ -194,6 +196,21 @@ export class HostRuntime {
       // Ein wieder geöffneter Buzzer braucht einen leeren Slot.
       if (next.challenge?.stage === 'open' && next.challenge.buzzKey) extra[paths.buzz(this.code, next.challenge.buzzKey)] = null;
       return this.commit(current, next, id, 'undo', `Rückgängig: zurück auf Stand ${target}`, 'host', extra);
+    });
+  }
+
+  /** Spielt eine JSON-Sicherung in diesen Raum ein (angehalten; Rückgängig geht nicht davor zurück). */
+  restore(backup: Backup): Promise<DispatchResult> {
+    return this.enqueue(async () => {
+      const current = this.state;
+      if (!current) return { ok: false, error: 'Spielstand wird noch geladen.' };
+      const plan = planRestore(backup, this.code, current.rev, serverNow());
+      const id = newId();
+      const next: GameState = { ...plan.state, lastCommand: { id, type: 'state.restore', at: serverNow() } };
+      const extra: Record<string, unknown> = { [paths.hostProject(this.code)]: clean(next.project), [`${paths.meta(this.code)}/title`]: next.project.name };
+      if (next.challenge?.buzzKey) extra[paths.buzz(this.code, next.challenge.buzzKey)] = null;
+      this.project = next.project;
+      return this.commit(current, next, id, 'state.restore', `Spielstand wiederhergestellt · ${plan.summary}`, 'host', extra);
     });
   }
 

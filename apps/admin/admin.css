@@ -392,3 +392,5 @@ body { background:
 .assets__table code { font-size: .8rem; }
 .assets__track { display: block; opacity: .8; }
 @media (max-width: 760px) { .assets__table th:nth-child(5), .assets__table td:nth-child(5) { display: none; } .assets__filters { grid-template-columns: 1fr; } }
+.desk-file { position: relative; cursor: pointer; }
+.desk-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
