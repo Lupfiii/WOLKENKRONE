@@ -1,6 +1,7 @@
 // TV-Szenen je Spielphase. Alle Größen relativ zur 16:9-Bühne (--u = 1 % der Bühnenbreite).
 // „settled“ = Szene war bereits zu sehen (Reload/Reconnect) → Endzustand ohne erneute Eröffnungsanimation.
 import { credits } from '../../packages/assets/registry.js';
+import { CustomIntro, CustomResultBoard, CustomScene } from './CustomScenes.js';
 import { useEffect, useState, type ReactNode } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import type { JokerId, Quality, TeamId } from '../../packages/contracts/index.js';
@@ -154,7 +155,7 @@ export function ArenaScene({ state, quality, settled }: SceneProps) {
       <p className="tv-eyebrow">Gleichstand nach dem Finale</p>
       <h1 className="wk-display wk-gilded">Die Entscheidung</h1>
       <p className="tv-sub">Eine letzte Prüfung vergibt die Wolkenkrone.</p>
-    </div> : <article className="tv-scroll" key={`${trial.id}-${trial.attempt}`}>
+    </div> : trial.game ? <CustomIntro state={state} game={trial.game} quality={quality} /> : <article className="tv-scroll" key={`${trial.id}-${trial.attempt}`}>
       <p className="tv-eyebrow">{tiebreak ? 'Entscheidungsprüfung' : `${island?.name} · Prüfung ${trial.index + 1} von ${trial.count}`}{state.stechen ? ` · Stechen ${state.stechen.round} von ${state.stechen.max}` : trial.attempt > 1 ? ` · Versuch ${trial.attempt}` : ''}</p>
       <div className="tv-scroll__kind"><Icon name={kindIcon[trial.kind]} size={64} /><span>{kindLabel[trial.kind]}</span></div>
       <h1 className="wk-display">{trial.title}</h1>
@@ -182,7 +183,7 @@ function BestOf({ state }: { state: PublicState }) {
 }
 
 // ── Laufende Prüfung ────────────────────────────────────────────────────────
-export function ChallengeScene({ state, now, code, players }: SceneProps) {
+export function ChallengeScene({ state, now, code, players, quality }: SceneProps) {
   const challenge = state.challenge;
   const trial = state.trial;
   const answered = useAnswered(code, challenge?.akey);
@@ -192,6 +193,7 @@ export function ChallengeScene({ state, now, code, players }: SceneProps) {
   const reveal = challenge.stage === 'revealed' ? challenge.reveal : undefined;
   const total = Object.values(players).filter(player => !player.kicked).length;
   const urgent = timer.running && timer.seconds <= 5;
+  if (challenge.kind === 'custom') return <CustomScene state={state} now={now} quality={quality} answered={answered} total={total} />;
   return <div className={cx('tv-scene tv-challenge', `tv-challenge--${challenge.kind}`)}>
     <header className="tv-challenge__head">
       <span className="tv-chip"><Icon name={kindIcon[trial.kind]} size={34} />{trial.title}</span>
@@ -298,11 +300,12 @@ export function ResultScene({ state, quality, settled }: SceneProps) {
     {winner && <Scene3D kind="trophy" quality={quality} color={winner.color} settled={settled} className="tv-3d tv-3d--side" fallback={<div className="tv-trophy-fallback"><Icon name="trophy" size={260} /></div>} />}
     <div className="tv-result__copy" style={winner ? teamStyle(winner.color) : undefined}>
       <p className="tv-eyebrow">{state.lastResult?.trialTitle}</p>
-      <h1 className="wk-display wk-gilded">{winner ? 'Prüfung gewonnen' : 'Unentschieden'}</h1>
+      <h1 className="wk-display wk-gilded">{winner ? (state.lastResult?.custom ? 'Spiel gewonnen' : 'Prüfung gewonnen') : 'Unentschieden'}</h1>
+      <CustomResultBoard state={state} />
       {winner && <p className="tv-result__team"><TeamCrest crest={winner.crest} color={winner.color} secondary={winner.secondary} shape={winner.shape} size={72} /> {winner.name}</p>}
       <BestOf state={state} />
     </div>
-    {winner && !settled && quality !== 'static' && <Particles kind="gold" density={0.6} />}
+    {winner && !settled && quality !== 'static' && <Particles kind={state.lastResult?.custom?.particles === 'confetti' ? 'confetti' : state.lastResult?.custom?.particles === 'embers' ? 'embers' : 'gold'} colors={state.lastResult?.custom?.particles === 'confetti' ? [winner.color, '#fff0c4', '#e6c98a'] : undefined} density={0.6} />}
   </div>;
 }
 

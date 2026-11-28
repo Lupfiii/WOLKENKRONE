@@ -95,6 +95,17 @@ test('Eigene Fragen: nur die eigene Admin-UID, nur gültige IDs und begrenzte Gr
   await allowed(db('host-uid').ref('hosts/host-uid/questions/eigene-frage').remove(), 'Eigene Frage löschen');
 });
 
+test('Spielebibliothek: nur eigene Admin-UID, gültige IDs, begrenzte Größe', async () => {
+  await env.withSecurityRulesDisabled(async context => { await context.database().ref('admins/host-uid').set(true); });
+  const entry = { json: JSON.stringify({ game: { id: 'mein-spiel' }, archived: false }), updatedAt: TS };
+  await allowed(db('host-uid').ref('hosts/host-uid/games/mein-spiel').set(entry), 'Eigenes Spiel speichern');
+  await denied(db('random-user').ref('hosts/random-user/games/mein-spiel').set(entry), 'Kein Admin');
+  await denied(db('host-uid').ref('hosts/other-admin/games/mein-spiel').set(entry), 'Fremder Host');
+  await denied(db('host-uid').ref('hosts/host-uid/games/X').set(entry), 'Ungültige ID');
+  await denied(db('host-uid').ref('hosts/host-uid/games/zu-gross').set({ json: 'x'.repeat(21000), updatedAt: TS }), 'Zu groß');
+  await allowed(db('host-uid').ref('hosts/host-uid/games/mein-spiel').remove(), 'Eigenes Spiel löschen');
+});
+
 test('Nur Admins legen Räume an; Raumanlage als ein atomarer Multi-Path-Write', async () => {
   await env.withSecurityRulesDisabled(async context => { await context.database().ref('admins/host-uid').set(true); });
   const state = lobby();

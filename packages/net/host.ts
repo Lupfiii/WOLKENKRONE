@@ -287,7 +287,11 @@ export class HostRuntime {
         this.countTimer = setTimeout(() => { void set(ref(db, `${paths.live(this.code)}/answered/${key}`), count).catch(() => undefined); }, 150);
       }));
     clearTimeout(this.closeTimer);
-    if (challenge?.stage === 'open' && state.timer.status === 'running' && !state.paused && state.timer.endsAt) {
+    const trial = challenge ? currentTrial(state) : undefined;
+    // Eigenes Spiel: Zeitablauf beendet die Runde nur bei „automatisch beenden“ (Stoppuhr nie); Abstimmungen schließen immer.
+    const customGame = trial?.kind === 'custom' ? trial.game : undefined;
+    const autoClose = !customGame || challenge?.custom?.voting || (customGame.timer.autoEnd && customGame.timer.mode !== 'stopwatch');
+    if (autoClose && challenge?.stage === 'open' && state.timer.status === 'running' && !state.paused && state.timer.endsAt) {
       const rev = state.rev;
       this.closeTimer = setTimeout(() => {
         if (this.state?.rev === rev) void this.dispatch({ type: 'question.close' }, 'system');

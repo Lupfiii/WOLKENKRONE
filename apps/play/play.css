@@ -150,3 +150,20 @@
 @keyframes play-burst-text { from { opacity: 0; transform: translateY(12px); } }
 @keyframes play-burst-ring { from { transform: scale(.4); opacity: 1; } to { transform: scale(3.2); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .play-burst, .play-burst * { animation: none !important; } .play-burst__ring { display: none; } }
+
+/* Eigenes Spiel: Smartphone-Begleiter */
+.play-companion { border-top: 4px solid var(--game, #f6d98f); }
+.play-companion__clock { font-size: 1.6rem; font-weight: 700; }
+.play-companion__notice { animation: play-burst-text .6s ease both; }
+.play-companion__status { font-size: 1.1rem; margin: 6px 0; }
+.play-companion__status.is-turn { font-weight: 700; color: #ffe39a; }
+.play-companion__scores { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 4px; }
+.play-companion__scores li { display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'name value' 'wins value'; padding: 6px 10px; border-left: 4px solid var(--team); background: #ffffff0a; border-radius: 6px; }
+.play-companion__scores li.is-own { background: #ffffff16; }
+.play-companion__scores span { grid-area: name; font-weight: 600; }
+.play-companion__scores b { grid-area: value; font-size: 1.5rem; align-self: center; }
+.play-companion__scores small { grid-area: wins; opacity: .7; }
+.play-companion__rules summary { cursor: pointer; font-weight: 600; }
+.play-companion__team { margin-top: 8px; }
+.play-vote { display: grid; gap: 8px; }
+.play-vote .play-option { display: flex; align-items: center; gap: 10px; border-left: 6px solid var(--team); }

@@ -199,8 +199,12 @@ function PhaseView(props: ControllerProps & { team: PublicTeam; now: number }) {
       if (!trial) return null;
       return <Panel variant="header" title={state.phase === 'TIEBREAK' ? 'Gleichstand – Entscheidung!' : trial.title} icon={kindIcon[trial.kind]} className="play-card play-card--hero">
         <p className="wk-eyebrow">{kindLabel[trial.kind]}{trial.isTiebreak ? ' · Entscheidung' : ` · Prüfung ${trial.index + 1} von ${trial.count}`}{state.stechen ? ` · Stechen ${state.stechen.round}/${state.stechen.max}` : ''}</p>
-        <p className="wk-serif">{trial.intro || kindHowTo[trial.kind]}</p>
+        <p className="wk-serif">{trial.game ? trial.game.description : trial.intro || kindHowTo[trial.kind]}</p>
         {trial.goal && <p><strong>Ziel:</strong> {trial.goal}</p>}
+        {trial.game && <>
+          {trial.game.quickHelp && <p className="play-hint"><Icon name="info" size={18} /> {trial.game.quickHelp}</p>}
+          {trial.game.materials.length > 0 && <p className="wk-muted">Material: {trial.game.materials.join(', ')}</p>}
+        </>}
         <TrialProgress state={state} />
       </Panel>;
     }
@@ -208,7 +212,7 @@ function PhaseView(props: ControllerProps & { team: PublicTeam; now: number }) {
     case 'CHALLENGE_RESULT': {
       const winner = state.lastResult?.winner ? state.teams[state.lastResult.winner] : undefined;
       const mine = state.lastResult?.winner === props.teamId;
-      return <Panel variant={mine ? 'ember' : 'header'} title={winner ? (mine ? 'Prüfung gewonnen!' : `Sieg für ${winner.name}`) : 'Unentschieden'} icon="trophy" className="play-card play-card--hero">
+      return <Panel variant={mine ? 'ember' : 'header'} title={winner ? (mine ? (state.lastResult?.custom ? 'Spiel gewonnen!' : 'Prüfung gewonnen!') : `Sieg für ${winner.name}`) : 'Unentschieden'} icon="trophy" className="play-card play-card--hero">
         <p>{state.lastResult?.trialTitle}</p>
         <TrialProgress state={state} />
         {team.jokers.second?.open && <p className="play-hint"><Icon name="refresh" size={18} /> Ihr könnt jetzt die „Zweite Chance“ einsetzen.</p>}
@@ -327,6 +331,8 @@ function Active({ state, code, uid, teamId, name, team, now }: ControllerProps &
     setBusy(false);
   };
 
+  if (challenge.kind === 'custom' && trial.game && challenge.custom) return <CustomCompanion state={state} teamId={teamId} team={team} now={now} answered={answered ?? null} busy={busy} onVote={value => void send(value)} />;
+
   const header = <div className="play-active-head">
     <span className="wk-chip"><Icon name={kindIcon[trial.kind]} size={16} />{kindLabel[trial.kind]}</span>
     {question && <span className="wk-eyebrow">Frage {question.index + 1}/{question.count}</span>}
@@ -443,6 +449,48 @@ function VoteResult({ tally, majority, options, mine }: { tally: number[]; major
   </>;
 }
 
+/** Smartphone-Begleiter für eigene Spiele: nur die von der Regie aktivierten Funktionen – nie eine leere Ansicht. */
+function CustomCompanion({ state, teamId, team, now, answered, busy, onVote }: { state: PublicState; teamId: TeamId; team: PublicTeam; now: number; answered: number | null; busy: boolean; onVote: (value: number) => void }) {
+  const game = state.trial!.game!;
+  const challenge = state.challenge!;
+  const custom = challenge.custom!;
+  const has = (feature: (typeof game.phone.features)[number]) => game.phone.features.includes(feature);
+  const timer = timerView(state, now);
+  const stopwatch = game.timer.mode === 'stopwatch';
+  const elapsed = Math.max(0, Math.round(state.timer.durationMs / 1000) - timer.seconds);
+  const showScores = game.scoring.mode !== 'none' || game.winner.rule === 'vote';
+  const myTurn = custom.turn === teamId;
+  const out = custom.eliminated.includes(teamId);
+  if (timer.countdown > 0) return <Panel variant="header" title={game.name} icon="star" className="play-card play-card--hero">
+    <p className="play-countdown wk-num" aria-live="assertive">{timer.countdown}</p><p className="wk-muted">{custom.voting ? 'Gleich wird abgestimmt …' : 'Gleich geht’s los …'}</p>
+  </Panel>;
+  if (custom.voting && has('vote')) return <Panel variant="ember" title="Abstimmung" icon="group" className="play-card play-card--hero">
+    <p>Welches Team war am besten? Für das eigene Team kann man nicht stimmen.</p>
+    <div className="play-vote">{state.teamOrder.map((id, index) => {
+      const other = state.teams[id]!;
+      return <button key={id} type="button" className={cx('play-option', answered === index && 'is-picked')} style={{ '--team': other.color } as Style}
+        disabled={busy || id === teamId || answered !== null || !challenge.qkey} onClick={() => onVote(index)} data-testid={`vote-team-${id}`}>
+        <TeamCrest crest={other.crest} color={other.color} secondary={other.secondary} shape={other.shape} size={30} /> {other.name}{id === teamId ? ' (ihr)' : ''}
+      </button>;
+    })}</div>
+    {answered !== null && <p className="play-hint"><Icon name="check" size={18} /> Stimme abgegeben.</p>}
+  </Panel>;
+  return <Panel variant={myTurn ? 'ember' : 'header'} title={game.name} icon="star" className="play-card play-companion" style={{ '--game': game.color } as Style}>
+    <div className="play-active-head">
+      <span className="wk-chip">{custom.extra ? 'Stechen' : `Runde ${custom.round}${custom.planned ? `/${custom.planned}` : ''}`}</span>
+      {has('timer') && game.timer.mode !== 'none' && <span className="play-companion__clock wk-num" role="timer">{state.timer.status === 'paused' ? 'II ' : ''}{Math.floor((stopwatch ? elapsed : timer.seconds) / 60)}:{String((stopwatch ? elapsed : timer.seconds) % 60).padStart(2, '0')}</span>}
+    </div>
+    {has('hints') && custom.notice && <p className="play-hint play-companion__notice" key={custom.noticeAt}><Icon name="chat" size={18} /> {custom.notice}</p>}
+    {has('status') && <p className={cx('play-companion__status', myTurn && 'is-turn')}>{out ? 'Euer Team ist ausgeschieden – feuert die anderen an!' : myTurn ? 'Ihr seid am Zug!' : custom.turn ? `${state.teams[custom.turn]!.name} ist am Zug.` : challenge.stage === 'open' ? 'Das Spiel läuft – gebt alles!' : challenge.stage === 'revealed' ? 'Runde gewertet – gleich geht es weiter.' : 'Gleich startet die nächste Runde.'}</p>}
+    {has('score') && <ul className="play-companion__scores">{state.teamOrder.map(id => <li key={id} className={cx(id === teamId && 'is-own')} style={{ '--team': state.teams[id]!.color } as Style}>
+      <span>{state.teams[id]!.name}</span>{showScores && <b className="wk-num">{challenge.scores[id] ?? 0}</b>}<small>{custom.roundWins[id] ?? 0} Rundensiege</small>
+    </li>)}</ul>}
+    {has('rules') && <details className="play-companion__rules"><summary>Regeln</summary>{game.quickHelp && <p><b>{game.quickHelp}</b></p>}<p>{game.rules || game.description}</p></details>}
+    {!game.phone.features.some(feature => feature !== 'jokers') && <p className="wk-muted">Dieses Spiel findet vor Ort statt – schaut auf den Bildschirm und die Spielleitung.</p>}
+    <p className="wk-muted play-companion__team">Du spielst für <b style={{ color: team.color }}>{team.name}</b>.</p>
+  </Panel>;
+}
+
 function TimerOrb({ fraction, seconds, paused }: { fraction: number; seconds: number; paused: boolean }) {
   return <span className={cx('play-orb', seconds <= 5 && fraction > 0 && 'is-urgent', paused && 'is-paused')} style={{ '--value': fraction } as Style} role="timer" aria-label={`${seconds} Sekunden`}>
     <i className="play-orb__back" /><i className="play-orb__fill" /><i className="play-orb__glass" /><i className="play-orb__frame" />
@@ -491,6 +539,8 @@ function JokerTray({ state, code, uid, teamId, name }: { state: PublicState; cod
   }, [pending, waitingKey]);
   useEffect(() => { setPending(null); }, [usedKey]);
   if (!state.jokerDefs.length || state.phase === 'LOBBY' || state.phase === 'GAME_OVER') return null;
+  // Eigenes Spiel ohne Joker-Funktion: Jokerfach ausblenden (Regie hat Joker für dieses Spiel nicht vorgesehen).
+  if (state.trial?.game && ['CHALLENGE_INTRO', 'CHALLENGE_ACTIVE'].includes(state.phase) && !state.trial.game.phone.features.includes('jokers')) return null;
   const use = async (jokerId: JokerId) => {
     const def = state.jokerDefs.find(item => item.id === jokerId)!;
     if (!await confirm({ title: `${def.name} einsetzen?`, body: <><p>{def.description}</p><p className="wk-muted">Jeder Joker gilt einmal pro Show. Die Spielleitung bestätigt den Einsatz.</p></>, confirm: 'Joker einsetzen' })) return;

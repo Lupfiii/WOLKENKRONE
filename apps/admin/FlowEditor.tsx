@@ -293,7 +293,7 @@ export function FlowEditor({ user }: { user: User }) {
             </div>
             <Field label="Sage"><TextArea rows={2} maxLength={280} value={node.data.lore ?? ''} onChange={event => setNode({ ...node, data: { ...node.data, lore: event.target.value || undefined } })} /></Field>
           </>}
-          {(node.type === 'trial' || node.type === 'decider') && <TrialEditor trial={node.data} onChange={data => setNode({ ...node, data })} />}
+          {(node.type === 'trial' || node.type === 'decider') && <TrialEditor trial={node.data} onChange={data => setNode({ ...node, data })} uid={user.uid} />}
           {(node.type === 'start' || node.type === 'end') && <p className="wk-muted">{node.type === 'start' ? 'Beginn der Reise: mit der ersten Insel verbinden.' : 'Krönung: letzte Insel und optional die Entscheidungsprüfung hierher verbinden.'}</p>}
           <Button danger variant="ghost" icon="trash" onClick={removeSelection}>Knoten löschen</Button>
         </Panel>}

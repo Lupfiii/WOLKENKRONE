@@ -137,6 +137,12 @@ export function jokerWindow(state: GameState, teamId: TeamId): Record<JokerId, b
 /** Stimmungsvorgabe für die Musik je Phase (die Regie kann überschreiben). */
 export function moodFor(state: GameState) {
   if (state.audio.mood) return state.audio.mood;
+  if (state.phase === 'CHALLENGE_ACTIVE' && state.challenge?.custom) {
+    // Eigenes Spiel: Musik nach Spielkonfiguration; bei externem Bildschirm (Konsole am selben TV) Stille.
+    const trial = currentTrial(state);
+    if (state.challenge.custom.view === 'external') return 'silence';
+    if (trial.kind === 'custom') return trial.game.av.mood;
+  }
   switch (state.phase) {
     case 'LOBBY': return 'lobby';
     case 'INTRO': return 'intro';

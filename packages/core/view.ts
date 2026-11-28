@@ -65,7 +65,9 @@ export interface PublicState {
   audio: AudioSettings; mood: AudioMood;
   lobbyLocked: boolean; lateJoin: boolean;
   scenery: Scenery;
-  lastResult?: { winner: TeamId | null; trialTitle: string };
+  lastResult?: { winner: TeamId | null; trialTitle: string;
+    /** Eigenes Spiel: interner Endstand für die Ergebnisenthüllung (zählt nicht zur Gesamtwertung). */
+    custom?: { scores: Partial<Record<TeamId, number>>; roundWins: Partial<Record<TeamId, number>>; unit: string; showScores: boolean; particles: CustomGame['av']['particles'] } };
   overlay?: 'standings' | 'map' | 'logo';
   /** Schlüssel der aktuellen Szene und Regiesteuerung der Kinosequenz. */
   scene: string;
@@ -193,7 +195,12 @@ export function toPublic(state: GameState): PublicState {
     audio: state.audio, mood: moodFor(state),
     lobbyLocked: state.lobbyLocked, lateJoin: project.rules.lateJoin,
     scenery: project.scenery,
-    ...(last ? { lastResult: { winner: last.winner, trialTitle: currentTrial(state).title } } : {}),
+    ...(last ? { lastResult: { winner: last.winner, trialTitle: currentTrial(state).title, ...(() => {
+      const trial = currentTrial(state);
+      if (trial.kind !== 'custom') return {};
+      return { custom: { scores: last.scores, roundWins: state.challenge?.custom?.roundWins ?? {}, unit: trial.game.scoring.unit,
+        showScores: trial.game.scoring.mode !== 'none' || trial.game.winner.rule === 'vote', particles: trial.game.av.particles } };
+    })() } } : {}),
     ...(state.overlay ? { overlay: state.overlay } : {}),
     scene: sceneKey(state), ...(state.cinema && state.cinema.scene === sceneKey(state) ? { cinema: state.cinema } : {}),
     ...((state.stechen ?? 0) > 0 ? { stechen: { round: state.stechen, max: state.project.rules.maxTiebreaks } } : {}),

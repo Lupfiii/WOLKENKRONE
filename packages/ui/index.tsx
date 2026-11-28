@@ -30,6 +30,11 @@ function CrestGlyph({ crest, size }: { crest: Crest; size: number }) {
   return <svg className="wk-crest-glyph" width={size} height={size} aria-hidden="true"><use href={`${crestSprite}#${crest.slice(3)}`} /></svg>;
 }
 
+/** Spielsymbol aus der Wappenbibliothek (game-icons.net, CC BY 3.0), eingefärbt über currentColor. */
+export function GameIcon({ name, size = 40, color, className }: { name: string; size?: number; color?: string; className?: string }) {
+  return <svg className={cx('wk-game-icon', className)} width={size} height={size} style={color ? { fill: color } : undefined} aria-hidden="true"><use href={`${crestSprite}#${name}`} /></svg>;
+}
+
 /** Teamwappen: Schild (Raute, Wappenschild, Kreis, Sechseck) in Team- und Zweitfarbe mit goldenem Symbol. */
 export function TeamCrest({ crest, color, secondary, shape = 'diamond', size = 40, className }: { crest: Crest; color: string; secondary?: string; shape?: CrestShape; size?: number; className?: string }) {
   return <span className={cx('wk-team-crest', `wk-team-crest--${shape}`, className)} style={{ '--team': color, ...(secondary ? { '--team2': secondary } : {}), '--size': `${size}px` } as Style} aria-hidden="true">

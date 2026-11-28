@@ -14,7 +14,7 @@
     "lint": "eslint . && node tools/rules/build-rules.mjs --check",
     "test": "node --import tsx --test --test-timeout=30000 tests/unit/*.test.ts",
     "test:rules": "node tools/dev/emulators.mjs -- \"node --import tsx --test --test-timeout=30000 tests/rules/*.test.ts\"",
-    "test:e2e": "node tools/dev/emulators.mjs -- \"node --import tsx tests/e2e/show.e2e.ts\"",
+    "test:e2e": "node tools/dev/emulators.mjs -- \"node --import tsx tests/e2e/show.e2e.ts && node --import tsx tests/e2e/custom.e2e.ts\"",
     "build": "npm run check && vite build",
     "preview": "vite preview",
     "rules": "node tools/rules/build-rules.mjs",

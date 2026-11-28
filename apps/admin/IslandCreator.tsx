@@ -8,7 +8,7 @@ import { TRIAL_KINDS, chestSchema, projectSchema, realmSchema, type Chest, type 
 import { templates } from '../../packages/content/wolkenkrone.js';
 import { CATEGORIES, fillProject, verification, type CategoryId } from '../../packages/content/bank/index.js';
 import {
-  CHEST_LABEL, DEFAULT_TIME_SEC, KIND_LABEL, PLACEHOLDER_PREFIX, REALM_ACCENT, REALM_LABEL, defaultWorldOptions, generateWorld, placeholderCount, placeholderTrial, pointsFor,
+  CHEST_LABEL, DEFAULT_TIME_SEC, KIND_LABEL, customTrial, PLACEHOLDER_PREFIX, REALM_ACCENT, REALM_LABEL, defaultWorldOptions, generateWorld, placeholderCount, placeholderTrial, pointsFor,
   type Layout, type PointCurve, type WorldOptions,
 } from '../../packages/content/generator.js';
 import { projectIssues } from '../../packages/content/issues.js';
@@ -18,6 +18,9 @@ import { explainError, firebase } from '../../packages/net/firebase.js';
 import { paths } from '../../packages/net/paths.js';
 import { Button, Check, Field, Icon, Panel, Select, TextArea, TextInput, cx, useUi, type Style } from '../../packages/ui/index.js';
 import { useHistory } from './history.js';
+import { useGameLibrary } from './games.js';
+import { GamePreview } from './GameStudio.js';
+import { gameTemplates } from '../../packages/content/games/templates.js';
 import { readUsed, useHostQuestions } from './questions.js';
 
 export const DRAFT_KEY = (uid: string) => `wk-creator-draft:${uid}`;
@@ -133,6 +136,7 @@ export function IslandCreator({ user }: { user: User }) {
       confirm: 'Veröffentlichen', danger: placeholders > 0 })) return;
     try {
       await set(ref(firebase().db, `${paths.hostProjects(user.uid)}/${parsed.data.id}`), { json: JSON.stringify(parsed.data), updatedAt: serverTimestamp() });
+      history.replace(parsed.data); // gleiche Schlüsselreihenfolge wie die veröffentlichte Fassung
       setPublishedJson(JSON.stringify(parsed.data));
       toast(`„${parsed.data.name}“ veröffentlicht.`, 'ok');
     } catch (error) { toast(explainError(error), 'error'); }
@@ -204,7 +208,7 @@ export function IslandCreator({ user }: { user: User }) {
 
       {island && <IslandInspector key={island.id} island={island} index={selected} total={project.islands.length}
         taken={project.islands.filter((_, i) => i !== selected).map(item => item.id)}
-        onChange={patch => setIsland(selected, patch)} onRemove={() => void removeIsland(selected)} onDuplicate={() => duplicateIsland(selected)} />}
+        onChange={patch => setIsland(selected, patch)} onRemove={() => void removeIsland(selected)} onDuplicate={() => duplicateIsland(selected)} uid={user.uid} />}
     </div>
 
     <Panel variant="header" title={errors.length ? `Prüfung: ${errors.length} Fehler` : 'Prüfung: spielbereit'} icon={errors.length ? 'info' : 'check'} className="creator__issues">
@@ -267,8 +271,8 @@ function MapEditor({ project, selected, onSelect, onDrag, onDragEnd }: {
   </div>;
 }
 
-function IslandInspector({ island, index, total, taken, onChange, onRemove, onDuplicate }: {
-  island: Island; index: number; total: number; taken: string[];
+function IslandInspector({ island, index, total, taken, onChange, onRemove, onDuplicate, uid }: {
+  island: Island; index: number; total: number; taken: string[]; uid: string;
   onChange: (patch: Partial<Island>) => void; onRemove: () => void; onDuplicate: () => void;
 }) {
   const [open, setOpen] = useState(0);
@@ -306,7 +310,7 @@ function IslandInspector({ island, index, total, taken, onChange, onRemove, onDu
     <h3 className="creator__sub">Prüfungen ({island.trials.length}) · Mehrheit gewinnt die Insel</h3>
     {island.trials.map((trial, t) => <details key={`${trial.id}-${t}`} className="creator__trial" open={open === t} onToggle={event => { if ((event.target as HTMLDetailsElement).open) setOpen(t); }}>
       <summary><span className="wk-chip">{KIND_LABEL[trial.kind]}</span> {trial.title} <small className="wk-muted">{trial.timeLimitSec} s{'questions' in trial ? ` · ${trial.questions.length} Fragen` : ''}</small></summary>
-      <TrialEditor trial={trial} onChange={next => setTrial(t, next)} />
+      <TrialEditor trial={trial} onChange={next => setTrial(t, next)} uid={uid} />
       <div className="admin-row">
         <Button size="s" disabled={t === 0} onClick={() => moveTrial(t, -1)}>Nach vorn</Button>
         <Button size="s" disabled={t === island.trials.length - 1} onClick={() => moveTrial(t, 1)}>Nach hinten</Button>
@@ -320,9 +324,13 @@ function IslandInspector({ island, index, total, taken, onChange, onRemove, onDu
   </Panel>;
 }
 
-export function TrialEditor({ trial, onChange }: { trial: Trial; onChange: (trial: Trial) => void }) {
+export function TrialEditor({ trial, onChange, uid }: { trial: Trial; onChange: (trial: Trial) => void; uid?: string }) {
   const qid = () => `eigene-${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
   const changeKind = (kind: TrialKind) => onChange(placeholderTrial(kind, trial.id, trial.title, trial.intro, DEFAULT_TIME_SEC[kind]));
+  if (trial.kind === 'custom') return <div className="creator__trial-body">
+    <Field label="Art"><Select value={trial.kind} onChange={event => changeKind(event.target.value as TrialKind)}>{TRIAL_KINDS.map(kind => <option key={kind} value={kind}>{KIND_LABEL[kind]}</option>)}</Select></Field>
+    <CustomTrialEditor trial={trial} onChange={onChange} uid={uid} />
+  </div>;
   return <div className="creator__trial-body">
     <div className="creator__grid">
       <Field label="Art"><Select value={trial.kind} onChange={event => changeKind(event.target.value as TrialKind)}>{TRIAL_KINDS.map(kind => <option key={kind} value={kind}>{KIND_LABEL[kind]}</option>)}</Select></Field>
@@ -373,6 +381,36 @@ export function TrialEditor({ trial, onChange }: { trial: Trial; onChange: (tria
         </div>
       </>} />}
   </div>;
+}
+
+/** Eigenes Spiel einer Insel: Auswahl aus der Bibliothek (Kopie), inselspezifische Anpassungen, Vorschau. */
+function CustomTrialEditor({ trial, onChange, uid }: { trial: Extract<Trial, { kind: 'custom' }>; onChange: (trial: Trial) => void; uid?: string }) {
+  const library = useGameLibrary(uid ?? '');
+  const entries = uid ? library.entries.filter(entry => !entry.archived) : gameTemplates.map(game => ({ game, origin: 'template' as const, archived: false }));
+  const source = entries.find(entry => entry.game.id === trial.gameRef);
+  const outdated = !!source && JSON.stringify(source.game) !== JSON.stringify(trial.game);
+  const game = trial.game;
+  const setGame = (next: typeof game) => onChange({ ...trial, game: next });
+  return <>
+    <div className="creator__grid">
+      <Field label="Spiel aus der Bibliothek"><Select value={trial.gameRef ?? ''} data-testid="custom-game-select" onChange={event => {
+        const picked = entries.find(entry => entry.game.id === event.target.value);
+        if (picked) onChange(customTrial(picked.game, trial.id));
+      }}>
+        {!source && <option value={trial.gameRef ?? ''}>{game.name} (nur in dieser Show)</option>}
+        {entries.map(entry => <option key={entry.game.id} value={entry.game.id}>{entry.game.name}{entry.origin === 'own' ? ' · eigenes' : ''}</option>)}
+      </Select></Field>
+      <Field label="Titel auf dieser Insel"><TextInput value={trial.title} maxLength={48} onChange={event => onChange({ ...trial, title: event.target.value })} /></Field>
+      {['rounds', 'bestOf', 'alternating', 'simultaneous'].includes(game.flow.model) && <Field label="Runden (nur hier)"><TextInput inputMode="numeric" value={String(game.flow.rounds)}
+        onChange={event => setGame({ ...game, flow: { ...game.flow, rounds: clamp(Math.round(num(event.target.value, game.flow.rounds)), 1, 99) } })} /></Field>}
+      {game.timer.mode !== 'none' && game.timer.mode !== 'stopwatch' && <Field label="Zeitlimit s (nur hier)"><TextInput inputMode="numeric" value={String(game.timer.seconds)}
+        onChange={event => { const seconds = clamp(Math.round(num(event.target.value, game.timer.seconds)), 5, 5400); onChange({ ...trial, timeLimitSec: Math.min(900, seconds), game: { ...game, timer: { ...game.timer, seconds } } }); }} /></Field>}
+    </div>
+    <p className="wk-muted">Die Insel speichert eine eigene Kopie des Spiels. Änderungen in der Bibliothek wirken erst nach „Neu laden“ – laufende Shows bleiben unberührt. Die Belohnung sind die Inselpunkte.</p>
+    {outdated && <Button size="s" icon="refresh" onClick={() => onChange(customTrial(source!.game, trial.id))}>Aus Bibliothek neu laden (Änderungen vorhanden)</Button>}
+    <GamePreview game={game} />
+    <a className="admin-link" href="#spiele">Spiel im Spiele-Studio bearbeiten oder neu anlegen →</a>
+  </>;
 }
 
 function QuestionList<Q extends { id: string }>({ items, max, onChange, blank, render }: {

@@ -68,7 +68,7 @@ export const gameTemplates: CustomGame[] = [
     jokers: { time: 'off', oracle: 'manual', second: 'off', double: 'auto' }, phone: { features: ['rules', 'score', 'status', 'jokers', 'hints'] }, tv: { view: 'scoreboard' },
   }),
   game({
-    id: 'zeitrennen', version: 1, name: 'Zeitrennen', subtitle: 'Schnellste Zeit gewinnt', category: 'reaktion', icon: 'stopwatch', color: '#3fbf7f',
+    id: 'zeitrennen', version: 1, name: 'Zeitrennen', subtitle: 'Schnellste Zeit gewinnt', category: 'reaktion', icon: 'hourglass', color: '#3fbf7f',
     description: 'Jedes Team löst dieselbe Aufgabe so schnell wie möglich. Die Stoppuhr läuft – die schnellste Zeit gewinnt.',
     rules: 'Ein Team nach dem anderen. Die Regie stoppt die Zeit und trägt sie in Sekunden ein. Niedrigste Zeit gewinnt.', quickHelp: 'Los, so schnell ihr könnt!',
     hostNotes: 'Nach jedem Lauf die gestoppte Zeit (Sekunden) beim Team eintragen.', durationMin: 10, difficulty: 2, teams: { min: 2, max: 4 },

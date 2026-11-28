@@ -11,6 +11,8 @@ import { appUrl, timerView, useAnswered, useConnection, usePlayers, usePresenceM
 import { formatNumber, kindIcon, kindLabel, optionLetter, phaseLabel, pointsLabel } from '../shared/labels.js';
 import { AudioDesk, CinemaDesk, DangerZone, Devices, JokerDesk, LogPanel, PlayersPanel, SceneDesk, ScoreDesk, ShowEditor } from './ControlPanels.js';
 import { NoticeCenter } from './NoticeCenter.js';
+import { CustomDesk } from './CustomDesk.js';
+import { GamePreview } from './GameStudio.js';
 import { useAct, useHost } from './useHost.js';
 
 export function Control({ code, user, onExit }: { code: string; user: User; onExit: () => void }) {
@@ -165,7 +167,13 @@ function Context({ state, runtime, code, act, busy, players }: { state: GameStat
       <span className="wk-chip">Versuch {state.attempt}</span><span className="wk-chip">{trial.timeLimitSec} s</span>
       {state.phase === 'CHALLENGE_ACTIVE' && challenge && <span className="wk-chip">Phase: {stageLabel[challenge.stage]}</span>}</p>
 
-    {state.phase === 'CHALLENGE_ACTIVE' && challenge && <>
+    {trial.kind === 'custom' && state.phase === 'CHALLENGE_INTRO' && <details className="cg-desk__intro" open><summary>Spiel vorbereiten</summary>
+      <GamePreview game={trial.game} />
+      {trial.game.hostNotes && <p className="desk-crib"><Icon name="lock" size={16} /> {trial.game.hostNotes}</p>}
+      {trial.game.materials.length > 0 && <p className="wk-muted">Material: {trial.game.materials.join(', ')}</p>}
+    </details>}
+    {state.phase === 'CHALLENGE_ACTIVE' && challenge && trial.kind === 'custom' && challenge.custom && <CustomDesk state={state} view={view} now={now} trial={trial} runtime={runtime} act={act} busy={busy} />}
+    {state.phase === 'CHALLENGE_ACTIVE' && challenge && trial.kind !== 'custom' && <>
       <Crib state={state} />
       <div className="desk-live">
         <div className="desk-timer" data-urgent={timer.seconds <= 5 && timer.running}>
@@ -201,8 +209,8 @@ function Context({ state, runtime, code, act, busy, players }: { state: GameStat
     {['CHALLENGE_ACTIVE', 'CHALLENGE_RESULT'].includes(state.phase) && <details className="desk-override">
       <summary>Regie-Eingriff</summary>
       <div className="admin-row">
-        {state.phase === 'CHALLENGE_ACTIVE' && challenge?.kind !== 'challenge' && teams.map(team => <Button key={team.id} variant="ghost" teamColor={team.color} disabled={busy} onClick={() => decide(team.id)}>Sieg {team.name}</Button>)}
-        <Button variant="ghost" icon="refresh" disabled={busy} onClick={() => void confirm({ title: 'Prüfung wiederholen?', body: 'Die Prüfung startet erneut (Versuch +1). Ein bereits gewertetes Ergebnis wird annulliert.', confirm: 'Wiederholen' })
+        {state.phase === 'CHALLENGE_ACTIVE' && challenge?.kind !== 'challenge' && challenge?.kind !== 'custom' && teams.map(team => <Button key={team.id} variant="ghost" teamColor={team.color} disabled={busy} onClick={() => decide(team.id)}>Sieg {team.name}</Button>)}
+        <Button variant="ghost" icon="refresh" disabled={busy} onClick={() => void confirm({ title: trial.kind === 'custom' ? 'Spiel abbrechen und neu starten?' : 'Prüfung wiederholen?', body: 'Die Prüfung startet erneut (Versuch +1). Ein bereits gewertetes Ergebnis wird annulliert.', confirm: 'Wiederholen' })
           .then(ok => ok && act(() => runtime.dispatch({ type: 'trial.replay' })))}>Prüfung wiederholen</Button>
       </div>
     </details>}

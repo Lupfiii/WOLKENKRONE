@@ -59,6 +59,13 @@ const rules = {
               "newData.child('json').isString()", "newData.child('json').val().length < 8000", "newData.child('updatedAt').val() === now"),
           },
         },
+        // Spielebibliothek „Eigenes Spiel“: JSON je Spieldefinition (clientseitig per Schema v1 geprüft).
+        games: {
+          $gid: {
+            '.validate': and("$gid.matches(/^[a-z0-9][a-z0-9-]{2,47}$/)", "newData.hasChildren(['json', 'updatedAt'])",
+              "newData.child('json').isString()", "newData.child('json').val().length < 20000", "newData.child('updatedAt').val() === now"),
+          },
+        },
         $other: { '.validate': false },
       },
     },

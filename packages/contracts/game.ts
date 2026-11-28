@@ -62,7 +62,7 @@ export const phoneFeatureSchema = z.enum(Object.keys(PHONE_FEATURES) as [keyof t
 export const TV_VIEW_LABEL = { intro: 'Spielvorstellung', rules: 'Regeln', scoreboard: 'Live-Punktetafel', ambient: 'Ambiente', external: 'Externer Bildschirm' } as const;
 export const tvViewSchema = z.enum(Object.keys(TV_VIEW_LABEL) as [keyof typeof TV_VIEW_LABEL, ...(keyof typeof TV_VIEW_LABEL)[]]);
 export type TvView = z.infer<typeof tvViewSchema>;
-export const GAME_ICONS = ['gamepad', 'joystick', 'dice-fire', 'trophy-cup', 'stopwatch', 'brain', 'party-popper', 'microphone', 'soccer-ball', 'light-bulb', 'crossed-swords', 'magic-swirl', 'rocket-flight', 'compass'] as const;
+export const GAME_ICONS = ['gamepad', 'joystick', 'dice-fire', 'trophy-cup', 'hourglass', 'brain', 'party-popper', 'microphone', 'soccer-ball', 'light-bulb', 'crossed-swords', 'magic-swirl', 'rocket-flight', 'compass'] as const;
 
 export const customGameSchema = z.object({
   /** Bibliotheks-ID der Definition. */

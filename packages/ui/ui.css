@@ -302,3 +302,4 @@ h1, h2, h3 { margin: 0; }
 .wk-countup { display: inline-block; transition: color .4s, text-shadow .4s, transform .4s; }
 .wk-countup.is-up { color: #ffe39a; text-shadow: 0 0 14px #ffd36acc; transform: scale(1.12); }
 .wk-countup.is-down { color: #ffb4a8; }
+.wk-game-icon { fill: #f6d98f; flex: none; }

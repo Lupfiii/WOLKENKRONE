@@ -32,6 +32,16 @@ export function normalizePublic(value: PublicState): PublicState {
     }
   }
   if (value.trial) { value.trial.wins ??= {}; value.trial.results ??= []; }
+  // Eigenes Spiel: leere Listen/Objekte der Spieldefinition und des Laufzeitstands wiederherstellen.
+  const game = value.trial?.game;
+  if (game) {
+    game.materials ??= []; game.rules ??= ''; game.quickHelp ??= '';
+    game.scoring.quick ??= []; game.scoring.criteria ??= []; game.timer.warnAtSec ??= [];
+    game.phone ??= { features: [] }; game.phone.features ??= []; game.jokers.instructions ??= {};
+  }
+  const custom = value.challenge?.custom;
+  if (custom) { custom.roundWins ??= {}; custom.eliminated ??= []; custom.manualOpen ??= []; custom.voting ??= false; custom.extra ??= false; }
+  if (value.lastResult?.custom) { value.lastResult.custom.scores ??= {}; value.lastResult.custom.roundWins ??= {}; }
   return { ...value, teams, islands: value.islands ?? [], fx: value.fx ?? [], pendingJokers: value.pendingJokers ?? [], jokerDefs: value.jokerDefs ?? [], ranking: value.ranking ?? [], teamOrder: value.teamOrder ?? [] };
 }
 

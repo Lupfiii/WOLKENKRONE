@@ -1,7 +1,7 @@
 // Benachrichtigungslogik der Regie (rein, ohne DOM): leitet aus aufeinanderfolgenden Schnappschüssen von Spielstand,
 // Spielern, Präsenz und Antwortzähler Ereignisse ab. Darstellung und Aktionen übernimmt NoticeCenter.tsx.
 import type { Command, GameState, JokerId, Player, Presence, TeamId } from '../../packages/contracts/index.js';
-import { currentIsland, stechenInfo, tieOpen } from '../../packages/core/index.js';
+import { currentIsland, currentTrial, stechenInfo, tieOpen } from '../../packages/core/index.js';
 
 export type NoticeLevel = 'info' | 'success' | 'warning' | 'action' | 'critical';
 export const levelRank: Record<NoticeLevel, number> = { critical: 4, action: 3, warning: 2, success: 1, info: 0 };
@@ -46,6 +46,7 @@ export function activeKeys(snap: Snapshot): Set<string> {
   if (state.phase === 'CHALLENGE_ACTIVE' && challenge?.stage === 'buzzed' && challenge.buzzKey) keys.add(`buzz:${challenge.buzzKey}`);
   if (tieOpen(state)) keys.add(tieKey(state));
   if (state.phase === 'CHALLENGE_ACTIVE' && challenge?.stage === 'open' && challenge.questionKey) keys.add(`answered:${challenge.questionKey}`);
+  for (const entry of challenge?.custom?.manual ?? []) if (entry.status === 'open') keys.add(`manual-joker:${entry.id}`);
   return keys;
 }
 
@@ -70,6 +71,25 @@ export function deriveNotices(prev: Snapshot | null, next: Snapshot): NoticeEven
     });
   }
   const challenge = state.challenge;
+  // Eigenes Spiel: manuell umzusetzende Joker mit eindeutiger Handlungsanweisung.
+  const trialNow = state.phase === 'CHALLENGE_ACTIVE' ? currentTrial(state) : undefined;
+  for (const entry of challenge?.custom?.manual ?? []) {
+    if (entry.status !== 'open' || trialNow?.kind !== 'custom') continue;
+    const def = jokerDef(state, entry.jokerId);
+    events.push({
+      key: `manual-joker:${entry.id}`, level: 'action', persistent: true, teamId: entry.teamId,
+      title: `${teamName(state, entry.teamId).toUpperCase()} – JOKER MANUELL UMSETZEN`,
+      body: `${def?.name ?? entry.jokerId}: ${trialNow.game.jokers.instructions[entry.jokerId] ?? 'Effekt nach Ermessen der Spielleitung umsetzen.'}`,
+      actions: [
+        { label: 'Umgesetzt', kind: 'dispatch', command: { type: 'custom.joker', id: entry.id, done: true }, primary: true },
+        { label: 'Nicht umgesetzt', kind: 'dispatch', command: { type: 'custom.joker', id: entry.id, done: false } },
+      ],
+    });
+  }
+  if (prev && trialNow?.kind === 'custom' && challenge?.stage === 'open' && state.timer.status === 'running' && state.timer.endsAt !== undefined
+    && trialNow.game.timer.mode !== 'stopwatch' && next.now >= state.timer.endsAt && prev.now < state.timer.endsAt) {
+    events.push({ key: `custom-timeout:${challenge.key}:${challenge.custom?.round}`, level: 'warning', title: 'Zeit abgelaufen', body: `${trialNow.game.name}: Rundensieger wählen oder Spiel auswerten.` });
+  }
   if (state.phase === 'CHALLENGE_ACTIVE' && challenge?.stage === 'buzzed' && challenge.buzzWinner && challenge.buzzKey) {
     events.push({
       key: `buzz:${challenge.buzzKey}`, level: 'action', persistent: true, teamId: challenge.buzzWinner.teamId,
