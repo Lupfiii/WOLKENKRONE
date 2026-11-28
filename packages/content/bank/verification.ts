@@ -158,6 +158,18 @@ export const verification: Record<string, Verification> = {
   "checkedAt": "2026-11-28",
   "ok": true
  },
+ "agw3-tf-eu-mitglieder": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw3-un-mitglieder": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "agw3-waehrung-uk": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "all-erste-frau-all": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -366,6 +378,26 @@ export const verification: Record<string, Verification> = {
   "checkedAt": "2026-11-28",
   "ok": true
  },
+ "all3-abendstern": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all3-est-erde-sonne-mio-km": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all3-mars-farbe": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all3-schwarzes-loch": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "all3-sternbild-grosser-wagen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "bau-akropolis": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -523,6 +555,14 @@ export const verification: Record<string, Verification> = {
   "ok": true
  },
  "bau2-zwinger": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau3-chinesische-mauer-zweck": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "bau3-pisa-material": {
   "checkedAt": "2026-11-28",
   "ok": true
  },
@@ -694,6 +734,22 @@ export const verification: Record<string, Verification> = {
   "checkedAt": "2026-11-28",
   "ok": true
  },
+ "ess3-popcorn": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess3-reis-sushi": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess3-tf-avocado-baum": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ess3-wasabi": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "fes-adventskranz": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -839,6 +895,14 @@ export const verification: Record<string, Verification> = {
   "ok": true
  },
  "fes2-zuckerfest": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes3-erntedank": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fes3-valentinstag": {
   "checkedAt": "2026-11-28",
   "ok": true
  },
@@ -1018,6 +1082,30 @@ export const verification: Record<string, Verification> = {
   "checkedAt": "2026-11-28",
   "ok": true
  },
+ "fil3-avatar-mond": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil3-frodo": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil3-herr-ringe-autor": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil3-hogwarts-gleis": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil3-mary-poppins": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "fil3-tf-tom-jerry": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "gam-donkey-kong-tier": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -1191,6 +1279,22 @@ export const verification: Record<string, Verification> = {
   "ok": true
  },
  "gam2-zelda-boese": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam3-tetris-erfinder": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam3-tf-game-boy-farbe": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam3-wii-sport": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "gam3-zelda-sword": {
   "checkedAt": "2026-11-28",
   "ok": true
  },
@@ -1482,6 +1586,50 @@ export const verification: Record<string, Verification> = {
   "checkedAt": "2026-11-28",
   "ok": true
  },
+ "geo3-fluss-hamburg": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo3-fluss-koeln": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo3-hauptstadt-chile": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo3-hauptstadt-daenemark": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo3-hauptstadt-finnland": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo3-hauptstadt-griechenland": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo3-hauptstadt-irland": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo3-hauptstadt-mexiko": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo3-hauptstadt-schweden": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo3-niagara": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "geo3-tf-kanada-groesser-usa": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "ges-buchdruck": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -1746,6 +1894,34 @@ export const verification: Record<string, Verification> = {
   "checkedAt": "2026-11-28",
   "ok": true
  },
+ "ges3-alexander": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges3-hannibal-elefanten": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges3-kalter-krieg": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges3-mandela": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges3-mondlandung-astronauten": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges3-open-elisabeth": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "ges3-wikinger-herkunft": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "koe-blut-farbe": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -1915,6 +2091,22 @@ export const verification: Record<string, Verification> = {
   "ok": true
  },
  "koe2-zahnschmelz": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe3-augen-farbsehen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe3-lunge-austausch": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe3-schweiss": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "koe3-tf-herz-muskel": {
   "checkedAt": "2026-11-28",
   "ok": true
  },
@@ -2094,6 +2286,26 @@ export const verification: Record<string, Verification> = {
   "checkedAt": "2026-11-28",
   "ok": true
  },
+ "kun3-anne-frank": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun3-goethe-stadt": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun3-rembrandt-land": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun3-schiller-glocke": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kun3-tf-picasso-spanier": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "kur-bermuda": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -2215,6 +2427,18 @@ export const verification: Record<string, Verification> = {
   "ok": true
  },
  "kur2-wombat-kot": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur3-eiscreme-kopfschmerz": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur3-kaugummi-baum": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "kur3-tf-regenbogen-kreis": {
   "checkedAt": "2026-11-28",
   "ok": true
  },
@@ -2363,6 +2587,18 @@ export const verification: Record<string, Verification> = {
   "ok": true
  },
  "log2-zahl-googol": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log3-est-minuten-tag": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log3-oktagon": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "log3-wahrscheinlichkeit-muenze": {
   "checkedAt": "2026-11-28",
   "ok": true
  },
@@ -2531,6 +2767,26 @@ export const verification: Record<string, Verification> = {
   "ok": true
  },
  "mus2-wagner-festspiele": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus3-hendrix": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus3-michael-jackson-album": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus3-oper-carmen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus3-tf-beethoven-deutscher": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "mus3-trommel-familie": {
   "checkedAt": "2026-11-28",
   "ok": true
  },
@@ -2715,6 +2971,18 @@ export const verification: Record<string, Verification> = {
   "ok": true
  },
  "myt2-zyklop-name": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt3-amor": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt3-hera": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "myt3-walkueren": {
   "checkedAt": "2026-11-28",
   "ok": true
  },
@@ -2950,6 +3218,30 @@ export const verification: Record<string, Verification> = {
   "checkedAt": "2026-11-28",
   "ok": true
  },
+ "nat3-ameise-tragen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat3-elefant-ruessel": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat3-igel-winter": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat3-kaengurubaby": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat3-pandabaer-land": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "nat3-tf-kartoffel-nachtschatten": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "spo-basketball-erfinder": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -3134,6 +3426,26 @@ export const verification: Record<string, Verification> = {
   "checkedAt": "2026-11-28",
   "ok": true
  },
+ "spo3-boxen-runde": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo3-est-eishockey-spieler": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo3-rugby-ball": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo3-tennis-grand-slam": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spo3-winterspiele-2026": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
  "spr-akronym-laser": {
   "checkedAt": "2026-11-28",
   "ok": true
@@ -3283,6 +3595,14 @@ export const verification: Record<string, Verification> = {
   "ok": true
  },
  "spr2-tf-ss-schweiz": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr3-carpe-diem": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "spr3-veni-vidi-vici": {
   "checkedAt": "2026-11-28",
   "ok": true
  },
@@ -3459,6 +3779,26 @@ export const verification: Record<string, Verification> = {
   "ok": true
  },
  "tec2-zeppelin": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec3-akku-lithium": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec3-pixel": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec3-sms-zeichen": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec3-transistor": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "tec3-www-jahr": {
   "checkedAt": "2026-11-28",
   "ok": true
  },
@@ -3659,6 +3999,22 @@ export const verification: Record<string, Verification> = {
   "ok": true
  },
  "wis2-zelle-kraftwerk": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis3-atom": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis3-atom-kern": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis3-schwerkraft-mond": {
+  "checkedAt": "2026-11-28",
+  "ok": true
+ },
+ "wis3-tf-licht-schneller-schall": {
   "checkedAt": "2026-11-28",
   "ok": true
  }

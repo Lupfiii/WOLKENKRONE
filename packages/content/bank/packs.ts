@@ -39,6 +39,7 @@ import kurioses2 from './packs/kurioses2.js';
 import feste2 from './packs/feste2.js';
 import bauwerke2 from './packs/bauwerke2.js';
 import allgemeinwissen2 from './packs/allgemeinwissen2.js';
+import mix3 from './packs/mix3.js';
 
 export const rawBank: unknown[] = [
   ...geografie, ...geschichte, ...natur, ...weltraum, ...wissenschaft,
@@ -49,4 +50,5 @@ export const rawBank: unknown[] = [
   ...koerper2, ...technik2, ...gaming2, ...film2, ...musik2,
   ...sport2, ...essen2, ...kunst2, ...mythologie2, ...sprache2,
   ...logik2, ...kurioses2, ...feste2, ...bauwerke2, ...allgemeinwissen2,
+  ...mix3,
 ];
