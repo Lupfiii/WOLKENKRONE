@@ -275,9 +275,12 @@ export class GameRenderer {
   }
 
   private spawnPopup(sprite: TextSprite, x: number, _y: number, now: number, sub?: TextSprite): void {
-    // nur ein aktives Judgement je Spur
-    this.popups = this.popups.filter(p => Math.abs(p.x - x) > 1);
-    this.popups.push({ sprite, sub, born: now, x, y: this.hitY - this.laneW * 0.62, scale: 1, life: 0.55 });
+    // Ein zentrales Judgement über der Trefferlinie (leicht zur Spur versetzt), immer vollständig sichtbar.
+    const half = sprite.w / this.dpr / 2;
+    const cx = this.cx + (x - this.cx) * 0.35;
+    const px = Math.max(half + 8, Math.min(this.W - half - 8, cx));
+    this.popups.length = 0;
+    this.popups.push({ sprite, sub, born: now, x: px, y: this.yAt(0.2), scale: 1, life: 0.5 });
   }
 
   private particle(): Particle {

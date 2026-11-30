@@ -160,13 +160,32 @@ export const nav = {
 
 // ------------------------------------------------------------------ Toasts / Modal
 let toastSeq = 1;
-export function toast(title: string, text?: string, icon = 'spark', ms = 3200): void {
-  const t: Toast = { id: toastSeq++, title, text, icon };
-  store.set({ toasts: [...store.state.toasts, t].slice(-3) });
+const toastQueue: Toast[] = [];
+let toastBusy = false;
+
+function showNextToast(): void {
+  const t = toastQueue.shift();
+  if (!t) {
+    toastBusy = false;
+    return;
+  }
+  toastBusy = true;
+  store.set({ toasts: [t] });
   window.setTimeout(() => {
     store.set({ toasts: store.state.toasts.map(x => (x.id === t.id ? { ...x, out: true } : x)) });
-    window.setTimeout(() => store.set({ toasts: store.state.toasts.filter(x => x.id !== t.id) }), 380);
-  }, ms);
+    window.setTimeout(() => {
+      store.set({ toasts: store.state.toasts.filter(x => x.id !== t.id) });
+      showNextToast();
+    }, 360);
+  }, (t as Toast & { ms?: number }).ms ?? 2600);
+}
+
+/** Toasts erscheinen nacheinander (nie gestapelt über wichtigen Inhalten). */
+export function toast(title: string, text?: string, icon = 'spark', ms = 2600): void {
+  const t: Toast & { ms?: number } = { id: toastSeq++, title, text, icon, ms };
+  if (toastQueue.length > 6) toastQueue.shift();
+  toastQueue.push(t);
+  if (!toastBusy) showNextToast();
 }
 
 export function confirmModal(m: ModalSpec): void {

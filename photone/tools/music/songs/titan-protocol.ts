@@ -95,7 +95,7 @@ export default function compose(): Song {
       previewBar: 40,
       levels: [4, 7, 10, 13],
     },
-    { bpm: 150, bars: 96, seed: 150, lufs: -9.5 },
+    { bpm: 150, bars: 96, seed: 150, lufs: -10 },
   );
   s.section('Intro', 0, 0.4)
     .section('Kick', 8, 0.6)
@@ -169,12 +169,16 @@ export default function compose(): Song {
   kickRoll(60);
   k.hits('x...x...x...x...', 64, 80).hits('x...x...x...x...', 80, 92).hits('x...x...x...x...', 92, 95);
   k.clear(s.b(15) + 3, s.b(16)).clear(s.b(79) + 3, s.b(80));
+  // Klick-Layer auf jeder Kick (Punch im Hochtonbereich, markiert den Beat gegenüber den Offbeats)
+  const kt = s.track('kicktop', 'perc', hat({ decay: 0.02, cutoff: 4500, noise: 1 }), { gain: 0, chart: { weight: 0 } });
+  for (const n of k.def.notes) kt.add(n.b, 0.1, 60, n.v);
 
   const rb = s.track('revbass', 'bass', reverseBass({ drive: 5, cutoff: 2600 }), { gain: -1, fx: { eq: [{ type: 'peak', f: 180, q: 1, g: 2 }] } });
   const revBars = (from: number, to: number, rs: string[], v = 0.9): void => {
     for (let bar = from; bar < to; bar++) {
       const r = rs[(bar - from) % rs.length];
-      for (let beat = 0; beat < 4; beat++) rb.add(s.b(bar) + beat + 0.5, 0.5, r, v);
+      // endet ~35 ms vor der nächsten Kick (harter Schnitt, Kick schlägt frei durch)
+      for (let beat = 0; beat < 4; beat++) rb.add(s.b(bar) + beat + 0.5, 0.41, r, v);
     }
   };
   revBars(8, 16, roots, 0.85);
@@ -198,6 +202,9 @@ export default function compose(): Song {
   oh.hits('..x...x...x...x.', 4, 16).hits('..x...x...x...x.', 40, 56).hits('..x...x...x...x.', 64, 94);
   const ch = s.track('hats', 'hat', hat({ decay: 0.035, cutoff: 11000 }), { gain: -3.5, pan: -0.2 });
   ch.hits('x-x-x-x-x-x-x-x-', 8, 16).hits('x.x.x.x.x.x.x.x.', 24, 32, { v: 0.55 }).hits('x-x-x-x-x-x-x-x-', 32, 40, { v: 0.75 }).hits('xxx-xxx-xxx-xxx-', 40, 56).hits('x.x.x.x.x.x.x.x.', 56, 60, { v: 0.6 }).hits('x-x-x-x-x-x-x-x-', 60, 64, { v: 0.8 }).hits('x-x-x-x-x-x-x-x-', 64, 80).hits('xxx-xxx-xxx-xxx-', 80, 92);
+  // in den Open-Hat-Abschnitten lassen die geschlossenen Hats die Offbeat-8tel frei
+  const noOff = (n: { b: number }): boolean => Math.round((n.b % 1) * 4) === 2;
+  ch.map(40, 56, n => (noOff(n) ? null : n)).map(64, 96, n => (noOff(n) ? null : n));
   const ride = s.track('ride', 'hat', cymbal({ ride: true, decay: 0.5, cutoff: 7500 }), { gain: -3, pan: 0.3 });
   ride.hits('x.x.x.x.x.x.x.x.', 48, 56, { v: 0.75 }).hits('x.x.x.x.x.x.x.x.', 84, 92, { v: 0.75 });
 

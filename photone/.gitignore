@@ -3,4 +3,3 @@ dist/
 .e2e/
 tools/music/.out/
 *.wav
-public/songs/*/*.mp3

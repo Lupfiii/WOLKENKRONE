@@ -123,9 +123,12 @@ export default function compose(): Song {
   bass.bass(60, 76, prog8, roll, { octave: 2 });
   bass.bass(76, 84, prog4, roll, { octave: 2 });
   bass.clear(s.b(23) + 2, s.b(24)).clear(s.b(59) + 3, s.b(60));
+  // Staccato-Rollen: die letzte 16tel vor jeder Kick ist sehr kurz, damit die Kick im Bassbereich frei durchschlägt
+  bass.map(0, 84, n => ({ ...n, d: Math.round((n.b % 1) * 4) === 3 ? 0.1 : 0.16 }));
   const subb = s.track('sub', 'bass', subBass({ harm: 0.1 }), { gain: -7, fx: { sidechain: 0.6, lp: 120 } });
   subb.bass(24, 40, prog8, '..r_..r_..r_..r_', { octave: 1 });
   subb.bass(60, 76, prog8, '..r_..r_..r_..r_', { octave: 1 });
+  subb.map(0, 84, n => ({ ...n, d: 0.2 }));
 
   // ---------------- Arpeggio (schnelle 16tel)
   const arp = s.track('arp', 'arp', pluck({ cutoff: 900, env: 4500, decay: 0.07, ampDecay: 0.2, q: 1.5 }), {

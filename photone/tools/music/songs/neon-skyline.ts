@@ -133,10 +133,12 @@ export default function compose(): Song {
   k.hits('x.......x.......', 44, 46);
   k.hits('x...x...x...x...', 46, 63);
   k.add(s.b(63), 1, 60, 1);
-  k.map(0, 4, n => ({ ...n, v: n.v * 0.8 }));
+  k.map(0, 4, n => ({ ...n, v: n.v * 0.75 }));
+  k.map(4, 24, n => ({ ...n, v: n.v * 0.85 }));
 
   const sn = s.track('snare', 'snare', gatedSnare({ gate: 0.3, room: 1 }), { gain: 0.5, fx: { reverb: 0.3, eq: [{ type: 'peak', f: 200, q: 1, g: 2 }] } });
-  sn.hits('....x.......x...', 4, 40);
+  sn.hits('....x.......x...', 4, 24, { v: 0.85 });
+  sn.hits('....x.......x...', 24, 40);
   sn.clear(s.b(23) + 2, s.b(24));
   sn.hits('........x.......', 44, 46);
   sn.hits('....x.......x...', 46, 47);
@@ -179,7 +181,7 @@ export default function compose(): Song {
     gain: 0,
     fx: { sidechain: 0.35, scRelease: 0.35, autoLp: [[0, 700], [s.b(8), 4000], [s.b(9), 16000]] },
   });
-  bass.bass(0, 24, verse, 'r_o_5_o_r_o_5_o_', { octave: 2, v: 0.85 });
+  bass.bass(0, 24, verse, 'r_o_5_o_r_o_5_o_', { octave: 2, v: 0.7 });
   bass.bass(24, 40, chorus, 'r_o_r_o_r_o_r_o_', { octave: 2 });
   bass.bass(40, 44, bridge.slice(0, 4), 'r_______r_______', { octave: 2, v: 0.75 });
   bass.bass(44, 48, bridge.slice(4), 'r_o_5_o_r_o_5_o_', { octave: 2, v: 0.85 });
@@ -193,7 +195,7 @@ export default function compose(): Song {
     gain: 1,
     fx: { reverb: 0.45, chorus: { mix: 0.55, depth: 4, rate: 0.5 }, width: 1.4, hp: 140, sidechain: 0.25 },
   });
-  pd.chords(0, 24, verse, { lo: 54, hi: 76, size: 4, v: 0.6 });
+  pd.chords(0, 24, verse, { lo: 54, hi: 76, size: 4, v: 0.5 });
   pd.chords(24, 40, chorus, { lo: 56, hi: 79, size: 4, v: 0.7 });
   pd.chords(40, 48, bridge, { lo: 54, hi: 78, size: 4, v: 0.75 });
   pd.chords(48, 60, chorus, { lo: 56, hi: 79, size: 4, v: 0.72 });

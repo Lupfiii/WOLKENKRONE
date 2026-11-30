@@ -49,7 +49,7 @@ export default function compose(): Song {
 | Methode | Zweck |
 |---|---|
 | `hits(pattern, fromBar, toBar, {p, v, steps, len, pan})` | 16 Schritte/Takt (mehrtaktige Pattern erlaubt). `X` Akzent (wird im Chart oft zum Swipe), `x` 0.92, `o` 0.68, `-` Ghost 0.42, `.` Pause |
-| `melody(bar, "A4:2 C5:2 E5:4! r:2 ^D5:2 [C5,E5]:4 A4:2-")` | Dauern in 16teln. `!` Akzent, `-` leise, `^` Glide, `r` Pause, `[..]` Akkord, `@a`/`@ao` Vokal (nur `vox`) |
+| `melody(bar, "A4:2 C5:2 E5:4! r:2 ^D5:2 [C5,E5]:4 A4:2-")` | Dauern in 16teln. `!` Akzent, `-` leise, `^` Glide, `r` Pause, `[..]` Akkord, `@a`/`@ao` Vokal (nur `vox`; Reihenfolge `D6:8!@a`) |
 | `chords(fromBar, toBar, ['Am7','F*2','G*0.5'], {rhythm, lo, hi, size, gap, v})` | Akkordfolge mit automatischer Stimmführung. `*n` = Takte. Rhythmus: `x` Anschlag, `_` halten |
 | `bass(fromBar, toBar, prog, 'r_..r_.r..r_.o.5', {octave, glide})` | `r` Grundton, `o` Oktave, `5` Quinte, `3` Terz, `7` Septime, `b` Halbton darunter |
 | `arp(fromBar, toBar, prog, {rate, mode, octaves, lo, hi})` | `rate` in 16teln, `mode` up/down/updown/random/pattern |

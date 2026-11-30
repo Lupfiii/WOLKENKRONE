@@ -255,6 +255,34 @@
    "previewStartSec": 41.859
   },
   {
+   "id": "disco-prism",
+   "path": "songs/disco-prism/song.json",
+   "title": "Disco Prism",
+   "artist": "Glitter Physics",
+   "genre": "Nu-Disco",
+   "bpm": 118,
+   "durationSec": 157.7,
+   "palette": [
+    "#ffd740",
+    "#d500f9",
+    "#00e676"
+   ],
+   "cover": {
+    "motif": "orbit",
+    "seed": 118
+   },
+   "blurb": "Spiegelkugel an, Bass springt in Oktaven, Gitarre zirpt in Sechzehnteln – Funk mit Streicher-Glitzer.",
+   "unlockLevel": 5,
+   "levels": {
+    "easy": 3,
+    "normal": 5,
+    "hard": 8,
+    "extreme": 11
+   },
+   "preview": "songs/disco-prism/preview.mp3",
+   "previewStartSec": 57.069
+  },
+  {
    "id": "liquid-velocity",
    "path": "songs/liquid-velocity/song.json",
    "title": "Liquid Velocity",

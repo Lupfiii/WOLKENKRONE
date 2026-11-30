@@ -100,7 +100,17 @@ async function main(): Promise<void> {
       console.log(`   ${c.id.padEnd(8)} L${String(c.level).padStart(2)}  ${String(c.notes).padStart(4)} Noten  ≤20 ms: ${(c.within20 * 100).toFixed(0)}%  ≤35 ms: ${(c.within35 * 100).toFixed(0)}%  Median ${c.medianMs.toFixed(1)} ms  ${c.nps.toFixed(2)} nps (Spitze ${c.peakNps.toFixed(1)})${c.issues.length ? '  ⚠ ' + c.issues.join(', ') : ''}`);
     }
   }
-  writeFileSync(join(here, 'qa-report.json'), JSON.stringify(reports, null, 1));
+  // Bericht zusammenführen (Einzelläufe überschreiben nur ihre Songs)
+  const reportPath = join(here, 'qa-report.json');
+  let merged: Report[] = [];
+  try {
+    merged = JSON.parse(readFileSync(reportPath, 'utf8')) as Report[];
+  } catch {
+    merged = [];
+  }
+  const ran = new Set(reports.map(r => r.id));
+  merged = [...merged.filter(r => !ran.has(r.id) && existsSync(join(songsDir, r.id, 'song.json'))), ...reports].sort((a, b) => a.id.localeCompare(b.id));
+  writeFileSync(reportPath, JSON.stringify(merged, null, 1));
   if (hardFail) {
     console.error('\nQA: harte Fehler gefunden.');
     process.exit(1);

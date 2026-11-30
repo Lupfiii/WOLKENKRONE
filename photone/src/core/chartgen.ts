@@ -60,9 +60,9 @@ export interface GenParams {
 
 export const GEN_PARAMS: Record<DifficultyId, GenParams> = {
   easy: { grid: 1, density: 0.55, minGap: 1, laneGap: 1, holdMin: 2, swipeRate: 0.05, chordRate: 0, holdSwipeRate: 0, maxRun: 99, minGapSec: 0.42 },
-  normal: { grid: 0.5, density: 0.95, minGap: 0.5, laneGap: 0.5, holdMin: 1.5, swipeRate: 0.08, chordRate: 0.02, holdSwipeRate: 0.1, maxRun: 6, minGapSec: 0.24 },
-  hard: { grid: 0.25, density: 1.45, minGap: 0.25, laneGap: 0.5, holdMin: 1, swipeRate: 0.1, chordRate: 0.06, holdSwipeRate: 0.2, maxRun: 4, minGapSec: 0.135 },
-  extreme: { grid: 0.25, density: 2.1, minGap: 0.25, laneGap: 0.25, holdMin: 1, swipeRate: 0.12, chordRate: 0.1, holdSwipeRate: 0.3, maxRun: 8, minGapSec: 0.105 },
+  normal: { grid: 0.5, density: 0.95, minGap: 0.5, laneGap: 0.5, holdMin: 1.5, swipeRate: 0.08, chordRate: 0.02, holdSwipeRate: 0.1, maxRun: 6, minGapSec: 0.2 },
+  hard: { grid: 0.25, density: 1.5, minGap: 0.25, laneGap: 0.5, holdMin: 1, swipeRate: 0.1, chordRate: 0.06, holdSwipeRate: 0.2, maxRun: 4, minGapSec: 0.11 },
+  extreme: { grid: 0.25, density: 2.2, minGap: 0.25, laneGap: 0.25, holdMin: 1, swipeRate: 0.12, chordRate: 0.1, holdSwipeRate: 0.3, maxRun: 8, minGapSec: 0.085 },
 };
 
 class Rand {
@@ -140,6 +140,8 @@ export function generateChart(input: GenInput, difficulty: DifficultyId, levelHi
   let grid = P.grid;
   while (grid * spb < P.minGapSec * 0.999 && grid < 1) grid *= 2;
   const minGap = Math.max(P.minGap, grid);
+  // Wiederholungen in derselben Spur („Jacks“) brauchen auf Touchscreens mindestens ~125 ms
+  const laneGapBeats = Math.max(P.laneGap, 0.125 / spb);
 
   // 1) Kandidaten auf Raster quantisieren und Slots bewerten
   const slots = new Map<number, Slot>();
@@ -207,6 +209,7 @@ export function generateChart(input: GenInput, difficulty: DifficultyId, levelHi
   const laneFreeAt = new Array(lanes).fill(-Infinity); // Beat, ab dem die Spur frei ist (Holds)
   const laneLast = new Array(lanes).fill(-Infinity);
   const usage = new Array(lanes).fill(0);
+  const recent: number[] = [];
   let secIdx = 0;
   for (let i = 0; i < filtered.length; i++) {
     const s = filtered[i];
@@ -222,13 +225,20 @@ export function generateChart(input: GenInput, difficulty: DifficultyId, levelHi
     else if (dp <= -5) target = lane - (dp <= -9 && lanes > 3 ? 2 : 1);
     else if (dp <= -1) target = lane - 1;
     else if (gapNext < 1 && s.beat - (filtered[i - 1]?.beat ?? -9) < 0.75) target = lane + (rand.next() < 0.5 ? -1 : 1); // gleiche Tonhöhe, schnell: kein Jack
+    else if (rand.next() < 0.45) target = lane + (rand.next() < 0.5 ? -1 : 1); // gleiche Tonhöhe: gelegentlich wechseln
     if (target < 0) target = 1;
     if (target >= lanes) target = lanes - 2;
-    // Balance: übernutzte Spur meiden
-    const total = usage.reduce((x, y) => x + y, 0) + 1;
-    if (usage[target] / total > 0.48 && total > 12) target = Math.max(0, Math.min(lanes - 1, target + (target === 0 ? 1 : -1)));
+    // Balance über ein gleitendes Fenster: übernutzte Spur meiden, Richtung der Kontur beibehalten
+    const win = recent.slice(-10);
+    const share = (l: number): number => win.filter(x => x === l).length / Math.max(1, win.length);
+    if (win.length >= 6 && share(target) > 0.36) {
+      const cands = [...Array(lanes).keys()].filter(l => l !== target);
+      const dirPref = dp > 0 ? 1 : dp < 0 ? -1 : 0;
+      cands.sort((a, b) => share(a) - share(b) || (dirPref ? (b - target) * dirPref - (a - target) * dirPref : Math.abs(a - target) - Math.abs(b - target)));
+      target = cands[0];
+    }
     // belegte Spuren (Hold) und zu kurze Abstände in derselben Spur vermeiden
-    const ok = (l: number): boolean => laneFreeAt[l] <= s.beat + 1e-6 && s.beat - laneLast[l] >= P.laneGap - 1e-6;
+    const ok = (l: number): boolean => laneFreeAt[l] <= s.beat + 1e-6 && s.beat - laneLast[l] >= laneGapBeats - 1e-6;
     if (!ok(target)) {
       const alts = [...Array(lanes).keys()].filter(ok).sort((x, y) => Math.abs(x - target) - Math.abs(y - target));
       if (!alts.length) continue;
@@ -259,6 +269,7 @@ export function generateChart(input: GenInput, difficulty: DifficultyId, levelHi
     if (dir) n.dir = dir;
     notes.push(n);
     usage[target]++;
+    recent.push(target);
     laneLast[target] = s.beat + (len ?? 0);
     laneFreeAt[target] = s.beat + (len ?? 0) + (len ? minGap : 0);
     lane = target;

@@ -318,10 +318,13 @@ export class Track {
     const per = total / stages.length;
     const p = o.p === undefined ? 60 : typeof o.p === 'string' ? note(o.p) : o.p;
     for (let si = 0; si < stages.length; si++) {
-      const sBar = fromBar + si * per;
       const div = stages[si];
       const sbeats = this.bpb / div;
-      for (let b = sBar * this.bpb; b < (sBar + per) * this.bpb - 1e-9; b += sbeats) {
+      // Stufengrenzen auf das Raster der jeweiligen Unterteilung einrasten (sonst landen Schläge neben dem Beat)
+      const snap = (x: number): number => Math.round((x * this.bpb) / sbeats) * sbeats;
+      const startB = snap(fromBar + si * per);
+      const endB = snap(fromBar + (si + 1) * per);
+      for (let b = startB; b < endB - 1e-9; b += sbeats) {
         const x = (b / this.bpb - fromBar) / total;
         this.def.notes.push({ b, d: sbeats, p, v: (o.v0 ?? 0.35) + ((o.v1 ?? 1) - (o.v0 ?? 0.35)) * x, tag: 'roll' });
       }

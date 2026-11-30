@@ -1,5 +1,213 @@
 [
  {
+  "id": "disco-prism",
+  "bpm": 118,
+  "detectedBpm": 118,
+  "tempoOk": true,
+  "charts": [
+   {
+    "id": "easy",
+    "level": 3,
+    "notes": 135,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 3.1990604476703766,
+    "nps": 0.8909395973154363,
+    "peakNps": 2,
+    "issues": []
+   },
+   {
+    "id": "normal",
+    "level": 5,
+    "notes": 238,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 3.1990604476703766,
+    "nps": 1.5602222222222222,
+    "peakNps": 3,
+    "issues": []
+   },
+   {
+    "id": "hard",
+    "level": 8,
+    "notes": 380,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 3.2670981861855353,
+    "nps": 2.491111111111111,
+    "peakNps": 4,
+    "issues": []
+   },
+   {
+    "id": "extreme",
+    "level": 11,
+    "notes": 556,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 3.3649414694423285,
+    "nps": 3.644888888888889,
+    "peakNps": 5.5,
+    "issues": []
+   }
+  ]
+ },
+ {
+  "id": "gravity-bloom",
+  "bpm": 150,
+  "detectedBpm": 150,
+  "tempoOk": true,
+  "charts": [
+   {
+    "id": "easy",
+    "level": 3,
+    "notes": 165,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 3.3142813532549553,
+    "nps": 1.0798429319371727,
+    "peakNps": 3,
+    "issues": []
+   },
+   {
+    "id": "normal",
+    "level": 6,
+    "notes": 286,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 3.08528962456478,
+    "nps": 1.866840731070496,
+    "peakNps": 4,
+    "issues": []
+   },
+   {
+    "id": "hard",
+    "level": 9,
+    "notes": 432,
+    "within20": 0.9953703703703703,
+    "within35": 0.9953703703703703,
+    "medianMs": 3.121353285962414,
+    "nps": 2.8198433420365534,
+    "peakNps": 5,
+    "issues": []
+   },
+   {
+    "id": "extreme",
+    "level": 12,
+    "notes": 667,
+    "within20": 0.9715142428785607,
+    "within35": 0.9715142428785607,
+    "medianMs": 3.3331864183665516,
+    "nps": 4.353785900783289,
+    "peakNps": 7.5,
+    "issues": []
+   }
+  ]
+ },
+ {
+  "id": "iron-pulse",
+  "bpm": 130,
+  "detectedBpm": 130,
+  "tempoOk": true,
+  "charts": [
+   {
+    "id": "easy",
+    "level": 3,
+    "notes": 140,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 3.489383580131289,
+    "nps": 1.0011001100110009,
+    "peakNps": 2.5,
+    "issues": []
+   },
+   {
+    "id": "normal",
+    "level": 5,
+    "notes": 244,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 3.4745347919482583,
+    "nps": 1.7164502164502164,
+    "peakNps": 3.5,
+    "issues": []
+   },
+   {
+    "id": "hard",
+    "level": 8,
+    "notes": 388,
+    "within20": 0.9974226804123711,
+    "within35": 0.9974226804123711,
+    "medianMs": 3.5935818059300573,
+    "nps": 2.643605870020964,
+    "peakNps": 5.5,
+    "issues": []
+   },
+   {
+    "id": "extreme",
+    "level": 11,
+    "notes": 566,
+    "within20": 0.9876325088339223,
+    "within35": 0.9876325088339223,
+    "medianMs": 3.7511427430700905,
+    "nps": 3.8443051201671894,
+    "peakNps": 8.5,
+    "issues": []
+   }
+  ]
+ },
+ {
+  "id": "liquid-velocity",
+  "bpm": 174,
+  "detectedBpm": 174,
+  "tempoOk": true,
+  "charts": [
+   {
+    "id": "easy",
+    "level": 4,
+    "notes": 193,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 4.8078799840993725,
+    "nps": 1.2605855855855854,
+    "peakNps": 3,
+    "issues": []
+   },
+   {
+    "id": "normal",
+    "level": 7,
+    "notes": 315,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 4.51273438567501,
+    "nps": 2.0436241610738253,
+    "peakNps": 3,
+    "issues": []
+   },
+   {
+    "id": "hard",
+    "level": 10,
+    "notes": 504,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 4.958274034365218,
+    "nps": 3.2697986577181206,
+    "peakNps": 5,
+    "issues": []
+   },
+   {
+    "id": "extreme",
+    "level": 13,
+    "notes": 779,
+    "within20": 0.9948652118100129,
+    "within35": 0.9948652118100129,
+    "medianMs": 4.939207243836563,
+    "nps": 5.053914988814317,
+    "peakNps": 8,
+    "issues": []
+   }
+  ]
+ },
+ {
   "id": "neon-skyline",
   "bpm": 104,
   "detectedBpm": 104,
@@ -11,7 +219,7 @@
     "notes": 104,
     "within20": 1,
     "within35": 1,
-    "medianMs": 2.7457403452721962,
+    "medianMs": 2.741373539222991,
     "nps": 0.7153439153439155,
     "peakNps": 1.5,
     "issues": []
@@ -19,34 +227,450 @@
    {
     "id": "normal",
     "level": 3,
-    "notes": 181,
+    "notes": 179,
     "within20": 1,
     "within35": 1,
-    "medianMs": 2.9481740154011504,
-    "nps": 1.2449735449735453,
-    "peakNps": 3,
+    "medianMs": 2.9354193629060887,
+    "nps": 1.2312169312169314,
+    "peakNps": 2.5,
     "issues": []
    },
    {
     "id": "hard",
     "level": 6,
-    "notes": 272,
+    "notes": 283,
     "within20": 1,
     "within35": 1,
-    "medianMs": 3.1727225888715793,
-    "nps": 1.8708994708994713,
-    "peakNps": 4,
+    "medianMs": 3.1574562209613077,
+    "nps": 1.9465608465608468,
+    "peakNps": 3.5,
     "issues": []
    },
    {
     "id": "extreme",
     "level": 9,
-    "notes": 397,
-    "within20": 0.9848866498740554,
-    "within35": 0.9848866498740554,
-    "medianMs": 3.339134021928203,
-    "nps": 2.730687830687831,
+    "notes": 414,
+    "within20": 0.9782608695652174,
+    "within35": 0.9782608695652174,
+    "medianMs": 3.344322299042801,
+    "nps": 2.847619047619048,
+    "peakNps": 5.5,
+    "issues": []
+   }
+  ]
+ },
+ {
+  "id": "paper-hearts",
+  "bpm": 116,
+  "detectedBpm": 116,
+  "tempoOk": true,
+  "charts": [
+   {
+    "id": "easy",
+    "level": 2,
+    "notes": 139,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 2.9058103182748596,
+    "nps": 0.8477392218717139,
+    "peakNps": 1.5,
+    "issues": []
+   },
+   {
+    "id": "normal",
+    "level": 4,
+    "notes": 240,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 2.8502846207345556,
+    "nps": 1.4591194968553456,
+    "peakNps": 2.5,
+    "issues": []
+   },
+   {
+    "id": "hard",
+    "level": 7,
+    "notes": 381,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 3.259169920241334,
+    "nps": 2.3163522012578612,
+    "peakNps": 4.5,
+    "issues": []
+   },
+   {
+    "id": "extreme",
+    "level": 10,
+    "notes": 555,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 3.372152250989302,
+    "nps": 3.374213836477987,
+    "peakNps": 6.5,
+    "issues": []
+   }
+  ]
+ },
+ {
+  "id": "pixel-comet",
+  "bpm": 160,
+  "detectedBpm": 160,
+  "tempoOk": true,
+  "charts": [
+   {
+    "id": "easy",
+    "level": 2,
+    "notes": 183,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 3.199765210553096,
+    "nps": 1.2019704433497538,
+    "peakNps": 3,
+    "issues": []
+   },
+   {
+    "id": "normal",
+    "level": 5,
+    "notes": 297,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 3.2943000345824203,
+    "nps": 1.945945945945946,
+    "peakNps": 3.5,
+    "issues": []
+   },
+   {
+    "id": "hard",
+    "level": 8,
+    "notes": 472,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 3.605677788547368,
+    "nps": 3.084967320261438,
+    "peakNps": 5,
+    "issues": []
+   },
+   {
+    "id": "extreme",
+    "level": 11,
+    "notes": 736,
+    "within20": 0.9959239130434783,
+    "within35": 0.9959239130434783,
+    "medianMs": 3.8557693341303434,
+    "nps": 4.813406907827509,
+    "peakNps": 11,
+    "issues": []
+   }
+  ]
+ },
+ {
+  "id": "rainy-window",
+  "bpm": 84,
+  "detectedBpm": 84,
+  "tempoOk": true,
+  "charts": [
+   {
+    "id": "easy",
+    "level": 1,
+    "notes": 69,
+    "within20": 0.9565217391304348,
+    "within35": 0.9855072463768116,
+    "medianMs": 3.5606482440684317,
+    "nps": 0.5084210526315789,
+    "peakNps": 1.5,
+    "issues": []
+   },
+   {
+    "id": "normal",
+    "level": 3,
+    "notes": 121,
+    "within20": 0.9752066115702479,
+    "within35": 0.9917355371900827,
+    "medianMs": 3.738252622540017,
+    "nps": 0.8845953002610967,
+    "peakNps": 2,
+    "issues": []
+   },
+   {
+    "id": "hard",
+    "level": 5,
+    "notes": 191,
+    "within20": 0.9790575916230366,
+    "within35": 0.9947643979057592,
+    "medianMs": 3.738252622540017,
+    "nps": 1.3963446475195824,
+    "peakNps": 3,
+    "issues": []
+   },
+   {
+    "id": "extreme",
+    "level": 8,
+    "notes": 283,
+    "within20": 0.950530035335689,
+    "within35": 0.9717314487632509,
+    "medianMs": 3.598431998582896,
+    "nps": 2.0689295039164493,
+    "peakNps": 3.5,
+    "issues": []
+   }
+  ]
+ },
+ {
+  "id": "skyfire",
+  "bpm": 128,
+  "detectedBpm": 128,
+  "tempoOk": true,
+  "charts": [
+   {
+    "id": "easy",
+    "level": 3,
+    "notes": 142,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 3.581210146606395,
+    "nps": 0.9586497890295359,
+    "peakNps": 2.5,
+    "issues": []
+   },
+   {
+    "id": "normal",
+    "level": 5,
+    "notes": 246,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 3.4908428874231845,
+    "nps": 1.650314465408805,
     "peakNps": 4,
+    "issues": []
+   },
+   {
+    "id": "hard",
+    "level": 8,
+    "notes": 392,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 3.661694873983379,
+    "nps": 2.6215256008359455,
+    "peakNps": 5.5,
+    "issues": []
+   },
+   {
+    "id": "extreme",
+    "level": 12,
+    "notes": 573,
+    "within20": 0.9860383944153578,
+    "within35": 0.9860383944153578,
+    "medianMs": 3.739829935426542,
+    "nps": 3.8319749216300942,
+    "peakNps": 7.5,
+    "issues": []
+   }
+  ]
+ },
+ {
+  "id": "starlight-cathedral",
+  "bpm": 138,
+  "detectedBpm": 138,
+  "tempoOk": true,
+  "charts": [
+   {
+    "id": "easy",
+    "level": 3,
+    "notes": 146,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 3.7703024868562807,
+    "nps": 1.1193333333333333,
+    "peakNps": 2.5,
+    "issues": []
+   },
+   {
+    "id": "normal",
+    "level": 6,
+    "notes": 252,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 3.7703024868562807,
+    "nps": 1.7457831325301203,
+    "peakNps": 4.5,
+    "issues": []
+   },
+   {
+    "id": "hard",
+    "level": 9,
+    "notes": 382,
+    "within20": 0.9973821989528796,
+    "within35": 0.9973821989528796,
+    "medianMs": 3.8907327945452153,
+    "nps": 2.6226865671641795,
+    "peakNps": 4,
+    "issues": []
+   },
+   {
+    "id": "extreme",
+    "level": 12,
+    "notes": 592,
+    "within20": 0.9746621621621622,
+    "within35": 0.9746621621621622,
+    "medianMs": 4.084215729307061,
+    "nps": 4.0644776119402986,
+    "peakNps": 7,
+    "issues": []
+   }
+  ]
+ },
+ {
+  "id": "static-saints",
+  "bpm": 150,
+  "detectedBpm": 150,
+  "tempoOk": true,
+  "charts": [
+   {
+    "id": "easy",
+    "level": 3,
+    "notes": 185,
+    "within20": 0.9945945945945946,
+    "within35": 0.9945945945945946,
+    "medianMs": 3.4759120203773364,
+    "nps": 1.2171052631578947,
+    "peakNps": 3,
+    "issues": []
+   },
+   {
+    "id": "normal",
+    "level": 6,
+    "notes": 321,
+    "within20": 0.9968847352024922,
+    "within35": 0.9968847352024922,
+    "medianMs": 3.5781695784180556,
+    "nps": 2.0682989690721647,
+    "peakNps": 5,
+    "issues": []
+   },
+   {
+    "id": "hard",
+    "level": 9,
+    "notes": 495,
+    "within20": 0.9818181818181818,
+    "within35": 0.9818181818181818,
+    "medianMs": 3.7415488732932545,
+    "nps": 3.125,
+    "peakNps": 6.5,
+    "issues": []
+   },
+   {
+    "id": "extreme",
+    "level": 12,
+    "notes": 758,
+    "within20": 0.9393139841688655,
+    "within35": 0.9393139841688655,
+    "medianMs": 4.107491422757903,
+    "nps": 4.7853535353535355,
+    "peakNps": 10,
+    "issues": []
+   }
+  ]
+ },
+ {
+  "id": "titan-protocol",
+  "bpm": 150,
+  "detectedBpm": 150,
+  "tempoOk": true,
+  "charts": [
+   {
+    "id": "easy",
+    "level": 4,
+    "notes": 172,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 3.4280107952042727,
+    "nps": 1.1436170212765957,
+    "peakNps": 3,
+    "issues": []
+   },
+   {
+    "id": "normal",
+    "level": 7,
+    "notes": 296,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 3.5106058470297796,
+    "nps": 1.9576719576719575,
+    "peakNps": 4.5,
+    "issues": []
+   },
+   {
+    "id": "hard",
+    "level": 10,
+    "notes": 424,
+    "within20": 0.9976415094339622,
+    "within35": 0.9976415094339622,
+    "medianMs": 3.7061167014655894,
+    "nps": 2.796833773087071,
+    "peakNps": 5,
+    "issues": []
+   },
+   {
+    "id": "extreme",
+    "level": 13,
+    "notes": 684,
+    "within20": 0.9853801169590644,
+    "within35": 0.9853801169590644,
+    "medianMs": 3.7716655048427583,
+    "nps": 4.5,
+    "peakNps": 8.5,
+    "issues": []
+   }
+  ]
+ },
+ {
+  "id": "velvet-circuit",
+  "bpm": 124,
+  "detectedBpm": 124,
+  "tempoOk": true,
+  "charts": [
+   {
+    "id": "easy",
+    "level": 2,
+    "notes": 133,
+    "within20": 0.9548872180451128,
+    "within35": 0.9548872180451128,
+    "medianMs": 2.8766410032936562,
+    "nps": 0.8698312236286919,
+    "peakNps": 2.5,
+    "issues": []
+   },
+   {
+    "id": "normal",
+    "level": 4,
+    "notes": 230,
+    "within20": 0.9652173913043478,
+    "within35": 0.9652173913043478,
+    "medianMs": 2.836064079176026,
+    "nps": 1.4947589098532494,
+    "peakNps": 4,
+    "issues": []
+   },
+   {
+    "id": "hard",
+    "level": 7,
+    "notes": 361,
+    "within20": 0.96398891966759,
+    "within35": 0.96398891966759,
+    "medianMs": 2.905421799113128,
+    "nps": 2.3461215932914046,
+    "peakNps": 6.5,
+    "issues": []
+   },
+   {
+    "id": "extreme",
+    "level": 10,
+    "notes": 531,
+    "within20": 0.9736346516007532,
+    "within35": 0.9736346516007532,
+    "medianMs": 3.0745366255473527,
+    "nps": 3.4401253918495294,
+    "peakNps": 8,
     "issues": []
    }
   ]

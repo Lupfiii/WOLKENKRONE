@@ -69,7 +69,7 @@ export function PlayScreen({ params }: { params?: unknown }): JSX.Element {
               if (play.mode === 'flow') prof.stats.flowMaxTier = Math.max(prof.stats.flowMaxTier, meta.flowTier);
               writeSave(st.save);
               store.set({ save: { ...st.save } });
-              for (const id of outcome?.newAchievements ?? []) window.setTimeout(() => announceAchievement(id), 2600);
+              for (const id of outcome?.newAchievements ?? []) window.setTimeout(() => announceAchievement(id), 3600);
               nav.replace('results', { results, play, outcome, playSeconds: meta.playSeconds });
             },
           },
