@@ -15,7 +15,9 @@ const BASE = `http://localhost:${PORT}/`;
 const QUICK = !!process.env.E2E_QUICK;
 const botSrc = readFileSync(join(root, 'tools/e2e/bot.js'), 'utf8');
 
-const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: root, stdio: 'pipe' });
+const server = spawn(process.execPath, [join(root, 'node_modules/vite/bin/vite.js'), 'preview', '--port', String(PORT), '--strictPort'], { cwd: root, stdio: 'pipe' });
+server.stderr.on('data', d => process.stderr.write(d));
+process.on('exit', () => server.kill('SIGTERM'));
 await new Promise((res, rej) => {
   const t = setTimeout(() => rej(new Error('Preview-Server startet nicht')), 20000);
   server.stdout.on('data', d => {

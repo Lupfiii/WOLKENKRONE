@@ -8,6 +8,7 @@ import { Background } from './game/background';
 import { bgState, nav, refreshCatalog, setBackground, store } from './ui/store';
 import { flushSave, requestPersistence } from './data/save';
 import { registerServiceWorker } from './pwa/register';
+import { audio } from './audio/engine';
 
 const host = document.getElementById('app')!;
 const bg = new Background(document.body);
@@ -47,6 +48,13 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') flushSave();
 });
 window.addEventListener('pagehide', () => flushSave());
+// iOS: Nach Unterbrechungen (Anruf, App-Wechsel) ist der AudioContext „interrupted“/„suspended“ und darf nur in
+// einer Nutzergeste fortgesetzt werden – jede Berührung reaktiviert ihn daher stillschweigend.
+const revive = (): void => {
+  if (audio.ctx && audio.ctx.state !== 'running' && document.visibilityState === 'visible') void audio.unlock();
+};
+document.addEventListener('touchend', revive, { capture: true, passive: true });
+document.addEventListener('click', revive, { capture: true, passive: true });
 // Doppeltipp-Zoom/Pinch in iOS-Standalone unterbinden
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });

@@ -66,6 +66,16 @@ jobs:
           VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
           VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
 
+      # PHOTONE (eigenständiges Rhythmusspiel in photone/): Tests + Build, Auslieferung unter /photone/
+      - name: PHOTONE – Abhängigkeiten, Tests, Build
+        working-directory: photone
+        run: |
+          npm ci
+          npx vitest run
+          npm run build
+          mkdir -p ../dist/web/photone
+          cp -r dist/. ../dist/web/photone/
+
       - name: Chromium für Playwright
         run: npx playwright install --with-deps chromium
 

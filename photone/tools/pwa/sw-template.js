@@ -1,4 +1,5 @@
 /* PHOTONE Service Worker (generiert durch tools/pwa/finalize.mjs – nicht von Hand bearbeiten). */
+/* global __PRECACHE__ */
 const VERSION = '__VERSION__';
 const APP_CACHE = `photone-app-${VERSION}`;
 const SONG_CACHE = 'photone-songs-v1';

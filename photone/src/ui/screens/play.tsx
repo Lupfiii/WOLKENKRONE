@@ -18,7 +18,7 @@ export function PlayScreen({ params }: { params?: unknown }): JSX.Element {
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const ctrlRef = useRef<GameController | null>(null);
-  const [phase, setPhase] = useState<GamePhase | 'loading' | 'error'>('loading');
+  const [phase, setPhase] = useState<GamePhase | 'loading' | 'error' | 'tap'>('loading');
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
   const [count, setCount] = useState(-1);
@@ -77,7 +77,8 @@ export function PlayScreen({ params }: { params?: unknown }): JSX.Element {
           background,
         );
         ctrlRef.current = ctrl;
-        ctrl.start();
+        if (audio.ctx?.state === 'running') ctrl.start();
+        else setPhase('tap'); // iOS: Audio erst nach einer Berührung
       } catch (e) {
         if (!cancelled) {
           setError((e as Error).message || String(e));
@@ -119,8 +120,8 @@ export function PlayScreen({ params }: { params?: unknown }): JSX.Element {
   const showIntro = phase === 'intro' && (play.startAt ?? 0) <= 0;
   return (
     <div class="play-root" ref={hostRef}>
-      <canvas ref={canvasRef} class="game" />
       <div class="dim-layer" style={{ opacity: settings.backgroundDim }} />
+      <canvas ref={canvasRef} class="game" />
       {showIntro && song && (
         <div class="intro-card" style={{ '--glowc': entry.palette[1] }}>
           <div class="sweep" />
@@ -147,6 +148,15 @@ export function PlayScreen({ params }: { params?: unknown }): JSX.Element {
           <div class="col" style={{ alignItems: 'center' }}>
             <div class="loading-ring" />
             <p class="muted mono">{Math.round(progress * 100)} %</p>
+          </div>
+        </div>
+      )}
+      {phase === 'tap' && (
+        <div class="overlay" data-ui onClick={() => { void audio.unlock().then(() => ctrlRef.current?.start()); }}>
+          <div class="col" style={{ alignItems: 'center', gap: '14px' }}>
+            <Icon name="play" fill size={40} />
+            <b class="display" style={{ letterSpacing: '0.2em', fontSize: '14px' }}>TIPPEN ZUM STARTEN</b>
+            <small class="muted">Audio wurde vom System pausiert.</small>
           </div>
         </div>
       )}

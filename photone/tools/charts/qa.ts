@@ -102,7 +102,7 @@ async function main(): Promise<void> {
   }
   // Bericht zusammenführen (Einzelläufe überschreiben nur ihre Songs)
   const reportPath = join(here, 'qa-report.json');
-  let merged: Report[] = [];
+  let merged: Report[];
   try {
     merged = JSON.parse(readFileSync(reportPath, 'utf8')) as Report[];
   } catch {

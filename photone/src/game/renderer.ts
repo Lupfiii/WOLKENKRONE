@@ -163,7 +163,7 @@ export class GameRenderer {
     this.shards = PRISM.map(c => shardSprite(Math.round(28 * d), c));
     this.ring = ringSprite(Math.round(220 * d), 'rgba(140,230,255,0.9)');
     this.ringGold = ringSprite(Math.round(220 * d), 'rgba(255,214,120,0.95)');
-    const px = Math.round(Math.min(34, this.laneW * 0.27) * d);
+    const px = Math.round(Math.min(29, this.laneW * 0.235) * d);
     this.judgeText = {
       perfectPlus: textSprite('PERFECT+', px, ['#7cf6ff', '#b08bff', '#ff7ae0', '#ffd36e'], 'rgba(200,160,255,0.9)'),
       perfect: textSprite('PERFECT', px, ['#ffffff', '#7cf6ff'], 'rgba(95,243,255,0.9)'),
@@ -712,7 +712,7 @@ export class GameRenderer {
       const age = this.clock - p.born;
       if (age > p.life) return false;
       const pop = 1 + 0.35 * Math.exp(-age * 14);
-      const a = age < p.life - 0.2 ? 1 : (p.life - age) / 0.2;
+      const a = (age < p.life - 0.2 ? 1 : (p.life - age) / 0.2) * 0.92;
       const sw = (p.sprite.w / this.dpr) * pop;
       const sh = (p.sprite.h / this.dpr) * pop;
       const yy = p.y - age * 18;

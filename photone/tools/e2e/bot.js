@@ -1,6 +1,5 @@
 // In-Page-Spielbot für E2E-Tests: löst echte PointerEvents zeitgenau gegen die Audio-Uhr aus.
 // Wird per page.evaluate(...) als String injiziert; liefert ein Promise mit Bot-Statistik.
-// eslint-disable-next-line no-unused-vars
 window.__runBot = function runBot(opts) {
   const o = Object.assign({ jitterMs: 0, missEvery: 0 }, opts || {});
   return new Promise((resolve, reject) => {

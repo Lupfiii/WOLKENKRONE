@@ -48,7 +48,7 @@ export class GameController {
   private input: TouchInput | null = null;
   private raf = 0;
   private last = 0;
-  private phase: GamePhase = 'intro';
+  private phase: GamePhase = 'done'; // bis start() aufgerufen wird
   private renderT = -Infinity;
   private fpsAcc = 0;
   private fpsN = 0;
@@ -170,7 +170,26 @@ export class GameController {
     return this.flowTier;
   }
 
+  private wakeLock: { release: () => Promise<void> } | null = null;
+
+  /** Bildschirm während des Spiels wach halten (Screen Wake Lock API, iOS 16.4+). */
+  private async keepAwake(): Promise<void> {
+    try {
+      const wl = (navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } }).wakeLock;
+      if (wl && !this.wakeLock && !this.destroyed) this.wakeLock = await wl.request('screen');
+    } catch {
+      /* nicht unterstützt oder abgelehnt */
+    }
+  }
+
+  private releaseWake(): void {
+    const w = this.wakeLock;
+    this.wakeLock = null;
+    void w?.release().catch(() => undefined);
+  }
+
   start(): void {
+    void this.keepAwake();
     const from = this.startAt > 0 ? Math.max(-INTRO_LEAD, this.startAt - 2.5) : -INTRO_LEAD;
     this.player.play(from, 0.08, this.opts.rate ?? 1);
     this.startedAt = performance.now();
@@ -404,6 +423,8 @@ export class GameController {
       if (this.phase !== 'countdown') return;
       this.cb.onCountdown(0);
       this.player.play(this.player.pausedTime, 0.03, this.opts.rate ?? 1);
+      this.wakeLock = null;
+      void this.keepAwake();
       this.startedAt = performance.now();
       this.setPhase(this.player.pausedTime < 0 ? 'intro' : 'playing');
     }, 3 * step * 1000));
@@ -448,6 +469,7 @@ export class GameController {
   /** Sofort beenden (Abbruch aus dem Pausenmenü). */
   destroy(): void {
     this.destroyed = true;
+    this.releaseWake();
     const w = window as unknown as { __photoneGame?: GameController };
     if (w.__photoneGame === this) delete w.__photoneGame;
     cancelAnimationFrame(this.raf);

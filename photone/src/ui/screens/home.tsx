@@ -16,8 +16,8 @@ export function HomeScreen(): JSX.Element {
     const unlocked = st.builtin.filter(s => s.unlockLevel <= level);
     const last = p.history.find(h => unlocked.some(u => u.id === h.songId));
     if (last) return unlocked.find(u => u.id === last.songId);
-    // Empfehlung: zuletzt freigeschalteter Song oder Einstieg
-    return unlocked.sort((a, b) => b.unlockLevel - a.unlockLevel)[0];
+    // Neu hier: der zugänglichste Song (niedrigste Stufe auf Leicht)
+    return [...unlocked].sort((a, b) => (a.levels.easy ?? 9) - (b.levels.easy ?? 9) || a.bpm - b.bpm)[0];
   }, [st.builtin.length, level, p.history.length]);
   useEffect(() => {
     if (featured) {
