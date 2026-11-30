@@ -3,3 +3,6 @@ dist/
 .e2e/
 tools/music/.out/
 *.wav
+
+# Die Root-.gitignore ignoriert „data/“ (WOLKENKRONE-Laufzeitdaten) – PHOTONE-Quellcode ausnehmen
+!src/data/
