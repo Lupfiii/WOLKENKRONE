@@ -52,4 +52,17 @@ Siehe Abschnitt „Letzter Lauf“ unten. Szenarien:
 
 ### Letzter Lauf
 
-_wird nach Abschluss eingetragen_
+30.11.2026, Produktionsbuild, `npm run e2e` – **8/8 bestanden, 0 Konsolenfehler**:
+
+| Schritt | Ergebnis |
+|---|---|
+| Start & Titel | 13 Songs geladen |
+| Navigation | 11 Bildschirme erreicht und fotografiert |
+| Touch-Bot, Rainy Window (Normal, Originaltempo) | Genauigkeit 99,8 %, 5 Sterne; Ø Versatz +8,5 ms bei gemessenem Bot-Verzug von 9,4 ms (die Bewertung entspricht also exakt der tatsächlichen Eingabezeit) |
+| Pause / Countdown / Hintergrund-Unterbrechung | Auto-Pause und Fortsetzen korrekt, Lied beendet mit 99,6 % |
+| Scheitern | „GESCHEITERT“ bei 0 Leben, kein Rekord |
+| Persistenz | Spielstand nach Neuladen identisch |
+| Langzeit (4 Songs, 2× Tempo) | JS-Heap nach GC 7,7 → 8,0 → 8,1 → 8,2 → 8,4 MB (kein Leck; Zuwachs = Verlauf/Statistik) |
+| Offline-Start | App, Katalog und Songdaten aus dem Service-Worker-Cache |
+
+Hinweis: Headless-Chromium rendert ohne GPU (Software); Bildraten aus diesen Läufen sind nicht aussagekräftig für das iPhone.

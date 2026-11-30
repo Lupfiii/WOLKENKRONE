@@ -40,7 +40,12 @@ export function ResultsScreen({ params }: { params?: unknown }): JSX.Element {
     if (outcome && outcome.levelAfter > outcome.levelBefore) {
       timers.push(window.setTimeout(() => {
         sfx.play('levelUp', { volume: 0.7 });
-        toast(`Level ${outcome.levelAfter}!`, 'Neue Songs und Schwierigkeitsgrade können freigeschaltet sein.', 'level', 4000);
+        toast(`Level ${outcome.levelAfter}!`, 'Neue Inhalte freigeschaltet.', 'level', 3200);
+        const fresh = store.state.builtin.filter(e => e.unlockLevel > outcome.levelBefore && e.unlockLevel <= outcome.levelAfter);
+        for (const e of fresh) {
+          sfx.play('unlock', { volume: 0.6 });
+          toast(`Neuer Song: ${e.title}`, `${e.artist} · ${e.genre}`, 'music', 3200);
+        }
       }, 2400 + r.stars * 260));
     }
     return () => {
