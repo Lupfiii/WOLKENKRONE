@@ -41,3 +41,13 @@ export function titleFromFileName(name: string): string {
   const t = base.replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
   return (t || 'Eigener Song').slice(0, 80);
 }
+
+/** Ersetzt Steuerzeichen (U+0000–U+001F, U+007F) durch `repl` – ohne Steuerzeichen-Regex. */
+export function stripControl(s: string, repl = ' '): string {
+  let out = '';
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    out += c < 0x20 || c === 0x7f ? repl : s[i];
+  }
+  return out;
+}

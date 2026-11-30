@@ -4,7 +4,7 @@
 import { strFromU8, strToU8, unzipSync, zipSync, type UnzipFileInfo } from 'fflate';
 import { DIFFICULTIES, SONG_FORMAT, SONG_FORMAT_VERSION, SWIPE_DIRS, validateSongFile, type ChartDifficulty, type ChartNote, type CoverSpec, type SongFile, type SongSection, type SwipeDir } from '../core/types';
 import { LICENSE_TEXT, MOTIFS, TEXT_LIMITS } from './draft';
-import { SONG_ID_RE } from './slug';
+import { SONG_ID_RE, stripControl } from './slug';
 
 export const PACKAGE_EXT = 'photone';
 export const MAX_PACKAGE_BYTES = 80 * 1024 * 1024;
@@ -72,7 +72,7 @@ export function isAudioName(name: string): boolean {
 
 // ------------------------------------------------------------------ Bereinigung (Neuaufbau aus bekannten Feldern)
 
-const str = (v: unknown, max: number, fallback = ''): string => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max) : fallback);
+const str = (v: unknown, max: number, fallback = ''): string => (typeof v === 'string' ? stripControl(v).trim().slice(0, max) : fallback);
 const num = (v: unknown, fallback: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
 
 function cleanNote(n: ChartNote): ChartNote {

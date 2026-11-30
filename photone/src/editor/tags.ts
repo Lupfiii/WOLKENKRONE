@@ -1,5 +1,6 @@
 // Minimaler ID3v2-Leser (MP3): Titel, Artist, Genre als Vorschlag für die Metadaten.
 // Eingabe gilt als unvertrauenswürdig: alle Längen werden gegen die Puffergrenzen geprüft.
+import { stripControl } from './slug';
 
 export interface AudioTags {
   title?: string;
@@ -30,7 +31,7 @@ function decodeText(data: Uint8Array): string {
     return '';
   }
   // Mehrfachwerte (v2.4) sind nullgetrennt – erster Wert genügt.
-  return s.split('\u0000')[0].replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 120);
+  return stripControl(s.split('\u0000')[0], '').trim().slice(0, 120);
 }
 
 function cleanGenre(g: string): string {

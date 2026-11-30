@@ -513,8 +513,9 @@ class EditorSession {
   }
 
   set<K extends 'tool' | 'snap' | 'swipeDir' | 'tab'>(k: K, v: EditorSession[K]): void {
-    if (this[k] === v) return;
-    this[k] = v;
+    const self = this as EditorSession;
+    if (self[k] === v) return;
+    self[k] = v;
     if (k === 'tab') this.stopPlayback();
     this.emit();
   }
