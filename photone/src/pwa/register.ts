@@ -1,9 +1,11 @@
 // Service-Worker-Registrierung (nur im Produktionsbuild; im Dev-Server stört Caching).
 export function registerServiceWorker(): void {
   if (!('serviceWorker' in navigator) || import.meta.env.DEV) return;
-  window.addEventListener('load', () => {
+  const reg = (): void => {
     navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(e => console.warn('Service Worker nicht registriert:', e));
-  });
+  };
+  if (document.readyState === 'complete') reg();
+  else window.addEventListener('load', reg, { once: true });
 }
 
 /** Lädt alle Songs in den Offline-Cache (Fortschritt 0..1). */

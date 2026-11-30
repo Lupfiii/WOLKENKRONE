@@ -62,7 +62,8 @@ export function PlayScreen({ params }: { params?: unknown }): JSX.Element {
               for (const e of st.builtin) genres[e.id] = e.genre;
               let outcome = null;
               const prof = st.save.profile;
-              if (play.mode !== 'tutorial' && !play.autoplay) {
+              const editorTest = play.returnTo === 'editor' && !!play.song;
+              if (play.mode !== 'tutorial' && !play.autoplay && !editorTest) {
                 outcome = applyResult(prof, results, play.mode, { totalSongs: st.builtin.length, genresBySong: genres, now: Date.now() });
               }
               prof.stats.playSeconds += meta.playSeconds;

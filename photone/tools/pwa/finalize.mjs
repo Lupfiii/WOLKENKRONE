@@ -31,7 +31,9 @@ const hash = createHash('sha256');
 for (const f of precache.sort()) hash.update(f).update(readFileSync(join(dist, f)));
 const version = hash.digest('hex').slice(0, 12);
 const list = ['./', ...precache.filter(f => f !== 'index.html'), 'index.html'];
-const sw = readFileSync(join(root, 'tools/pwa/sw-template.js'), 'utf8').replace('__VERSION__', version).replace('__PRECACHE__', JSON.stringify(list, null, 0));
+const sw = readFileSync(join(root, 'tools/pwa/sw-template.js'), 'utf8').replace('__VERSION__', version).replace('= __PRECACHE__;', `= ${JSON.stringify(list)};`);
+if (/const PRECACHE = __PRECACHE__|'__VERSION__'/.test(sw)) throw new Error('sw.js: Platzhalter nicht ersetzt');
+new Function(sw.replace(/self\./g, 'globalThis.')); // Syntaxprüfung
 writeFileSync(join(dist, 'sw.js'), sw);
 
 const size = fs => fs.reduce((a, f) => a + statSync(join(dist, f)).size, 0);

@@ -11,6 +11,8 @@ export interface OnsetEnvelope {
   rms: Float32Array;
   /** Spektralfluss nur im Bassbereich (< 250 Hz) – Kick/Bass-betont, für die Tempo-Schätzung. */
   low: Float32Array;
+  /** Chroma (12 Tonklassen je Frame, unnormiert) – für Akkordwechsel/Takt-Eins. */
+  chroma: Float32Array;
   /** Zeitkorrektur: Frame-Index * hop -> tatsächlicher Onset (log-Fluss reagiert, sobald der Transient ins Fenster eintritt). */
   latencySec: number;
 }
@@ -91,6 +93,15 @@ export async function onsetEnvelope(mono: Float32Array, sr: number, o: { hop?: n
   const centroid = new Float32Array(frames);
   const rms = new Float32Array(frames);
   const low = new Float32Array(frames);
+  const chroma = new Float32Array(frames * 12);
+  // Zuordnung FFT-Bin -> Tonklasse (80 Hz – 2,5 kHz)
+  const binPc = new Int8Array(size / 2).fill(-1);
+  for (let k = 1; k < size / 2; k++) {
+    const hz = (k * sr) / size;
+    if (hz < 80 || hz > 2500) continue;
+    const midi = 69 + 12 * Math.log2(hz / 440);
+    binPc[k] = ((Math.round(midi) % 12) + 12) % 12;
+  }
   const lowBin = Math.max(2, Math.floor((250 / sr) * size));
   const win = new Float32Array(size);
   for (let i = 0; i < size; i++) win[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (size - 1));
@@ -126,6 +137,8 @@ export async function onsetEnvelope(mono: Float32Array, sr: number, o: { hop?: n
       }
       num += mag * k;
       den += mag;
+      const pc = binPc[k];
+      if (pc >= 0) chroma[f * 12 + pc] += mag;
     }
     env[f] = flux;
     low[f] = lflux;
@@ -145,7 +158,7 @@ export async function onsetEnvelope(mono: Float32Array, sr: number, o: { hop?: n
     for (let i = 0; i < frames; i++) if (arr[i] > max) max = arr[i];
     if (max > 0) for (let i = 0; i < frames; i++) arr[i] /= max;
   }
-  return { env, hopSec: hop / sr, centroid, rms, low, latencySec: (0.78 * size) / sr };
+  return { env, hopSec: hop / sr, centroid, rms, low, chroma, latencySec: (0.78 * size) / sr };
 }
 
 /** Spitzenwahl mit adaptiver Schwelle (gleitender Mittelwert + delta), Mindestabstand `waitSec`. */
@@ -320,14 +333,93 @@ export function beatPhase(oe: OnsetEnvelope, bpm: number): number {
 
 /** Downbeat-Schätzung: welcher der `beatsPerBar` Beats trägt die meiste Energie (Bass/Kick). */
 export function downbeatOffset(oe: OnsetEnvelope, bpm: number, phase: number, beatsPerBar = 4): number {
+  // Merkmale je Beat: Akkordwechsel (Chroma-Distanz zum vorherigen Beat), Energiesprung, Bass-Onset.
+  // Die Taktposition, auf der diese Wechsel im Mittel am stärksten sind, ist die Takt-Eins.
   const period = 60 / bpm;
-  const sums = new Array(beatsPerBar).fill(0);
-  let idx = 0;
-  for (let t = phase; t < oe.env.length * oe.hopSec; t += period, idx++) {
-    const i = Math.round((t - oe.latencySec) / oe.hopSec);
-    if (i >= 0 && i < oe.rms.length) sums[idx % beatsPerBar] += oe.env[i] * (0.5 + oe.rms[i]);
+  const nFrames = oe.env.length;
+  const dur = nFrames * oe.hopSec;
+  const beats: number[] = [];
+  for (let t = phase; t + period < dur; t += period) beats.push(t);
+  if (beats.length < beatsPerBar * 4) return phase;
+  const frameOf = (t: number): number => Math.max(0, Math.min(nFrames - 1, Math.round((t - oe.latencySec) / oe.hopSec)));
+  const chromas: Float32Array[] = [];
+  const energy: number[] = [];
+  const lowOn: number[] = [];
+  for (const t of beats) {
+    const a = frameOf(t);
+    const b = Math.max(a + 1, frameOf(t + period));
+    const c = new Float32Array(12);
+    let e = 0;
+    for (let f = a; f < b; f++) {
+      for (let k = 0; k < 12; k++) c[k] += oe.chroma[f * 12 + k];
+      e += oe.rms[f];
+    }
+    let norm = 0;
+    for (let k = 0; k < 12; k++) norm += c[k] * c[k];
+    norm = Math.sqrt(norm) || 1;
+    for (let k = 0; k < 12; k++) c[k] /= norm;
+    chromas.push(c);
+    energy.push(e / (b - a));
+    lowOn.push(Math.max(oe.low[a] ?? 0, oe.low[a + 1] ?? 0));
   }
+  const maxE = Math.max(1e-9, ...energy);
+  const score = new Array(beatsPerBar).fill(0);
+  const count = new Array(beatsPerBar).fill(0);
+  for (let i = 1; i < beats.length; i++) {
+    let dot = 0;
+    for (let k = 0; k < 12; k++) dot += chromas[i][k] * chromas[i - 1][k];
+    const harm = 1 - dot;
+    const jump = Math.max(0, energy[i] - energy[i - 1]) / maxE;
+    const p = i % beatsPerBar;
+    score[p] += harm * 2 + jump * 1.5 + lowOn[i] * 0.15;
+    count[p]++;
+  }
+  // Takt-Ebene: Bei richtiger Phase enthält jedes Taktfenster genau einen Akkord-/Arrangement-Zustand,
+  // dadurch sind die Unterschiede zwischen aufeinanderfolgenden Takten am größten.
+  const barScore = new Array(beatsPerBar).fill(0);
+  for (let p = 0; p < beatsPerBar; p++) {
+    let prev: Float32Array | null = null;
+    let prevE = 0;
+    let sum = 0;
+    let n = 0;
+    for (let start = p; start + beatsPerBar <= beats.length; start += beatsPerBar) {
+      const c = new Float32Array(12);
+      let e = 0;
+      for (let i = start; i < start + beatsPerBar; i++) {
+        for (let k = 0; k < 12; k++) c[k] += chromas[i][k];
+        e += energy[i];
+      }
+      let norm = 0;
+      for (let k = 0; k < 12; k++) norm += c[k] * c[k];
+      norm = Math.sqrt(norm) || 1;
+      if (prev) {
+        let dot = 0;
+        for (let k = 0; k < 12; k++) dot += (c[k] / norm) * prev[k];
+        sum += (1 - dot) * 2 + Math.abs(e - prevE) / (maxE * beatsPerBar);
+        n++;
+      }
+      for (let k = 0; k < 12; k++) c[k] /= norm;
+      prev = c;
+      prevE = e;
+    }
+    barScore[p] = n ? sum / n : 0;
+  }
+  const beatAvg = score.map((x, k) => x / Math.max(1, count[k]));
+  const norm = (arr: number[]): number[] => {
+    const lo = Math.min(...arr);
+    const hi = Math.max(...arr);
+    return arr.map(x => (hi > lo ? (x - lo) / (hi - lo) : 0));
+  };
+  const nb = norm(beatAvg);
+  const nbar = norm(barScore);
   let best = 0;
-  for (let k = 1; k < beatsPerBar; k++) if (sums[k] > sums[best]) best = k;
+  let bestVal = -Infinity;
+  for (let k = 0; k < beatsPerBar; k++) {
+    const v = nb[k] + nbar[k] * 1.2;
+    if (v > bestVal) {
+      bestVal = v;
+      best = k;
+    }
+  }
   return phase + best * period;
 }

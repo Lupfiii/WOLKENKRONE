@@ -210,12 +210,9 @@ if (!QUICK) {
 }
 
 await step('Offline-Start (Service Worker)', async () => {
-  const hasSw = await page.evaluate(async () => {
-    const reg = await navigator.serviceWorker?.getRegistration();
-    if (!reg) return false;
-    await navigator.serviceWorker.ready;
-    return true;
-  });
+  const hasSw = await page.evaluate(() =>
+    Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise(r => setTimeout(() => r(false), 20000))]),
+  );
   assert(hasSw, 'kein Service Worker registriert');
   await page.waitForTimeout(1500);
   await context.setOffline(true);

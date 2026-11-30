@@ -130,6 +130,11 @@ export function SongScreen({ params }: { params?: unknown }): JSX.Element {
           <div class="stat"><b class="mono">{stats.nps.toFixed(1)}</b><small>Noten/s</small></div>
         </div>
       )}
+      {entry.custom && (
+        <button class="btn block" style={{ marginTop: '10px' }} onClick={() => { ui('uiSelect'); nav.push('editor', { edit: entry.id }); }}>
+          <Icon name="edit" size={18} /> Im Editor öffnen
+        </button>
+      )}
       <div class="sticky-actions">
         <button class="btn ghost" style={{ flex: '0 0 auto' }} onClick={() => { ui('uiSelect'); nav.push('training', { id: entry.id, difficulty: diff }); }} aria-label="Training">
           <Icon name="target" />

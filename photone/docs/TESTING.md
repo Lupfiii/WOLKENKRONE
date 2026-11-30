@@ -37,7 +37,13 @@ und Spielbarkeitsregeln. Ergebnis (Anteil Noten ≤ 20 ms an einem Onset, Leicht
 Median-Abstand Note↔Onset: +3 bis +5 ms. Keine Spielbarkeitsfehler. Bericht: `tools/charts/qa-report.json`.
 Die restlichen Prozent sind Noten auf weichen Einsätzen (Pads, Vocal-Bindungen) ohne scharfen Transienten.
 
-## 3. E2E (`npm run build && npm run e2e`)
+## 3. Editor-Analyse an bekannten Songs (`npx tsx tools/charts/downbeat-eval.ts`)
+
+Tempo-Erkennung: 13/13 exakt (bei 44,1 kHz; bei 22 kHz Abtastrate wurden 2 schnelle Songs halbiert erkannt – der Editor
+bietet dafür ×2/÷2). Takt-Eins (Akkordwechsel- und Energie-Novelty auf Beat- und Taktebene): **9/13 korrekt**
+(vorher 2/13); Fehler liegen auf Halb-/Viertel-Takt-Verschiebungen und sind im Editor mit „Schlag verschieben“ korrigierbar.
+
+## 4. E2E (`npm run build && npm run e2e`)
 
 Siehe Abschnitt „Letzter Lauf“ unten. Szenarien:
 
