@@ -19,6 +19,8 @@ export interface NoteEv {
   tag?: string;
   /** Panorama-Override für diese Note (-1..1). */
   pan?: number;
+  /** Akzent (für Charts: bevorzugt Swipe/Doppelnote). */
+  accent?: boolean;
 }
 
 export interface RenderCtx {

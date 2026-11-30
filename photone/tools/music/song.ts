@@ -143,7 +143,7 @@ export class Track {
         if (!c || c === '.') continue;
         if (o.skipLastBeat && bar === toBar - 1 && s >= steps - steps / this.bpb) continue;
         const v = c === 'X' ? 1 : c === 'x' ? 0.92 : c === 'o' ? 0.68 : c === '-' ? 0.42 : 0.8;
-        this.def.notes.push({ b: bar * this.bpb + s * stepBeats, d: (o.len ?? 1) * stepBeats, p: pitch, v: v * vm, ...(o.pan !== undefined ? { pan: o.pan } : {}), ...(c === 'X' ? { tag: 'accent' } : {}) });
+        this.def.notes.push({ b: bar * this.bpb + s * stepBeats, d: (o.len ?? 1) * stepBeats, p: pitch, v: v * vm, ...(o.pan !== undefined ? { pan: o.pan } : {}), ...(c === 'X' ? { accent: true } : {}) });
       }
     }
     return this;
@@ -170,7 +170,7 @@ export class Track {
         const v = m[4] === '!' ? Math.min(1, vBase + 0.15) : m[4] === '-' ? vBase * 0.6 : vBase;
         const pitches = m[2].startsWith('[') ? m[2].slice(1, -1).split(',').map(s => note(s.trim())) : [note(m[2])];
         for (const p of pitches) {
-          this.def.notes.push({ b, d: dur * legato, p: p + (o.transpose ?? 0), v, ...(m[1] ? { glide: true } : {}), ...(m[5] ? { tag: m[5] } : {}), ...(m[4] === '!' ? {} : {}) });
+          this.def.notes.push({ b, d: dur * legato, p: p + (o.transpose ?? 0), v, ...(m[1] ? { glide: true } : {}), ...(m[5] ? { tag: m[5] } : {}), ...(m[4] === '!' ? { accent: true } : {}) });
         }
       }
       b += dur;

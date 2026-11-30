@@ -1,0 +1,54 @@
+[
+ {
+  "id": "neon-skyline",
+  "bpm": 104,
+  "detectedBpm": 104,
+  "tempoOk": true,
+  "charts": [
+   {
+    "id": "easy",
+    "level": 1,
+    "notes": 104,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 2.7457403452721962,
+    "nps": 0.7153439153439155,
+    "peakNps": 1.5,
+    "issues": []
+   },
+   {
+    "id": "normal",
+    "level": 3,
+    "notes": 181,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 2.9481740154011504,
+    "nps": 1.2449735449735453,
+    "peakNps": 3,
+    "issues": []
+   },
+   {
+    "id": "hard",
+    "level": 6,
+    "notes": 272,
+    "within20": 1,
+    "within35": 1,
+    "medianMs": 3.1727225888715793,
+    "nps": 1.8708994708994713,
+    "peakNps": 4,
+    "issues": []
+   },
+   {
+    "id": "extreme",
+    "level": 9,
+    "notes": 397,
+    "within20": 0.9848866498740554,
+    "within35": 0.9848866498740554,
+    "medianMs": 3.339134021928203,
+    "nps": 2.730687830687831,
+    "peakNps": 4,
+    "issues": []
+   }
+  ]
+ }
+]

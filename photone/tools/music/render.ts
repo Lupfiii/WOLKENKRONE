@@ -97,7 +97,7 @@ async function main(): Promise<void> {
         role: t.role,
         weight: t.chart.weight ?? defaultWeight(t.role),
         ghost: !!t.ghost,
-        notes: [...t.notes].sort((a, b) => a.b - b.b).map(n => [round(n.b), round(n.d), n.p, round(n.v), n.tag === 'accent' ? 1 : 0] as [number, number, number, number, number]),
+        notes: [...t.notes].sort((a, b) => a.b - b.b).map(n => [round(n.b), round(n.d), n.p, round(n.v), n.accent || n.tag === 'accent' ? 1 : 0] as [number, number, number, number, number]),
       })),
       render: { lufs: report.lufs, peakDb: report.peakDb },
     };

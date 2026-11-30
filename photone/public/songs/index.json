@@ -1,0 +1,342 @@
+{
+ "format": "photone.catalog",
+ "version": 1,
+ "songs": [
+  {
+   "id": "neon-skyline",
+   "path": "songs/neon-skyline/song.json",
+   "title": "Neon Skyline",
+   "artist": "Lumen Drive",
+   "genre": "Synthwave",
+   "bpm": 104,
+   "durationSec": 150.81,
+   "palette": [
+    "#ff2bd6",
+    "#2b1055",
+    "#00f0ff"
+   ],
+   "cover": {
+    "motif": "sun",
+    "seed": 104
+   },
+   "blurb": "Mitternachtsfahrt unter Neonlicht: pulsierender Arpeggio-Bass, weite Flächen und eine Lead wie aus einem 80er-Film.",
+   "unlockLevel": 0,
+   "levels": {
+    "easy": 1,
+    "normal": 3,
+    "hard": 6,
+    "extreme": 9
+   },
+   "preview": "songs/neon-skyline/preview.mp3",
+   "previewStartSec": 55.505
+  },
+  {
+   "id": "paper-hearts",
+   "path": "songs/paper-hearts/song.json",
+   "title": "Paper Hearts",
+   "artist": "Mira Nova",
+   "genre": "Synth-Pop",
+   "bpm": 116,
+   "durationSec": 168.24,
+   "palette": [
+    "#ff80ab",
+    "#ffd180",
+    "#8c9eff"
+   ],
+   "cover": {
+    "motif": "bloom",
+    "seed": 116
+   },
+   "blurb": "Glitzernde Synth-Akkorde, eine Gated-Snare wie aus den Achtzigern und ein Refrain zum Mitsingen.",
+   "unlockLevel": 0,
+   "levels": {
+    "easy": 2,
+    "normal": 4,
+    "hard": 7,
+    "extreme": 10
+   },
+   "preview": "songs/paper-hearts/preview.mp3",
+   "previewStartSec": 58.051
+  },
+  {
+   "id": "velvet-circuit",
+   "path": "songs/velvet-circuit/song.json",
+   "title": "Velvet Circuit",
+   "artist": "Satin Arcade",
+   "genre": "House",
+   "bpm": 124,
+   "durationSec": 157.96,
+   "palette": [
+    "#ff4f9a",
+    "#6c3bff",
+    "#ffd36e"
+   ],
+   "cover": {
+    "motif": "rings",
+    "seed": 124
+   },
+   "blurb": "Samtige Pianoakkorde, ein rollender Bass und Vocal-Chops für die erste Nacht in der Stadt.",
+   "unlockLevel": 0,
+   "levels": {
+    "easy": 2,
+    "normal": 4,
+    "hard": 7,
+    "extreme": 10
+   },
+   "preview": "songs/velvet-circuit/preview.mp3",
+   "previewStartSec": 77.539
+  },
+  {
+   "id": "skyfire",
+   "path": "songs/skyfire/song.json",
+   "title": "Skyfire",
+   "artist": "Aurelia Vox",
+   "genre": "EDM",
+   "bpm": 128,
+   "durationSec": 153.12,
+   "palette": [
+    "#00e5ff",
+    "#3d5afe",
+    "#ff4081"
+   ],
+   "cover": {
+    "motif": "helix",
+    "seed": 128
+   },
+   "blurb": "Festival-Feuerwerk: ein Pluck-Aufbau, der abhebt, und eine Supersaw-Hook, die den Himmel anzündet.",
+   "unlockLevel": 0,
+   "levels": {
+    "easy": 3,
+    "normal": 5,
+    "hard": 8,
+    "extreme": 12
+   },
+   "preview": "songs/skyfire/preview.mp3",
+   "previewStartSec": 45.12
+  },
+  {
+   "id": "rainy-window",
+   "path": "songs/rainy-window/song.json",
+   "title": "Rainy Window",
+   "artist": "Kaffee & Regen",
+   "genre": "Lo-Fi Hip-Hop",
+   "bpm": 84,
+   "durationSec": 141.26,
+   "palette": [
+    "#ffab91",
+    "#4e342e",
+    "#80cbc4"
+   ],
+   "cover": {
+    "motif": "waves",
+    "seed": 84
+   },
+   "blurb": "Regen an der Scheibe, ein warmes E-Piano und eine Glockenmelodie – der ruhige Einstieg zum Mitwippen.",
+   "unlockLevel": 1,
+   "levels": {
+    "easy": 1,
+    "normal": 3,
+    "hard": 5,
+    "extreme": 8
+   },
+   "preview": "songs/rainy-window/preview.mp3",
+   "previewStartSec": 34.406
+  },
+  {
+   "id": "iron-pulse",
+   "path": "songs/iron-pulse/song.json",
+   "title": "Iron Pulse",
+   "artist": "KRONWERK",
+   "genre": "Techno",
+   "bpm": 130,
+   "durationSec": 150.81,
+   "palette": [
+    "#ff3b3b",
+    "#1c1c28",
+    "#ffb347"
+   ],
+   "cover": {
+    "motif": "grid",
+    "seed": 130
+   },
+   "blurb": "Grollende Kick, eine kreischende Acid-Linie und Stabs im Dub-Echo – Fabrikhalle um vier Uhr morgens.",
+   "unlockLevel": 2,
+   "levels": {
+    "easy": 3,
+    "normal": 5,
+    "hard": 8,
+    "extreme": 11
+   },
+   "preview": "songs/iron-pulse/preview.mp3",
+   "previewStartSec": 44.428
+  },
+  {
+   "id": "pixel-comet",
+   "path": "songs/pixel-comet/song.json",
+   "title": "Pixel Comet",
+   "artist": "8-Bit Comet",
+   "genre": "Chiptune",
+   "bpm": 160,
+   "durationSec": 159.12,
+   "palette": [
+    "#76ff03",
+    "#2962ff",
+    "#ff4081"
+   ],
+   "cover": {
+    "motif": "pixels",
+    "seed": 160
+   },
+   "blurb": "Vier Kanäle, ein Komet: heldenhafte Pulsmelodien, sausende Arpeggios und ein Finale einen Ganzton höher.",
+   "unlockLevel": 2,
+   "levels": {
+    "easy": 2,
+    "normal": 5,
+    "hard": 8,
+    "extreme": 11
+   },
+   "preview": "songs/pixel-comet/preview.mp3",
+   "previewStartSec": 48.12
+  },
+  {
+   "id": "static-saints",
+   "path": "songs/static-saints/song.json",
+   "title": "Overdrive Avenue",
+   "artist": "The Static Saints",
+   "genre": "Rock",
+   "bpm": 150,
+   "durationSec": 163.12,
+   "palette": [
+    "#ff6d00",
+    "#263238",
+    "#ffd600"
+   ],
+   "cover": {
+    "motif": "bars",
+    "seed": 150
+   },
+   "blurb": "Zwei Gitarrenwände, ein Riff wie ein Motor und ein Solo mit Bendings – Vollgas auf der Avenue.",
+   "unlockLevel": 3,
+   "levels": {
+    "easy": 3,
+    "normal": 6,
+    "hard": 9,
+    "extreme": 12
+   },
+   "preview": "songs/static-saints/preview.mp3",
+   "previewStartSec": 44.92
+  },
+  {
+   "id": "starlight-cathedral",
+   "path": "songs/starlight-cathedral/song.json",
+   "title": "Starlight Cathedral",
+   "artist": "Elysian Tide",
+   "genre": "Trance",
+   "bpm": 138,
+   "durationSec": 149.21,
+   "palette": [
+    "#7c4dff",
+    "#18ffff",
+    "#e1bee7"
+   ],
+   "cover": {
+    "motif": "prism",
+    "seed": 138
+   },
+   "blurb": "Gegatete Flächen wie Buntglas, ein rollender Bass und eine Hymne, die bis unter die Sternenkuppel steigt.",
+   "unlockLevel": 4,
+   "levels": {
+    "easy": 3,
+    "normal": 6,
+    "hard": 9,
+    "extreme": 12
+   },
+   "preview": "songs/starlight-cathedral/preview.mp3",
+   "previewStartSec": 41.859
+  },
+  {
+   "id": "liquid-velocity",
+   "path": "songs/liquid-velocity/song.json",
+   "title": "Liquid Velocity",
+   "artist": "Subzero Theory",
+   "genre": "Drum & Bass",
+   "bpm": 174,
+   "durationSec": 157.6,
+   "palette": [
+    "#00e676",
+    "#004d40",
+    "#b2ff59"
+   ],
+   "cover": {
+    "motif": "tunnel",
+    "seed": 174
+   },
+   "blurb": "Perlende E-Piano-Akkorde und eine luftige Stimme – bis der Reese-Bass den Tunnel aufreißt.",
+   "unlockLevel": 6,
+   "levels": {
+    "easy": 4,
+    "normal": 7,
+    "hard": 10,
+    "extreme": 13
+   },
+   "preview": "songs/liquid-velocity/preview.mp3",
+   "previewStartSec": 55.292
+  },
+  {
+   "id": "gravity-bloom",
+   "path": "songs/gravity-bloom/song.json",
+   "title": "Gravity Bloom",
+   "artist": "Kumo Lights",
+   "genre": "Future Bass",
+   "bpm": 150,
+   "durationSec": 156.72,
+   "palette": [
+    "#ea80fc",
+    "#40c4ff",
+    "#fff59d"
+   ],
+   "cover": {
+    "motif": "rings",
+    "seed": 150
+   },
+   "blurb": "Schwebende Supersaw-Akkorde, die bei jedem Schlag aufblühen, gechoppte Stimmen und ein Wobble-Bass, der die Schwerkraft verbiegt.",
+   "unlockLevel": 7,
+   "levels": {
+    "easy": 3,
+    "normal": 6,
+    "hard": 9,
+    "extreme": 12
+   },
+   "preview": "songs/gravity-bloom/preview.mp3",
+   "previewStartSec": 51.32
+  },
+  {
+   "id": "titan-protocol",
+   "path": "songs/titan-protocol/song.json",
+   "title": "Titan Protocol",
+   "artist": "Hyperion Rage",
+   "genre": "Hardstyle",
+   "bpm": 150,
+   "durationSec": 156.72,
+   "palette": [
+    "#ff1744",
+    "#ffea00",
+    "#212121"
+   ],
+   "cover": {
+    "motif": "shards",
+    "seed": 150
+   },
+   "blurb": "Gestimmte Kicks wie Schmiedehämmer, ein Reverse-Bass im Offbeat und eine Melodie für zehntausend erhobene Hände.",
+   "unlockLevel": 8,
+   "levels": {
+    "easy": 4,
+    "normal": 7,
+    "hard": 10,
+    "extreme": 13
+   },
+   "preview": "songs/titan-protocol/preview.mp3",
+   "previewStartSec": 64.12
+  }
+ ]
+}
