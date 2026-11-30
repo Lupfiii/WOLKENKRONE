@@ -14,6 +14,13 @@ umgesetzt: Code, Grafik, Musik, Klangeffekte, Icons und Name sind Eigenentwicklu
 | **Editor** | Eigene Audiodateien importieren, BPM/Beat automatisch erkennen, Beatmaps generieren und von Hand bearbeiten, testen, als Paket exportieren/importieren |
 | **Technik** | Vite 6 · Preact 10 · TypeScript strict · Canvas 2D + WebGL · Web Audio · Service Worker · IndexedDB |
 
+## Sofort spielen
+
+* **Vorschau-Link (privat, claude.ai):** https://claude.ai/artifact/WbMy1T13xJ66MqEWVaDgtv – läuft im Browser, aber ohne
+  Service Worker/Offline-Modus und ohne „Zum Home-Bildschirm“ als eigene App.
+* **Vollwertige PWA (nach Merge nach `main`):** `https://lupfiii.github.io/WOLKENKRONE/photone/` – der Workflow „CI & GitHub Pages“
+  baut und veröffentlicht PHOTONE dort automatisch.
+
 ## Auf dem iPhone installieren
 
 1. Die Spiel-URL in **Safari** öffnen (nach dem Deployment: `https://lupfiii.github.io/WOLKENKRONE/photone/`).

@@ -23,6 +23,11 @@ Pages-Workflow (`.github/workflows/pages.yml`, liefert PHOTONE unter `/WOLKENKRO
 | Tests | Unit (vitest), Chart-QA gegen MP3, E2E (Playwright, Bot-Gameplay, Pause/Hintergrund, Langzeit/Speicher, Offline) – `docs/TESTING.md` |
 | Build/Deploy | `npm run build` → `dist/` (Service Worker), Workflow-Schritt für GitHub Pages |
 
+### Vorschau
+
+Privater HTTPS-Vorschau-Link (claude.ai-Artefakt, ohne Service Worker): https://claude.ai/artifact/WbMy1T13xJ66MqEWVaDgtv
+(aktualisieren: `npm run build && node tools/pwa/artifact.mjs`, dann `dist/artifact.html` mit den Dateien aus `dist/artifact-files.json` erneut veröffentlichen).
+
 ### Offen / nächste Schritte
 
 1. **Deployment:** Merge des Branches nach `main` (oder Freigabe dafür) → GitHub Actions veröffentlicht unter
