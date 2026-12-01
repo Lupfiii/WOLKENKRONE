@@ -3,13 +3,14 @@ import { strToU8, zipSync } from 'fflate';
 import type { Onset } from '../src/analysis/audio';
 import { validateSongFile, type ChartNote, type SongFile } from '../src/core/types';
 import { analyzeChannels } from '../src/editor/analyze';
-import { autoCharts, buildCandidates, centroidToPitch, deriveSections, normalizeOffset, sustainSec, tapTempo, totalBeatsOf, type AnalysisData } from '../src/editor/autochart';
+import { autoCharts, regenerateRange, buildCandidates, centroidToPitch, deriveSections, normalizeOffset, sustainSec, tapTempo, totalBeatsOf, type AnalysisData } from '../src/editor/autochart';
 import { createDraft, ensureAllCharts, prepareForSave } from '../src/editor/draft';
 import { addNote, noteAt, updateNote, UndoStack, snapBeat, beatLabel } from '../src/editor/ops';
 import { exportChartJson, exportPackage, extForAudio, importPackage, sanitizeSong, withNewId } from '../src/editor/package';
 import { makeSongId, slugify, SONG_ID_RE, stripControl, titleFromFileName } from '../src/editor/slug';
 import { readId3 } from '../src/editor/tags';
 import { computePeaks, peakIn } from '../src/editor/waveform';
+import { sectionColor, spectroLut, EVENT_COLORS } from '../src/editor/layers';
 
 // ------------------------------------------------------------------ Hilfen
 
@@ -363,5 +364,42 @@ describe('ID3 und Wellenform', () => {
     expect(peakIn(p, 1.5, 1.6)).toBeCloseTo(1, 6);
     expect(peakIn(p, 0.2, 0.3)).toBeCloseTo(0.5, 6);
     expect(peakIn(p, 5, 6)).toBe(0);
+  });
+});
+
+// ------------------------------------------------------------------ Abschnitt neu erzeugen / Ebenen
+
+describe('Abschnitt neu erzeugen und Ebenen', () => {
+  it('regenerateRange ändert nur Noten im Bereich und bleibt gültig', () => {
+    const a = syntheticAnalysis();
+    const song = buildSong();
+    const timing = song.timing;
+    const sections = song.sections ?? [];
+    for (const chart of song.charts) {
+      const from = 32;
+      const to = 64;
+      const out = regenerateRange(a, timing, sections, chart, from, to, 999);
+      const key = (n: ChartNote): string => `${n.b}|${n.lane}|${n.type}|${n.len ?? ''}|${n.dir ?? ''}`;
+      const outside = (n: ChartNote): boolean => n.b < from - 1 || n.b >= to + 1;
+      // außerhalb (mit Sicherheitsabstand für Spielbarkeits-Bereinigung an den Grenzen) unverändert
+      expect(out.notes.filter(outside).map(key)).toEqual(chart.notes.filter(outside).map(key));
+      expect(out.notes.some(n => n.b >= from && n.b < to)).toBe(true);
+      expect(out.id).toBe(chart.id);
+      expect(out.level).toBe(chart.level);
+      expect(validateSongFile({ ...song, charts: [out] })).toEqual([]);
+    }
+    // leerer Bereich: nichts ändert sich
+    const c = song.charts[1];
+    expect(regenerateRange(a, timing, sections, c, 5000, 6000, 1).notes.map(n => n.b)).toEqual(c.notes.map(n => n.b));
+  });
+
+  it('Farben für Abschnitte und Ereignisse', () => {
+    expect(sectionColor('Drop 2')).toBe(sectionColor('Drop'));
+    expect(sectionColor('Break')).not.toBe(sectionColor('Drop'));
+    expect(sectionColor('Teil 3', '#123456')).toBe('#123456');
+    expect(Object.keys(EVENT_COLORS).sort()).toEqual(['bass', 'hat', 'kick', 'melody', 'snare']);
+    const lut = spectroLut();
+    expect(lut.length).toBe(768);
+    expect(lut[255 * 3]).toBeGreaterThan(lut[0]); // hell bei hoher Energie
   });
 });

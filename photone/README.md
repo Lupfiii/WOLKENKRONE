@@ -66,6 +66,8 @@ tools/music   Eigene Synthese-Engine + Song-Kompositionen (Offline-Rendering)
 tools/charts  Chart-Erzeugung und QA      tools/pwa  Icons, Service Worker      tools/e2e  E2E-Suite
 ```
 
+**Version 2.0:** Analyse-/Beatmap-Engine, Import, Sync und Qualitätskontrolle: [docs/ENGINE2.md](docs/ENGINE2.md)
+
 Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Format: [docs/BEATMAP_FORMAT.md](docs/BEATMAP_FORMAT.md) ·
 Recherche & Entscheidungen: [docs/RESEARCH.md](docs/RESEARCH.md) · Tests: [docs/TESTING.md](docs/TESTING.md) ·
 Lizenzen: [ASSETS.md](ASSETS.md) · Songproduktion: [tools/music/README.md](tools/music/README.md)
@@ -86,5 +88,7 @@ Chromium (Playwright, iPhone-13-Emulation) und per Unit-Tests geprüft.** Ausdr�
 - Installation als Home-Bildschirm-App, Startbildschirme, Safe-Area-Layout (Notch/Dynamic Island), Standalone-Vollbild
 - Bildrate und Wärmeentwicklung auf echter GPU (inkl. 120 Hz ProMotion), Speicherverbrauch unter iOS
 - Service-Worker-/Offline-Verhalten und Speicherquoten in iOS, IndexedDB-Persistenz nach längerer Nichtnutzung
-- Dateiimport im Editor über die iOS-Dateien-App und Dekodierung von AAC/M4A in WebKit
+- Dateiimport (Bibliothek „Eigenen Song importieren“ und Editor) über die iOS-Dateien-App, Dekodierung von M4A/AAC/WAV in WebKit, Analysedauer auf dem iPhone
+- Display-Latenzkompensation und automatische Nachkalibrierung mit echter Touch-/Bluetooth-Latenz
+- Musikalisches Spielgefühl der Engine-2.0-Beatmaps (nur messtechnisch geprüft)
 - Haptik (iOS Safari bietet keine Vibrations-API; daher bewusst nicht umgesetzt)

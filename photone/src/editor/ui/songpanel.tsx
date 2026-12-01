@@ -1,7 +1,8 @@
 // Song-Tab: Tempo/Takt prüfen und korrigieren (Metronom, Tap-Tempo), Metadaten, Autochart.
 import type { JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
-import { CoverCanvas, SliderSetting, fmtTime } from '../../ui/components';
+import { CoverCanvas, Segmented, SliderSetting, fmtTime } from '../../ui/components';
+import { QualityPanel } from './quality';
 import { Icon } from '../../ui/icons';
 import { confirmModal, ui } from '../../ui/store';
 import { GENRE_SUGGESTIONS, MOTIFS, MOTIF_LABEL, PALETTES, TEXT_LIMITS } from '../draft';
@@ -143,6 +144,18 @@ export function SongPanel(): JSX.Element | null {
 
         <div class="ed-check">
           <BeatDots />
+          <div class="ed-rate-row">
+            <span class="ed-insp-lab">Tempo</span>
+            <Segmented<number>
+              value={ed.rate}
+              options={[
+                { v: 0.5, label: '50 %' },
+                { v: 0.75, label: '75 %' },
+                { v: 1, label: '100 %' },
+              ]}
+              onChange={v => void ed.setRate(v)}
+            />
+          </div>
           <button class={`btn block ${checking ? '' : 'primary'}`} onClick={() => void ed.toggleCheck()}>
             <Icon name={checking ? 'pause' : 'metronome'} size={20} /> {checking ? 'Prüfung stoppen' : 'Mit Metronom anhören'}
           </button>
@@ -161,6 +174,14 @@ export function SongPanel(): JSX.Element | null {
           />
         </div>
 
+        {(ed.analysis?.engine?.tempo.length ?? 0) > 1 && (
+          <div class="ed-note warn">
+            <Icon name="info" size={18} />
+            <span>
+              Tempowechsel erkannt ({ed.analysis!.engine!.tempo.map(t => `${Math.round(t.bpm * 10) / 10}`).join(' → ')} BPM). Der Editor arbeitet mit einem festen Tempo – das Raster kann in Teilen des Songs abweichen.
+            </span>
+          </div>
+        )}
         {ed.timingChanged && (
           <div class="ed-note">
             <Icon name="info" size={18} />
@@ -261,6 +282,12 @@ export function SongPanel(): JSX.Element | null {
         <button class="btn primary big block" onClick={generate} disabled={!!ed.busy}>
           <Icon name="wand" size={20} /> {ed.hasNotes ? 'Charts neu erzeugen' : 'Charts erzeugen'}
         </button>
+        {ed.hasNotes && (
+          <>
+            <div class="ed-sub">Qualität</div>
+            <QualityPanel />
+          </>
+        )}
         {ed.hasNotes && (
           <button class="btn block" onClick={() => { ui('uiSelect'); ed.set('tab', 'chart'); }}>
             <Icon name="edit" size={20} /> Zum Chart-Editor
