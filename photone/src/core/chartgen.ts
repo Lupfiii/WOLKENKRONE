@@ -128,12 +128,21 @@ function primarySources(input: GenInput, phraseBeats: number): Map<number, strin
   return map;
 }
 
-export function generateChart(input: GenInput, difficulty: DifficultyId, levelHint?: number): ChartDifficulty {
+export interface GenOptions {
+  /** Skaliert die Zieldichte (Neugenerierung nach QA). */
+  densityScale?: number;
+  /** Variante (verschiebt den deterministischen Zufall). */
+  variant?: number;
+  /** Nur Kandidaten ab dieser Mindeststärke (0..1). */
+  minStrength?: number;
+}
+
+export function generateChart(input: GenInput, difficulty: DifficultyId, levelHint?: number, gopts: GenOptions = {}): ChartDifficulty {
   const P = GEN_PARAMS[difficulty];
   const lanes = input.lanes ?? 3;
   const bpb = input.beatsPerBar;
   const spb = 60 / input.bpm;
-  const rand = new Rand(input.seed * 31 + DIFFICULTIES.indexOf(difficulty) * 7 + 3);
+  const rand = new Rand(input.seed * 31 + DIFFICULTIES.indexOf(difficulty) * 7 + 3 + (gopts.variant ?? 0) * 1009);
   const phraseBeats = bpb * 4;
   const primary = primarySources(input, phraseBeats);
   // effektives Raster: nie feiner als minGapSec erlaubt
@@ -146,6 +155,7 @@ export function generateChart(input: GenInput, difficulty: DifficultyId, levelHi
   // 1) Kandidaten auf Raster quantisieren und Slots bewerten
   const slots = new Map<number, Slot>();
   for (const c of input.candidates) {
+    if (gopts.minStrength && c.strength < gopts.minStrength && !c.accent) continue;
     const q = Math.round(c.beat / grid) * grid;
     if (Math.abs(q - c.beat) > grid * 0.34) continue; // zu weit vom Raster
     if (q < 0 || q > input.totalBeats) continue;
@@ -176,7 +186,7 @@ export function generateChart(input: GenInput, difficulty: DifficultyId, levelHi
     const inSec = sorted.filter(s => s.beat >= a - 1e-6 && s.beat < b - 1e-6);
     if (!inSec.length) continue;
     const energy = Math.max(0.15, secs[si].energy);
-    const target = Math.round((b - a) * P.density * (0.35 + 0.65 * energy));
+    const target = Math.round((b - a) * P.density * (gopts.densityScale ?? 1) * (0.35 + 0.65 * energy));
     const byScore = [...inSec].sort((x, y) => y.score - x.score || x.beat - y.beat);
     const picked: Slot[] = [];
     for (const s of byScore) {
@@ -210,6 +220,13 @@ export function generateChart(input: GenInput, difficulty: DifficultyId, levelHi
   const laneLast = new Array(lanes).fill(-Infinity);
   const usage = new Array(lanes).fill(0);
   const recent: number[] = [];
+  let trillDir = 1;
+  let lastSwipe = -Infinity;
+  let lastChord = -Infinity;
+  const swipeGap = difficulty === 'easy' ? 16 : difficulty === 'normal' ? 8 : difficulty === 'hard' ? 4 : 2;
+  const chordGap = difficulty === 'normal' ? 16 : difficulty === 'hard' ? 6 : 3;
+  const accentScores = filtered.filter(x => x.accent).map(x => x.score).sort((a, b) => a - b);
+  const strongAccent = accentScores.length ? accentScores[Math.floor(accentScores.length * 0.5)] : Infinity;
   let secIdx = 0;
   for (let i = 0; i < filtered.length; i++) {
     const s = filtered[i];
@@ -224,8 +241,12 @@ export function generateChart(input: GenInput, difficulty: DifficultyId, levelHi
     else if (dp >= 1) target = lane + 1;
     else if (dp <= -5) target = lane - (dp <= -9 && lanes > 3 ? 2 : 1);
     else if (dp <= -1) target = lane - 1;
-    else if (gapNext < 1 && s.beat - (filtered[i - 1]?.beat ?? -9) < 0.75) target = lane + (rand.next() < 0.5 ? -1 : 1); // gleiche Tonhöhe, schnell: kein Jack
-    else if (rand.next() < 0.45) target = lane + (rand.next() < 0.5 ? -1 : 1); // gleiche Tonhöhe: gelegentlich wechseln
+    else if (s.beat - (filtered[i - 1]?.beat ?? -9) < 1.01) {
+      // gleiche Tonhöhe in schneller Folge: Triller zwischen zwei Nachbarspuren (lesbar, kein Jack)
+      if (lane + trillDir < 0 || lane + trillDir >= lanes) trillDir = -trillDir;
+      target = lane + trillDir;
+      trillDir = -trillDir;
+    }
     if (target < 0) target = 1;
     if (target >= lanes) target = lanes - 2;
     // Balance über ein gleitendes Fenster: übernutzte Spur meiden, Richtung der Kontur beibehalten
@@ -251,18 +272,27 @@ export function generateChart(input: GenInput, difficulty: DifficultyId, levelHi
     const holdLen = Math.min(s.dur, gapNext - minGap);
     const otherHold = laneFreeAt.some((f, l) => l !== target && f > s.beat + 1e-6);
     const canHold = holdLen >= P.holdMin && (!otherHold || difficulty === 'extreme');
-    const wantSwipe = (s.accent && rand.next() < P.swipeRate * 4) || (sectionStart && secs[secIdx].energy >= 0.8) || rand.next() < P.swipeRate * 0.6;
+    // Swipes nur auf echten musikalischen Akzenten (Crash, Impact, Drop-Beginn, stärkste Schläge) – nie zufällig
+    const dropStart = sectionStart && secs[secIdx].energy >= 0.8;
+    const wantSwipe = ((s.accent && s.score >= strongAccent) || dropStart) && s.beat - lastSwipe >= swipeGap && gapNext >= Math.max(0.5, minGap);
+    const nextSlot = filtered[i + 1];
     if (canHold && !(sectionStart && wantSwipe)) {
       type = 'hold';
       len = Math.max(P.holdMin, Math.floor(holdLen / grid) * grid);
-      if (difficulty !== 'easy' && rand.next() < P.holdSwipeRate && gapNext - len >= 1) {
+      // Hold-Swipe: der gehaltene Ton mündet in einen Akzent bzw. einen neuen Abschnitt
+      const endB = s.beat + len;
+      const leadsIntoAccent = !!nextSlot && nextSlot.accent && nextSlot.beat - endB <= 1.01;
+      const leadsIntoSection = secs.some(x => x.beat > s.beat && x.beat - endB <= 1.01 && x.beat >= endB - 1e-6);
+      if (difficulty !== 'easy' && P.holdSwipeRate > 0 && (leadsIntoAccent || leadsIntoSection) && gapNext - len >= 1 && endB - lastSwipe >= swipeGap) {
         dir = target === 0 ? 'left' : target === lanes - 1 ? 'right' : 'up';
+        lastSwipe = endB;
       }
-    } else if (wantSwipe && gapNext >= Math.max(0.5, minGap)) {
+    } else if (wantSwipe) {
       type = 'swipe';
+      lastSwipe = s.beat;
       if (dp >= 3) dir = 'up';
       else if (dp <= -3) dir = target === 1 ? 'down' : target === 0 ? 'left' : 'right';
-      else dir = target === 0 ? 'left' : target === lanes - 1 ? 'right' : rand.next() < 0.7 ? 'up' : 'down';
+      else dir = target === 0 ? 'left' : target === lanes - 1 ? 'right' : 'up';
     }
     const n: ChartNote = { b: round4(s.beat), lane: target, type };
     if (len !== undefined) n.len = round4(len);
@@ -274,20 +304,75 @@ export function generateChart(input: GenInput, difficulty: DifficultyId, levelHi
     laneFreeAt[target] = s.beat + (len ?? 0) + (len ? minGap : 0);
     lane = target;
     lastPitch = s.pitch;
-    // Akkord (Doppelnote) auf starken Akzenten
-    if (P.chordRate > 0 && type === 'tap' && (s.accent || sectionStart) && rand.next() < P.chordRate * (sectionStart ? 6 : 3)) {
-      const others = [...Array(lanes).keys()].filter(l => l !== target && ok(l));
+    // Doppel-Pad nur auf besonders kräftigen Akzenten (gleichzeitige starke Ereignisse / Drop-Beginn)
+    if (P.chordRate > 0 && type === 'tap' && (dropStart || (s.accent && s.score >= strongAccent)) && s.beat - lastChord >= chordGap) {
+      const mirror = lanes - 1 - target;
+      const others = [mirror, ...[...Array(lanes).keys()]].filter((l, k, arr) => l !== target && arr.indexOf(l) === k && ok(l));
       if (others.length) {
-        const l2 = others[Math.floor(rand.next() * others.length)];
+        const l2 = others[0];
         notes.push({ b: round4(s.beat), lane: l2, type: 'tap' });
         usage[l2]++;
         laneLast[l2] = s.beat;
+        lastChord = s.beat;
       }
     }
   }
-  const chart: ChartDifficulty = { id: difficulty, level: 1, lanes, notes: sanitize(notes, lanes, minGap), author: 'PHOTONE Autochart' };
+  void rand;
+  const patterned = applyPatterns(notes, bpb, lanes, laneGapBeats, minGap);
+  const chart: ChartDifficulty = { id: difficulty, level: 1, lanes, notes: sanitize(patterned, lanes, minGap), author: 'PHOTONE Autochart 2' };
   chart.level = levelHint ?? estimateLevel(chart, input.bpm, difficulty);
   return chart;
+}
+
+/**
+ * Pattern-System: Takte mit gleichem Rhythmus (Positionen + Notentypen) erhalten wiedererkennbare Spurfolgen.
+ * Jede zweite Wiederholung wird gespiegelt (Abwechslung ohne Beliebigkeit). Verletzt eine Übernahme die
+ * Spielbarkeit (Jacks, gehaltene Spuren), bleibt die ursprüngliche Folge erhalten.
+ */
+export function applyPatterns(notes: ChartNote[], bpb: number, lanes: number, laneGapBeats: number, minGap: number): ChartNote[] {
+  const sorted = [...notes].sort((a, b) => a.b - b.b || a.lane - b.lane).map(n => ({ ...n }));
+  const byBar = new Map<number, ChartNote[]>();
+  for (const n of sorted) {
+    const bar = Math.floor(n.b / bpb + 1e-6);
+    let arr = byBar.get(bar);
+    if (!arr) byBar.set(bar, (arr = []));
+    arr.push(n);
+  }
+  const memory = new Map<string, { lanes: number[]; dirs: Array<SwipeDir | undefined>; count: number }>();
+  const done: ChartNote[] = [];
+  const valid = (cand: ChartNote[]): boolean => {
+    const all = [...done.slice(-24), ...cand];
+    for (let i = 0; i < all.length; i++) {
+      for (let j = i + 1; j < all.length; j++) {
+        const a = all[i];
+        const b = all[j];
+        if (a.lane !== b.lane) continue;
+        const aEnd = a.b + (a.len ?? 0);
+        const gap = b.b - aEnd;
+        if (Math.abs(a.b - b.b) < 1e-6) return false;
+        if (gap < (a.len ? Math.max(minGap, 0.5) : laneGapBeats) - 1e-6) return false;
+      }
+    }
+    return true;
+  };
+  const mirrorDir = (d: SwipeDir | undefined): SwipeDir | undefined => (d === 'left' ? 'right' : d === 'right' ? 'left' : d);
+  for (const bar of [...byBar.keys()].sort((a, b) => a - b)) {
+    const arr = byBar.get(bar)!;
+    const sig = arr.map(n => `${Math.round((n.b - bar * bpb) * 12)}${n.type[0]}${n.len ? Math.round(n.len * 4) : ''}`).join('|');
+    const mem = arr.length >= 3 ? memory.get(sig) : undefined;
+    if (mem) {
+      mem.count++;
+      const mirror = mem.count % 2 === 0;
+      const cand = arr.map((n, k) => ({ ...n, lane: mirror ? lanes - 1 - mem.lanes[k] : mem.lanes[k], dir: n.dir ? (mirror ? mirrorDir(mem.dirs[k]) : mem.dirs[k]) : undefined }));
+      for (const c of cand) if (c.dir === undefined) delete c.dir;
+      if (valid(cand)) {
+        done.push(...cand);
+        continue;
+      }
+    } else if (arr.length >= 3) memory.set(sig, { lanes: arr.map(n => n.lane), dirs: arr.map(n => n.dir), count: 0 });
+    done.push(...arr);
+  }
+  return done;
 }
 
 /** Spielbarkeits-Garantien: max. 2 gleichzeitige Berührungen, keine Noten in gehaltenen Spuren. */
@@ -341,8 +426,8 @@ export function estimateLevel(chart: ChartDifficulty, bpm: number, difficulty?: 
   return Math.max(1, Math.min(15, Math.round(lvl)));
 }
 
-export function generateAll(input: GenInput, levels?: [number, number, number, number]): ChartDifficulty[] {
-  const charts = DIFFICULTIES.map((d, i) => generateChart(input, d, levels?.[i]));
+export function generateAll(input: GenInput, levels?: [number, number, number, number], gopts: GenOptions = {}): ChartDifficulty[] {
+  const charts = DIFFICULTIES.map((d, i) => generateChart(input, d, levels?.[i], gopts));
   // Monotonie sicherstellen
   for (let i = 1; i < charts.length; i++) if (charts[i].level <= charts[i - 1].level) charts[i].level = Math.min(15, charts[i - 1].level + 1);
   return charts;

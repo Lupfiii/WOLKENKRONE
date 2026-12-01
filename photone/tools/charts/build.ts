@@ -3,7 +3,10 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROLE_PITCH, generateAll, type GenCandidate, type GenInput } from '../../src/core/chartgen';
+import { ROLE_PITCH, type GenCandidate, type GenInput } from '../../src/core/chartgen';
+import { generateWithQuality, type QualityReport } from '../../src/core/chartquality';
+import { analyzeSong } from '../../src/analysis/engine';
+import { decodeMono } from './decode';
 import { SONG_FORMAT, SONG_FORMAT_VERSION, validateSongFile, type SongFile } from '../../src/core/types';
 import { chartStats } from '../../src/core/chart';
 import { TempoMap } from '../../src/core/tempo';
@@ -50,7 +53,7 @@ export function candidatesFromEvents(ev: EventsFile): GenCandidate[] {
   return out.sort((a, b) => a.beat - b.beat);
 }
 
-export function buildSong(ev: EventsFile): SongFile {
+export async function buildSong(ev: EventsFile): Promise<{ song: SongFile; reports: QualityReport[] }> {
   const input: GenInput = {
     candidates: candidatesFromEvents(ev),
     sections: ev.sections.map(s => ({ beat: s.bar * ev.beatsPerBar, name: s.name, energy: s.energy })),
@@ -59,9 +62,13 @@ export function buildSong(ev: EventsFile): SongFile {
     bpm: ev.bpm,
     seed: ev.meta.cover.seed,
   };
-  const charts = generateAll(input, ev.meta.levels);
   const spb = 60 / ev.bpm;
-  return {
+  const timing = { offsetSec: ev.offsetSec, tempo: [{ beat: 0, bpm: ev.bpm }], beatsPerBar: ev.beatsPerBar };
+  // Unabhängige Referenz: Onsets aus dem kodierten MP3 (Analyse-Engine 2.0)
+  const an = await analyzeSong(decodeMono(join(songsDir, ev.id, 'audio.mp3')), 44100);
+  const run = generateWithQuality(input, new TempoMap(timing), an.onsets, an.silences, ev.meta.levels);
+  const charts = run.charts;
+  const song: SongFile = {
     format: SONG_FORMAT,
     version: SONG_FORMAT_VERSION,
     meta: {
@@ -85,16 +92,20 @@ export function buildSong(ev: EventsFile): SongFile {
     sections: ev.sections.map(s => ({ beat: s.bar * ev.beatsPerBar, name: s.name, energy: s.energy })),
     charts,
   };
+  return { song, reports: run.reports };
 }
 
-function main(): void {
+async function main(): Promise<void> {
   const args = process.argv.slice(2).filter(a => !a.startsWith('--'));
   const files = readdirSync(eventsDir).filter(f => f.endsWith('.json'));
+  const reportPath = join(here, 'quality-report.json');
+  const allReports: Record<string, QualityReport[]> = existsSync(reportPath) ? JSON.parse(readFileSync(reportPath, 'utf8')) : {};
   for (const f of files) {
     const id = f.replace(/\.json$/, '');
     if (args.length && !args.includes(id)) continue;
     const ev = JSON.parse(readFileSync(join(eventsDir, f), 'utf8')) as EventsFile;
-    const song = buildSong(ev);
+    const { song, reports } = await buildSong(ev);
+    allReports[id] = reports;
     const errs = validateSongFile(song);
     if (errs.length) throw new Error(`${id}: ${errs.slice(0, 5).join('; ')}`);
     mkdirSync(join(songsDir, id), { recursive: true });
@@ -102,10 +113,12 @@ function main(): void {
     const tm = new TempoMap(song.timing);
     const line = song.charts.map(c => {
       const st = chartStats(c, tm);
-      return `${c.id[0].toUpperCase()}${c.level}: ${st.notes}n ${st.nps.toFixed(1)}nps (H${st.holds} S${st.swipes} C${st.chords})`;
+      const q = reports.find(r => r.difficulty === c.id)!;
+      return `${c.id[0].toUpperCase()}${c.level}: ${st.notes}n ${st.nps.toFixed(1)}nps H${st.holds} S${st.swipes} C${st.chords} Q${q.score}`;
     });
     console.log(`${id.padEnd(20)} ${line.join(' | ')}`);
   }
+  writeFileSync(reportPath, JSON.stringify(allReports, null, 1));
   // Katalog
   const entries = readdirSync(songsDir, { withFileTypes: true })
     .filter(d => d.isDirectory() && existsSync(join(songsDir, d.name, 'song.json')))
@@ -135,4 +148,7 @@ function main(): void {
   console.log(`Katalog: ${catalog.songs.length} Songs`);
 }
 
-main();
+main().catch(e => {
+  console.error(e);
+  process.exit(1);
+});

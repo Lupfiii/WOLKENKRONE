@@ -1,0 +1,200 @@
+{
+ "summary": [
+  {
+   "id": "disco-prism",
+   "bpm": 118,
+   "detected": 118,
+   "ms": 5833,
+   "perc": 0.56,
+   "sections": "ddddo",
+   "kick": "R89 P82",
+   "snare": "R98 P99",
+   "hat": "R100 P100",
+   "bass": "R83 P94",
+   "melody": "R58 P94"
+  },
+  {
+   "id": "gravity-bloom",
+   "bpm": 150,
+   "detected": 150,
+   "ms": 5653,
+   "perc": 0.53,
+   "sections": "ibdvbdvbo",
+   "kick": "R48 P57",
+   "snare": "R87 P81",
+   "hat": "R90 P97",
+   "bass": "R50 P55",
+   "melody": "R38 P48"
+  },
+  {
+   "id": "iron-pulse",
+   "bpm": 130,
+   "detected": 130,
+   "ms": 5483,
+   "perc": 0.56,
+   "sections": "dvbdo",
+   "kick": "R39 P64",
+   "snare": "R73 P96",
+   "hat": "R99 P99",
+   "bass": "R75 P70",
+   "melody": "R56 P78"
+  },
+  {
+   "id": "liquid-velocity",
+   "bpm": 174,
+   "detected": 174,
+   "ms": 5632,
+   "perc": 0.54,
+   "sections": "ibdvbdvbo",
+   "kick": "R50 P85",
+   "snare": "R82 P94",
+   "hat": "R99 P100",
+   "bass": "R48 P81",
+   "melody": "R49 P79"
+  },
+  {
+   "id": "neon-skyline",
+   "bpm": 104,
+   "detected": 104,
+   "ms": 5450,
+   "perc": 0.53,
+   "sections": "dddo",
+   "kick": "R100 P61",
+   "snare": "R99 P76",
+   "hat": "R100 P77",
+   "bass": "R48 P58",
+   "melody": "R49 P56"
+  },
+  {
+   "id": "paper-hearts",
+   "bpm": 116,
+   "detected": 116,
+   "ms": 6146,
+   "perc": 0.54,
+   "sections": "vvvvo",
+   "kick": "R73 P74",
+   "snare": "R98 P91",
+   "hat": "R100 P99",
+   "bass": "R58 P74",
+   "melody": "R55 P74"
+  },
+  {
+   "id": "pixel-comet",
+   "bpm": 160,
+   "detected": 160,
+   "ms": 5668,
+   "perc": 0.53,
+   "sections": "ido",
+   "kick": "R56 P91",
+   "snare": "R99 P99",
+   "hat": "R100 P99",
+   "bass": "R54 P79",
+   "melody": "R35 P88"
+  },
+  {
+   "id": "rainy-window",
+   "bpm": 84,
+   "detected": 84,
+   "ms": 4927,
+   "perc": 0.5,
+   "sections": "idbdvo",
+   "kick": "R88 P56",
+   "snare": "R100 P61",
+   "hat": "R100 P56",
+   "bass": "R97 P63",
+   "melody": "R79 P62"
+  },
+  {
+   "id": "skyfire",
+   "bpm": 128,
+   "detected": 128,
+   "ms": 5408,
+   "perc": 0.54,
+   "sections": "dbdvbvvvo",
+   "kick": "R81 P65",
+   "snare": "R70 P95",
+   "hat": "R100 P97",
+   "bass": "R51 P61",
+   "melody": "R47 P72"
+  },
+  {
+   "id": "starlight-cathedral",
+   "bpm": 138,
+   "detected": 138,
+   "ms": 5166,
+   "perc": 0.59,
+   "sections": "dvbdo",
+   "kick": "R95 P79",
+   "snare": "R83 P97",
+   "hat": "R99 P98",
+   "bass": "R19 P78",
+   "melody": "R41 P73"
+  },
+  {
+   "id": "static-saints",
+   "bpm": 150,
+   "detected": 150,
+   "ms": 5722,
+   "perc": 0.54,
+   "sections": "dddo",
+   "kick": "R84 P60",
+   "snare": "R97 P86",
+   "hat": "R100 P97",
+   "bass": "R39 P64",
+   "melody": "R70 P83"
+  },
+  {
+   "id": "titan-protocol",
+   "bpm": 150,
+   "detected": 150,
+   "ms": 5372,
+   "perc": 0.53,
+   "sections": "dvbdbdvo",
+   "kick": "R91 P90",
+   "snare": "R84 P78",
+   "hat": "R99 P98",
+   "bass": "R10 P86",
+   "melody": "R26 P49"
+  },
+  {
+   "id": "velvet-circuit",
+   "bpm": 124,
+   "detected": 124,
+   "ms": 5440,
+   "perc": 0.54,
+   "sections": "vbdvbdvo",
+   "kick": "R70 P61",
+   "snare": "R91 P95",
+   "hat": "R100 P100",
+   "bass": "R76 P76",
+   "melody": "R69 P91"
+  }
+ ],
+ "agg": {
+  "kick": {
+   "recall": 0.7338008415147265,
+   "precision": 0.7194400868830698,
+   "medianOffsetMs": 0.8884788299354796
+  },
+  "snare": {
+   "recall": 0.8776659959758552,
+   "precision": 0.9099513001929616,
+   "medianOffsetMs": -0.013654956660502648
+  },
+  "hat": {
+   "recall": 0.9842427093132643,
+   "precision": 0.9392169873921699,
+   "medianOffsetMs": -0.05891982226557957
+  },
+  "bass": {
+   "recall": 0.5099502487562189,
+   "precision": 0.7253835425383542,
+   "medianOffsetMs": 0.3134957432706642
+  },
+  "melody": {
+   "recall": 0.5441625180664846,
+   "precision": 0.7370476438427492,
+   "medianOffsetMs": -0.14796792758886568
+  }
+ }
+}

@@ -1,0 +1,206 @@
+[
+ {
+  "id": "disco-prism",
+  "profile": "balanced",
+  "bpm": "118/118",
+  "downbeat": "versetzt",
+  "sections": "Drop,Drop 2,Drop 3,Drop 4,Outro",
+  "charts": [
+   "e:162n real100% sync100% S100",
+   "n:300n real100% sync100% S100",
+   "h:483n real100% sync100% S97",
+   "e:676n real100% sync100% S85"
+  ],
+  "attempts": 4,
+  "issues": []
+ },
+ {
+  "id": "gravity-bloom",
+  "profile": "drive",
+  "bpm": "150/150",
+  "downbeat": "ok",
+  "sections": "Intro,Build-up,Drop,Strophe,Build-up 2,Drop 2,Strophe 2,Break,Outro",
+  "charts": [
+   "e:189n real99% sync99% S100",
+   "n:357n real100% sync100% S98",
+   "h:512n real99% sync100% S100",
+   "e:671n real83% sync96% S85"
+  ],
+  "attempts": 5,
+  "issues": [
+   "Spitzendichte 5.0/s zu hoch"
+  ]
+ },
+ {
+  "id": "iron-pulse",
+  "profile": "drive",
+  "bpm": "130/130",
+  "downbeat": "ok",
+  "sections": "Drop,Strophe,Build-up,Drop 2,Outro",
+  "charts": [
+   "e:164n real99% sync99% S100",
+   "n:313n real100% sync99% S100",
+   "h:485n real99% sync99% S85",
+   "e:704n real99% sync99% S85"
+  ],
+  "attempts": 4,
+  "issues": []
+ },
+ {
+  "id": "liquid-velocity",
+  "profile": "drive",
+  "bpm": "174/174",
+  "downbeat": "versetzt",
+  "sections": "Intro,Build-up,Drop,Strophe,Build-up 2,Drop 2,Strophe 2,Break,Outro",
+  "charts": [
+   "e:220n real100% sync100% S100",
+   "n:371n real100% sync99% S100",
+   "h:578n real100% sync99% S100",
+   "e:894n real100% sync99% S85"
+  ],
+  "attempts": 4,
+  "issues": []
+ },
+ {
+  "id": "neon-skyline",
+  "profile": "balanced",
+  "bpm": "104/104",
+  "downbeat": "ok",
+  "sections": "Drop,Drop 2,Drop 3,Outro",
+  "charts": [
+   "e:137n real99% sync100% S100",
+   "n:260n real99% sync100% S100",
+   "h:411n real97% sync99% S94",
+   "e:582n real92% sync97% S85"
+  ],
+  "attempts": 4,
+  "issues": []
+ },
+ {
+  "id": "paper-hearts",
+  "profile": "vocal",
+  "bpm": "116/116",
+  "downbeat": "ok",
+  "sections": "Strophe,Strophe 2,Strophe 3,Strophe 4,Outro",
+  "charts": [
+   "e:171n real54% sync62% S60",
+   "n:312n real65% sync63% S61",
+   "h:513n real62% sync69% S54",
+   "e:640n real61% sync68% S53"
+  ],
+  "attempts": 20,
+  "issues": [
+   "nur 62 % der Pads auf hörbaren Ereignissen",
+   "nur 63 % der Pads auf hörbaren Ereignissen",
+   "nur 69 % der Pads auf hörbaren Ereignissen",
+   "nur 68 % der Pads auf hörbaren Ereignissen"
+  ]
+ },
+ {
+  "id": "pixel-comet",
+  "profile": "vocal",
+  "bpm": "160/160",
+  "downbeat": "ok",
+  "sections": "Intro,Drop,Outro",
+  "charts": [
+   "e:214n real100% sync100% S100",
+   "n:355n real100% sync100% S100",
+   "h:549n real100% sync100% S100",
+   "e:876n real100% sync100% S85"
+  ],
+  "attempts": 4,
+  "issues": []
+ },
+ {
+  "id": "rainy-window",
+  "profile": "vocal",
+  "bpm": "84/84",
+  "downbeat": "ok",
+  "sections": "Intro,Drop,Build-up,Drop 2,Strophe,Outro",
+  "charts": [
+   "e:96n real99% sync99% S100",
+   "n:175n real98% sync99% S100",
+   "h:284n real96% sync98% S100",
+   "e:404n real88% sync94% S98"
+  ],
+  "attempts": 4,
+  "issues": []
+ },
+ {
+  "id": "skyfire",
+  "profile": "drive",
+  "bpm": "128/128",
+  "downbeat": "ok",
+  "sections": "Drop,Build-up,Drop 2,Strophe,Build-up 2,Strophe 2,Strophe 3,Strophe 4,Outro",
+  "charts": [
+   "e:163n real99% sync99% S100",
+   "n:298n real99% sync97% S100",
+   "h:473n real98% sync97% S85",
+   "e:680n real98% sync97% S85"
+  ],
+  "attempts": 4,
+  "issues": []
+ },
+ {
+  "id": "starlight-cathedral",
+  "profile": "drive",
+  "bpm": "138/138",
+  "downbeat": "ok",
+  "sections": "Drop,Strophe,Build-up,Drop 2,Outro",
+  "charts": [
+   "e:172n real98% sync98% S100",
+   "n:322n real98% sync98% S96",
+   "h:460n real97% sync98% S100",
+   "e:716n real96% sync99% S85"
+  ],
+  "attempts": 4,
+  "issues": []
+ },
+ {
+  "id": "static-saints",
+  "profile": "vocal",
+  "bpm": "150/150",
+  "downbeat": "versetzt",
+  "sections": "Drop,Drop 2,Drop 3,Outro",
+  "charts": [
+   "e:214n real100% sync100% S100",
+   "n:396n real100% sync99% S98",
+   "h:555n real99% sync99% S100",
+   "e:885n real86% sync96% S85"
+  ],
+  "attempts": 4,
+  "issues": [
+   "Spitzendichte 5.0/s zu hoch"
+  ]
+ },
+ {
+  "id": "titan-protocol",
+  "profile": "drive",
+  "bpm": "150/150",
+  "downbeat": "ok",
+  "sections": "Drop,Strophe,Build-up,Drop 2,Build-up 2,Drop 3,Strophe 2,Outro",
+  "charts": [
+   "e:193n real98% sync98% S100",
+   "n:358n real99% sync97% S100",
+   "h:515n real98% sync97% S100",
+   "e:679n real96% sync93% S82"
+  ],
+  "attempts": 5,
+  "issues": []
+ },
+ {
+  "id": "velvet-circuit",
+  "profile": "drive",
+  "bpm": "124/124",
+  "downbeat": "versetzt",
+  "sections": "Strophe,Build-up,Drop,Strophe 2,Build-up 2,Drop 2,Strophe 3,Outro",
+  "charts": [
+   "e:159n real99% sync99% S100",
+   "n:304n real96% sync97% S96",
+   "h:473n real95% sync99% S88",
+   "e:717n real95% sync99% S85"
+  ],
+  "attempts": 4,
+  "issues": []
+ }
+]
