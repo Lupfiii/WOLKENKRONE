@@ -2,15 +2,15 @@
 /* global __PRECACHE__ */
 const VERSION = '__VERSION__';
 const APP_CACHE = `photone-app-${VERSION}`;
-const SONG_CACHE = 'photone-songs-v1';
+const SONG_CACHE = 'photone-songs-__SONGS__';
 const PRECACHE = __PRECACHE__;
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches
       .open(APP_CACHE)
-      .then(cache => cache.addAll(PRECACHE.map(u => new Request(u, { cache: 'reload' }))))
-      .then(() => self.skipWaiting()),
+      // Kein automatisches skipWaiting: Die App aktiviert neue Versionen erst, wenn kein Song läuft.
+      .then(cache => cache.addAll(PRECACHE.map(u => new Request(u, { cache: 'reload' })))),
   );
 });
 
@@ -18,7 +18,7 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     caches
       .keys()
-      .then(keys => Promise.all(keys.filter(k => k.startsWith('photone-app-') && k !== APP_CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => (k.startsWith('photone-app-') && k !== APP_CACHE) || (k.startsWith('photone-songs-') && k !== SONG_CACHE)).map(k => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });

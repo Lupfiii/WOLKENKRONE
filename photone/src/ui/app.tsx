@@ -17,6 +17,8 @@ import { TrainingScreen } from './screens/training';
 import { TutorialScreen } from './screens/tutorial';
 import { FlowScreen } from './screens/flow';
 import { CreditsScreen } from './screens/credits';
+import { UpdatesScreen } from './screens/updates';
+import { WhatsNew } from './whatsnew';
 
 const EditorScreen = lazy(() => import('./screens/editor').then(m => ({ default: m.EditorScreen })));
 
@@ -35,6 +37,7 @@ const SCREENS: Record<ScreenName, (p: { params?: unknown }) => JSX.Element | nul
   tutorial: TutorialScreen,
   flow: FlowScreen,
   credits: CreditsScreen,
+  updates: UpdatesScreen,
   editor: (p: { params?: unknown }) => (
     <Suspense fallback={<div class="col" style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><div class="loading-ring" /></div>}>
       <EditorScreen params={p.params} />
@@ -51,6 +54,7 @@ export function App(): JSX.Element {
       <ScreenHost key={top.key} route={top} dir={st.dir}>
         <Cur params={top.params} />
       </ScreenHost>
+      <WhatsNew />
       <Toasts />
       <Modal />
     </div>

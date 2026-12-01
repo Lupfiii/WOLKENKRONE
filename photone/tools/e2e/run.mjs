@@ -2,7 +2,7 @@
 //   npm run build && npm run e2e            (Screenshots: .e2e/)
 //   E2E_QUICK=1 npm run e2e                 (ohne Langzeittest)
 import { spawn } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, devices } from 'playwright';
@@ -209,6 +209,31 @@ if (!QUICK) {
   });
 }
 
+await step('„Was ist neu?“ erscheint einmal je Version', async () => {
+  await page.evaluate(() => localStorage.removeItem('photone.lastSeenVersion'));
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('.logo');
+  await page.mouse.click(195, 420);
+  await page.waitForSelector('.wn-panel', { timeout: 8000 });
+  await page.waitForTimeout(1400);
+  await shot('18-whats-new');
+  const text = await page.textContent('.wn-panel');
+  const version = JSON.parse(readFileSync(join(root, 'changelog.json'), 'utf8')).versions[0].version;
+  assert(text.includes(`v${version}`), 'Versionsnummer fehlt');
+  await page.getByText('Schließen').click();
+  await page.waitForTimeout(600);
+  assert(!(await page.$('.wn-panel')), 'Fenster schließt nicht');
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('.logo');
+  await page.mouse.click(195, 420);
+  await page.waitForTimeout(1500);
+  assert(!(await page.$('.wn-panel')), 'Fenster erscheint erneut für dieselbe Version');
+  await page.evaluate(() => window.__photone.nav.push('updates'));
+  await page.waitForTimeout(900);
+  await shot('19-update-history');
+  return `v${version} angezeigt, danach nicht erneut`;
+});
+
 await step('Offline-Start (Service Worker)', async () => {
   const hasSw = await page.evaluate(() =>
     Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise(r => setTimeout(() => r(false), 20000))]),
@@ -224,6 +249,35 @@ await step('Offline-Start (Service Worker)', async () => {
   await context.setOffline(false);
   assert(n >= 10, 'Katalog offline nicht verfügbar');
   return `App + Katalog offline geladen (${n} Songs)`;
+});
+
+await step('Update wird nicht während eines Songs aktiviert', async () => {
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('.logo');
+  await page.mouse.click(195, 420);
+  await page.waitForSelector('.hero');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForTimeout(800);
+  if (await page.$('.wn-panel')) await page.getByText('Schließen').click();
+  await page.evaluate(() => { window.__e2eMarker = 1; });
+  await playWithBot('neon-skyline', { difficulty: 'easy', mode: 'training', autoplay: true });
+  await page.waitForTimeout(2000);
+  // Neue Version „veröffentlichen“
+  const swPath = join(root, 'dist/sw.js');
+  const original = readFileSync(swPath, 'utf8');
+  appendFileSync(swPath, `\n// e2e-update ${Date.now()}\n`);
+  try {
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await page.waitForTimeout(6000);
+    const during = await page.evaluate(() => ({ marker: window.__e2eMarker === 1, phase: window.__photoneGame?.currentPhase ?? null }));
+    assert(during.marker && during.phase, 'Seite wurde während des Songs neu geladen');
+    await page.evaluate(() => window.__photone.nav.back());
+    await page.waitForFunction(() => window.__e2eMarker === undefined, null, { timeout: 15000 });
+  } finally {
+    writeFileSync(swPath, original);
+  }
+  await page.waitForSelector('.logo', { timeout: 10000 });
+  return 'neue Version erst nach dem Song aktiviert, Spielstand erhalten';
 });
 
 writeFileSync(join(outDir, 'report.json'), JSON.stringify({ results, errors }, null, 1));

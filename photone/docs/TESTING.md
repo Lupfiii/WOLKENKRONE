@@ -72,3 +72,11 @@ Siehe Abschnitt „Letzter Lauf“ unten. Szenarien:
 | Offline-Start | App, Katalog und Songdaten aus dem Service-Worker-Cache |
 
 Hinweis: Headless-Chromium rendert ohne GPU (Software); Bildraten aus diesen Läufen sind nicht aussagekräftig für das iPhone.
+
+## Update-System (v2.1.0)
+
+* `tests/changelog.test.ts`: Changelog gültig (SemVer absteigend, Datum, nicht leer), `package.json` = neueste Version,
+  Vergleichslogik, v2.0.0 vollständig hinterlegt – läuft in jedem `npm test` und in der CI.
+* E2E: „Was ist neu?“ erscheint nach Versionswechsel genau einmal (danach nicht erneut); Update-Historie erreichbar;
+  **echtes Service-Worker-Update während eines laufenden Songs** wird geladen, aber erst nach Verlassen des Songs
+  aktiviert (Seite lädt dann einmal neu, Spielstand bleibt erhalten). Letzter Lauf: 9/9 Schritte bestanden.

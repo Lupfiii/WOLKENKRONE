@@ -2,6 +2,12 @@
 
 Neueste Einträge oben. Ziel: Eine neue Session kann hiermit nahtlos weiterarbeiten.
 
+## Stand 01.12.2026 – v2.1.0
+
+* v2.0.0 „Music Engine & Rhythm Gameplay 2.0“ (siehe `docs/ENGINE2.md`) und v2.1.0 Update-System umgesetzt.
+* **Dauerregel:** Bei jeder Änderung Version + `changelog.json` pflegen (siehe `AGENTS.md`, erzwungen durch `tests/changelog.test.ts`).
+* Offen: echte CC-Songs mit Gesang (Download in der Sitzung blockiert, Freigabe nötig), Merge nach `main` für GitHub Pages, iPhone-Test.
+
 ## Stand 30.11.2026 (Session „Autonomous Game Development – Rhythm Game“)
 
 Branch: `claude/rhythm-game-autonomous-lhd34f` (Repo `Lupfiii/WOLKENKRONE`, Projektordner `photone/`).

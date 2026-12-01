@@ -8,6 +8,7 @@ import { Background } from './game/background';
 import { bgState, nav, refreshCatalog, setBackground, store } from './ui/store';
 import { flushSave, requestPersistence } from './data/save';
 import { registerServiceWorker } from './pwa/register';
+import { setBusyCheck, tryActivate } from './pwa/updates';
 import { audio } from './audio/engine';
 
 const host = document.getElementById('app')!;
@@ -42,6 +43,12 @@ render(<App />, host);
 void refreshCatalog();
 void requestPersistence();
 registerServiceWorker();
+// Updates nie während eines Songs aktivieren; nach dem Song nachholen
+const playing = (): boolean => ['play', 'tutorial'].includes(store.state.stack[store.state.stack.length - 1]?.name);
+setBusyCheck(playing);
+store.subscribe(() => {
+  if (!playing()) tryActivate();
+});
 
 // Speichern beim Verlassen/Verstecken (iOS beendet PWAs ohne Vorwarnung)
 document.addEventListener('visibilitychange', () => {

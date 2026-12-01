@@ -8,12 +8,14 @@ import { loadBuiltinCatalog, loadCustomCatalog, loadPreview, type CatalogEntry }
 import { loadSave, scheduleSave, writeSave, type SaveData } from '../data/save';
 import { evaluateAchievements, levelFromXp, ACHIEVEMENTS } from '../core/progression';
 import type { DifficultyId, SongFile } from '../core/types';
+import { unseenEntries, type VersionEntry } from '../core/version';
+import { lastSeenVersion, markVersionSeen } from '../pwa/updates';
 import type { SessionResults } from '../core/session';
 import type { ApplyOutcome, PlayMode } from '../core/progression';
 
 export type ScreenName =
   | 'title' | 'home' | 'library' | 'song' | 'play' | 'results' | 'profile' | 'achievements'
-  | 'settings' | 'calibration' | 'training' | 'tutorial' | 'editor' | 'flow' | 'credits';
+  | 'settings' | 'calibration' | 'training' | 'tutorial' | 'editor' | 'flow' | 'credits' | 'updates';
 
 export interface PlayParams {
   entry: CatalogEntry;
@@ -71,6 +73,8 @@ export interface AppState {
   modal: ModalSpec | null;
   audioReady: boolean;
   palette: [string, string, string];
+  /** Anzuzeigende Patch Notes („Was ist neu?“), null = geschlossen. */
+  whatsNew: VersionEntry[] | null;
 }
 
 type Listener = () => void;
@@ -91,6 +95,7 @@ class Store {
       modal: null,
       audioReady: false,
       palette: ['#5ff3ff', '#8b5cff', '#ff4fd8'],
+      whatsNew: null,
     };
   }
   subscribe(l: Listener): () => void {
@@ -249,4 +254,21 @@ export function announceAchievement(id: string): void {
   if (!a) return;
   sfx.play('unlock', { volume: 0.7 });
   toast(`Erfolg: ${a.title}`, a.desc, a.icon, 3800);
+}
+
+/**
+ * Nach dem Start: Patch Notes der seit dem letzten Besuch neuen Versionen zeigen (einmal je Version).
+ * Ganz neue Spieler:innen sehen kein Update-Fenster – ihre Version gilt direkt als gesehen.
+ */
+export function maybeShowWhatsNew(): void {
+  const seen = lastSeenVersion();
+  const p = store.state.save.profile;
+  const newcomer = !seen && p.stats.plays === 0 && !p.tutorialDone && p.xp === 0;
+  if (newcomer) {
+    markVersionSeen();
+    return;
+  }
+  // Spieler:innen aus der Zeit vor dem Update-System: alles nach 1.0.0 zeigen
+  const list = unseenEntries(seen ?? '1.0.0');
+  if (list.length) store.set({ whatsNew: list });
 }

@@ -1,6 +1,6 @@
 {
   "name": "photone",
-  "version": "1.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "description": "PHOTONE – ein eigenständiges Mobile-Rhythmusspiel als iPhone-PWA (3 Spuren, Tap/Hold/Swipe, eigene Musik, Beatmap-Editor).",

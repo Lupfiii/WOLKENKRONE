@@ -1,0 +1,95 @@
+{
+  "$comment": "Zentrale Versions- und Patch-Notes-Datei von PHOTONE. Neueste Version zuerst. Semantic Versioning. Bei JEDER Weiterentwicklung: neuen Eintrag ergänzen und package.json-Version angleichen (wird von tests/changelog.test.ts geprüft). Nur tatsächlich umgesetzte Änderungen, auf Deutsch, aus Sicht der Spieler:innen.",
+  "versions": [
+    {
+      "version": "2.1.0",
+      "name": "Neuigkeiten auf einen Blick",
+      "date": "2026-12-01",
+      "summary": "Ab jetzt erfährst du nach jedem Update sofort, was sich geändert hat – und Updates kommen nie mehr mitten in einem Song.",
+      "preview": "updates",
+      "highlights": [
+        { "icon": "spark", "title": "„Was ist neu?“-Fenster", "text": "Nach jedem Update zeigt PHOTONE einmalig die Neuerungen der neuen Version." },
+        { "icon": "clock", "title": "Update-Historie", "text": "Alle bisherigen Versionen mit Patch Notes findest du unter Einstellungen → Info." }
+      ],
+      "sections": {
+        "features": [
+          "Nach einem Update erscheint einmalig ein animiertes Fenster mit Version, Name, Datum und allen Neuerungen.",
+          "In den Einstellungen unter „Update-Historie“ kannst du alle Versionen nachlesen und manuell nach Updates suchen."
+        ],
+        "performance": [
+          "Neue Versionen werden im Hintergrund geladen und erst aktiviert, wenn du nicht gerade spielst – kein Abbruch mitten im Song.",
+          "Spielstand, Highscores, Einstellungen und importierte Songs bleiben bei Updates vollständig erhalten."
+        ],
+        "fixes": [
+          "Geänderte Songdateien werden nach einem Update zuverlässig neu geladen statt aus einem veralteten Offline-Speicher."
+        ]
+      }
+    },
+    {
+      "version": "2.0.0",
+      "name": "Music Engine & Rhythm Gameplay 2.0",
+      "date": "2026-12-01",
+      "summary": "Die Pads folgen jetzt hörbar der Musik: eine neue Musikanalyse, neu erzeugte Beatmaps für alle Songs, ein Ein-Tipp-Import für deine eigene Musik und präzisere Synchronisation.",
+      "preview": "engine",
+      "highlights": [
+        { "icon": "upload", "title": "Eigene Songs importieren", "text": "MP3-, M4A- oder WAV-Datei wählen – PHOTONE erkennt Tempo, Takt, Schlagzeug, Bass und Gesang und erstellt vier geprüfte Beatmaps." },
+        { "icon": "wave", "title": "Musikalische Beatmaps", "text": "Jedes Pad liegt auf einem hörbaren Ereignis. Swipes und Doppel-Pads gibt es nur noch auf echten Akzenten und Drops." },
+        { "icon": "target", "title": "Präziseres Timing", "text": "Pads werden für den Moment berechnet, in dem das Bild wirklich erscheint; das Timing kalibriert sich nach jeder Runde automatisch nach." }
+      ],
+      "sections": {
+        "features": [
+          "„Eigenen Song importieren“ in der Bibliothek: Analyse, vier Schwierigkeitsgrade, lokales Speichern und sofort spielbar.",
+          "Neue Musikanalyse erkennt Kick, Snare/Clap, Hi-Hats, Bass sowie Melodie und Gesang getrennt, dazu Drops, Build-ups, Breaks und Pausen.",
+          "Automatische Nachkalibrierung des Audio-Offsets (in den Einstellungen abschaltbar)."
+        ],
+        "gameplay": [
+          "Alle Beatmaps der 13 Songs wurden mit der neuen Engine neu erzeugt und automatisch auf Qualität geprüft.",
+          "Hold-Pads nur noch auf wirklich gehaltenen Tönen, Swipes und Doppel-Pads nur auf kräftigen Akzenten und Drop-Anfängen.",
+          "Wiederkehrende Rhythmen ergeben wiedererkennbare Pad-Muster (jede zweite Wiederholung gespiegelt).",
+          "Schnelle Wiederholungen derselben Tonhöhe werden als Triller über zwei Spuren gespielt statt im selben Feld.",
+          "In Pausen der Musik erscheinen keine Pads mehr."
+        ],
+        "songs": [
+          "Neue Beatmaps für alle 13 Songs in allen vier Schwierigkeitsgraden.",
+          "Eigene Songs bekommen automatisch Abschnittsnamen wie Intro, Drop, Break und Outro."
+        ],
+        "graphics": [
+          "Bahn und Trefferlinie pulsieren mit dem Bass.",
+          "Drops werden mit einer Lichtwelle, Funkenregen und einem kurzen Aufblenden inszeniert.",
+          "Erfolgreiche Swipes ziehen einen leuchtenden Streifen in Wischrichtung."
+        ],
+        "performance": [
+          "Die Pad-Position gleicht die Anzeigeverzögerung des Displays aus (Berechnung für den nächsten Bildwechsel).",
+          "Die Analyse eines Songs läuft in wenigen Sekunden direkt auf dem Gerät, ohne Server."
+        ],
+        "fixes": [
+          "Falsch erkannte Tempowechsel in Songs mit gleichbleibendem Tempo treten nicht mehr auf.",
+          "Song-Editor: Taktanfang wird deutlich häufiger richtig erkannt; Testläufe im Editor zählen nicht mehr für Rekorde und XP."
+        ],
+        "editor": [
+          "Spektrogramm, farbige Markierungen für Kick, Snare, Hi-Hat, Bass und Melodie sowie markierte Pausen in der Timeline.",
+          "Abschnitte einzeln abspielen (auch in Schleife) und gezielt neu erzeugen lassen.",
+          "Wiedergabe mit 50, 75 oder 100 % Tempo.",
+          "Qualitätsanzeige je Schwierigkeitsgrad und „Qualität prüfen“ für von Hand bearbeitete Beatmaps."
+        ]
+      }
+    },
+    {
+      "version": "1.0.0",
+      "name": "Erstveröffentlichung",
+      "date": "2026-11-30",
+      "summary": "PHOTONE erscheint: ein Rhythmusspiel mit drei Lichtspuren, 13 eigenen Songs und einem Song-Editor.",
+      "highlights": [
+        { "icon": "disc", "title": "13 Songs", "text": "13 Eigenkompositionen in 13 Genres mit je vier Schwierigkeitsgraden." }
+      ],
+      "sections": {
+        "features": [
+          "Tap-, Hold- und Swipe-Pads, Combo, Multiplikator, PHOTON RUSH, Leben und Sternebewertung.",
+          "Karriere mit Freischaltungen, Flow-Modus, Training, interaktives Tutorial und Kalibrierung.",
+          "Profil, Statistiken, 30 Erfolge und ein Song-Editor für eigene Musik.",
+          "Installierbar als App auf dem iPhone, spielbar auch offline."
+        ]
+      }
+    }
+  ]
+}

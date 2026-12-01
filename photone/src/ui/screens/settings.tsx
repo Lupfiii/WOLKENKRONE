@@ -4,6 +4,7 @@ import { useState } from 'preact/hooks';
 import { approachTime, sanitizeSettings, DEFAULT_SETTINGS, type Settings } from '../../core/settings';
 import { newProfile } from '../../core/progression';
 import { audio } from '../../audio/engine';
+import { APP_VERSION } from '../../core/version';
 import { exportSave, parseSave, writeSave } from '../../data/save';
 import { cacheAllSongs } from '../../pwa/register';
 import { SliderSetting, Segmented, Toggle, TopBar } from '../components';
@@ -176,8 +177,12 @@ export function SettingsScreen(): JSX.Element {
           <div class="label"><b>Credits & Lizenzen</b><small>Musik, Schriften, Technik</small></div>
           <Icon name="next" />
         </button>
+        <button class="setting" style={{ width: '100%', background: 'none', border: 'none', textAlign: 'left' }} onClick={() => { ui('uiSelect'); nav.push('updates'); }}>
+          <div class="label"><b>Update-Historie</b><small>Alle Versionen und Patch Notes · nach Updates suchen</small></div>
+          <Icon name="next" />
+        </button>
         <div class="setting">
-          <div class="label"><b>Version</b><small>PHOTONE 1.0 · Audio {audio.ctx ? `${audio.ctx.sampleRate} Hz` : '–'} · Decoder-Versatz {(audio.decoderDelay * 1000).toFixed(1)} ms</small></div>
+          <div class="label"><b>Version</b><small>PHOTONE {APP_VERSION} · Audio {audio.ctx ? `${audio.ctx.sampleRate} Hz` : '–'} · Decoder-Versatz {(audio.decoderDelay * 1000).toFixed(1)} ms</small></div>
         </div>
       </div>
       <div style={{ height: '20px' }} />

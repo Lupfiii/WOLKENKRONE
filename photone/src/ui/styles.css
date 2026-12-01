@@ -351,3 +351,47 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px;
   .screen.enter, .screen.enter-back, .stagger > * { animation-duration: 0.01s; }
 }
 .reduce-motion .screen.enter, .reduce-motion .screen.enter-back, .reduce-motion .stagger > * { animation-duration: 0.01s !important; }
+
+/* ------------------------------------------------------------ „Was ist neu?“ */
+.wn-overlay { position: fixed; inset: 0; z-index: 70; display: flex; justify-content: center; overflow-y: auto; padding: calc(var(--safe-top) + 18px) 16px calc(var(--safe-bottom) + 18px); background: rgba(3,2,14,0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); animation: fadeIn 0.4s var(--ease) both; }
+.wn-overlay.out { animation: wnOut 0.38s var(--ease) both; }
+@keyframes wnOut { to { opacity: 0; transform: scale(1.04); filter: blur(6px); } }
+.wn-bg { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.wn-aurora { position: absolute; inset: -30%; background: conic-gradient(from 0deg at 50% 40%, rgba(95,243,255,0.22), rgba(139,107,255,0.28), rgba(255,95,210,0.24), rgba(255,207,90,0.18), rgba(95,243,255,0.22)); filter: blur(60px); animation: spin 22s linear infinite; }
+.wn-spark { position: absolute; bottom: -10px; width: 4px; height: 4px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px #b08bff, 0 0 20px #5ff3ff; animation: wnRise linear infinite; opacity: 0; }
+@keyframes wnRise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 0.9; } 100% { transform: translateY(-105vh); opacity: 0; } }
+.wn-panel { position: relative; width: 100%; max-width: 420px; margin: auto 0; padding: 22px 18px 18px; border-radius: 28px; border: 1px solid var(--line-2); background: linear-gradient(160deg, rgba(30,22,70,0.92), rgba(10,8,32,0.94)); box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 80px rgba(139,107,255,0.3); text-align: center; animation: wnIn 0.8s var(--spring) both; }
+@keyframes wnIn { from { opacity: 0; transform: translateY(40px) scale(0.86); filter: blur(10px); } }
+.wn-kicker { font-family: var(--font-display); font-size: 11px; letter-spacing: 0.34em; color: var(--muted); animation: rise 0.6s 0.15s var(--ease) both; }
+.wn-version { font-family: var(--font-display); font-weight: 800; font-size: 52px; line-height: 1.05; margin-top: 6px; background: var(--prism); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 24px rgba(139,107,255,0.6)); animation: prismShift 6s linear infinite, letterIn 0.9s 0.2s var(--spring) both; }
+.wn-name { margin: 6px 0 2px; font-family: var(--font-display); font-size: 21px; line-height: 1.2; animation: rise 0.6s 0.3s var(--ease) both; }
+.wn-date { font-size: 13px; animation: rise 0.6s 0.35s var(--ease) both; }
+.wn-summary { color: var(--text); opacity: 0.88; line-height: 1.5; font-size: 15px; margin: 12px 0; animation: rise 0.6s 0.45s var(--ease) both; }
+.wn-highlights { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.wn-hl { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 18px; background: linear-gradient(120deg, rgba(95,243,255,0.1), rgba(255,95,210,0.08)); border: 1px solid rgba(176,139,255,0.35); animation: rise 0.6s var(--ease) both; }
+.wn-hl b { display: block; font-size: 15px; } .wn-hl small { color: var(--muted); font-size: 13px; line-height: 1.4; }
+.wn-hicon { width: 40px; height: 40px; flex: none; border-radius: 13px; display: flex; align-items: center; justify-content: center; background: var(--prism); color: #0b0620; box-shadow: 0 6px 20px rgba(139,107,255,0.45); }
+.wn-notes { text-align: left; margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.wn-section { border-radius: 14px; background: var(--surface); border: 1px solid var(--line); padding: 0 12px; }
+.wn-section summary { list-style: none; display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; font-size: 14px; cursor: pointer; }
+.wn-section summary::-webkit-details-marker { display: none; }
+.wn-section summary small { margin-left: auto; }
+.wn-sicon { width: 28px; height: 28px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.08); color: var(--cyan); }
+.wn-section ul { margin: 0 0 12px; padding-left: 20px; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+.wn-section li { margin: 4px 0; }
+.wn-actions { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; animation: rise 0.6s 0.8s var(--ease) both; }
+.wn-preview { position: relative; height: 120px; margin: 14px 0 4px; border-radius: 18px; overflow: hidden; background: radial-gradient(ellipse at 50% 0%, rgba(139,107,255,0.35), rgba(5,4,26,0.9)); border: 1px solid var(--line); }
+.wn-spec { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 46px; display: flex; align-items: flex-end; gap: 3px; opacity: 0.55; }
+.wn-spec i { flex: 1; height: 30%; border-radius: 3px 3px 0 0; background: linear-gradient(0deg, #5ff3ff, #ff5fd2); animation: wnBar 0.9s ease-in-out infinite alternate; }
+@keyframes wnBar { to { height: 100%; } }
+.wn-lanes { position: absolute; inset: 0 22%; display: flex; gap: 8px; }
+.wn-lane { flex: 1; position: relative; border-left: 1px solid rgba(255,255,255,0.12); }
+.wn-lane b { position: absolute; left: 10%; right: 10%; top: -16px; height: 12px; border-radius: 8px; background: linear-gradient(180deg, #e8fdff, #5ff3ff); box-shadow: 0 0 14px #5ff3ff; animation: wnFall 1.8s linear infinite; }
+@keyframes wnFall { to { transform: translateY(124px); } }
+.wn-line { position: absolute; left: 18%; right: 18%; bottom: 26px; height: 3px; border-radius: 3px; background: var(--prism); box-shadow: 0 0 14px #b08bff; }
+.wn-preview-updates { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.wn-card { width: 84px; height: 84px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--line-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--cyan); animation: wnPop 2.4s var(--spring) infinite; }
+.wn-card i { width: 50px; height: 5px; border-radius: 4px; background: rgba(255,255,255,0.18); }
+.wn-card.c2 { animation-delay: 0.3s; color: var(--magenta); } .wn-card.c3 { animation-delay: 0.6s; color: var(--mint); }
+@keyframes wnPop { 0%, 100% { transform: translateY(0) scale(1); } 20% { transform: translateY(-8px) scale(1.05); } 40% { transform: none; } }
+.reduce-motion .wn-aurora, .reduce-motion .wn-spark, .reduce-motion .wn-lane b, .reduce-motion .wn-spec i, .reduce-motion .wn-card { animation: none; }

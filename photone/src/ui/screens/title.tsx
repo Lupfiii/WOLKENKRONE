@@ -2,7 +2,8 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { audio } from '../../audio/engine';
-import { nav, sfx, store, useStore } from '../store';
+import { APP_VERSION } from '../../core/version';
+import { maybeShowWhatsNew, nav, sfx, store, useStore } from '../store';
 
 export function TitleScreen(): JSX.Element {
   const st = useStore();
@@ -17,6 +18,7 @@ export function TitleScreen(): JSX.Element {
     sfx.play('uiSelect');
     store.set({ audioReady: audio.isUnlocked });
     nav.reset('home');
+    window.setTimeout(maybeShowWhatsNew, 450);
   };
   return (
     <div class="col" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', width: '100%', position: 'relative' }} onClick={() => void start()}>
@@ -32,7 +34,7 @@ export function TitleScreen(): JSX.Element {
       <div class="tap-start">{busy ? 'LÄDT …' : 'TIPPEN ZUM STARTEN'}</div>
       {st.catalogError && <p class="muted" style={{ marginTop: '24px', maxWidth: '300px' }}>Songkatalog konnte nicht geladen werden: {st.catalogError}</p>}
       <p class="dim" style={{ position: 'absolute', bottom: 'calc(var(--safe-bottom) + 16px)', fontSize: '11px', letterSpacing: '0.1em' }}>
-        Kopfhörer empfohlen · v1.0
+        Kopfhörer empfohlen · v{APP_VERSION}
       </p>
     </div>
   );
