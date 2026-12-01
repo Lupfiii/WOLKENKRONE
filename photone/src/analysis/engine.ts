@@ -323,14 +323,12 @@ export async function analyzeSong(mono0: Float32Array, sr0: number, o: EngineOpt
   {
     // geglättete Lautheit (≈ 0,4 s) für die Gewichtung leiser Passagen
     const w = Math.round(0.2 / hopSec);
-    let acc = 0;
     const cum = new Float64Array(frames + 1);
     for (let f = 0; f < frames; f++) cum[f + 1] = cum[f] + rms[f];
     for (let f = 0; f < frames; f++) {
       const a = Math.max(0, f - w);
       const b = Math.min(frames, f + w + 1);
-      acc = (cum[b] - cum[a]) / (b - a);
-      loud[f] = acc;
+      loud[f] = (cum[b] - cum[a]) / (b - a);
     }
   }
   const loudRef = percentile(loud, 0.9) || 1;
@@ -350,7 +348,7 @@ export async function analyzeSong(mono0: Float32Array, sr0: number, o: EngineOpt
       if (t < 0 || t > durationSec) continue;
       const lw = Math.min(1, Math.max(0.15, loud[pk.i] / loudRef));
       let dur = 0;
-      let pitch = 60;
+      let pitch: number;
       if (kind === 'melody' || kind === 'bass') {
         // Sustain: harmonischer Pegel bleibt über 1/2 des Spitzenwerts (in log-Lautheit: −0,7)
         const lv = level[kind];

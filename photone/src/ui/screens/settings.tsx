@@ -112,6 +112,10 @@ export function SettingsScreen(): JSX.Element {
         </div>
         <SliderSetting label="Audio-Offset" hint="Positiv, wenn du gefühlt zu spät bewertet wirst" value={s.audioOffsetMs} min={-150} max={400} step={1} format={v => `${v} ms`} onInput={v => set('audioOffsetMs', v)} />
         <SliderSetting label="Visueller Offset" hint="Positiv = Noten erscheinen später" value={s.visualOffsetMs} min={-120} max={120} step={2} format={v => `${v > 0 ? '+' : ''}${v} ms`} onInput={v => set('visualOffsetMs', v)} />
+        <div class="setting">
+          <div class="label"><b>Automatische Kalibrierung</b><small>Gleicht den Audio-Offset nach jeder Runde vorsichtig an deine Trefferabweichung an</small></div>
+          <Toggle on={s.autoCalibrate} label="Automatische Kalibrierung" onChange={v => set('autoCalibrate', v)} />
+        </div>
       </div>
 
       <div class="section-title">Gameplay</div>

@@ -8,8 +8,12 @@ import { toast, ui } from '../ui/store';
 import { addNote, noteAt, noteEnd, removeNote, snapBeat, updateNote } from './ops';
 import { ed, PPB_MAX, PPB_MIN } from './state';
 import { peakIn } from './waveform';
+import { EVENT_COLORS, HOLD_WORTHY_SEC, buildSpectroTiles, drawSpectro, sectionColor, type SpectroTiles } from './layers';
+import { EVENT_KINDS } from '../analysis/engine';
 
-const GUTTER = 46;
+const WAVE = 42;
+const SPEC_W = 22;
+const EVR_W = 14;
 const MINI = 22;
 const PLAY_FRAC = 0.8;
 const SLOP = 9;
@@ -60,6 +64,12 @@ export class Timeline {
   /** Pulsierende Hold-Startmarke braucht Folgeframes. */
   private pulsing = false;
   private mini: { canvas: HTMLCanvasElement; notes: ChartNote[] | null; key: string } | null = null;
+  /** Breite des linken Randes (Wellenform + optional Spektrogramm + Ereignis-Schiene). */
+  private gw = WAVE;
+  private spectro: { src: unknown; tiles: SpectroTiles | null } = { src: null, tiles: null };
+  private sectionHits: Array<{ x: number; y: number; w: number; h: number; i: number }> = [];
+  /** Wird beim Tippen auf ein Abschnittsetikett aufgerufen (Index in draft.sections). */
+  onSection: ((i: number) => void) | null = null;
   private readonly ro: ResizeObserver;
   private readonly unsub: () => void;
   private destroyed = false;
@@ -79,6 +89,7 @@ export class Timeline {
     this.unsub = ed.subscribe(() => {
       // Offener Hold-Anfang gilt nur für Hold-Werkzeug und aktuelle Schwierigkeit.
       if (this.holdStart && (ed.tool !== 'hold' || this.holdStart.diff !== ed.diff)) this.holdStart = null;
+      if (this.gutterWidth() !== this.gw) this.resize(true);
       this.invalidate();
     });
     this.resize();
@@ -116,6 +127,11 @@ export class Timeline {
     this.invalidate();
   }
 
+  /** Rand-Breite (CSS-px) – für die Platzierung von Overlays. */
+  get gutter(): number {
+    return this.gw;
+  }
+
   /** Zoom per Knopf (Faktor), Anker = Abspiellinie. */
   zoom(f: number): void {
     ed.ppb = Math.max(PPB_MIN, Math.min(PPB_MAX, ed.ppb * f));
@@ -136,19 +152,26 @@ export class Timeline {
   }
 
   // ------------------------------------------------------------------ Geometrie
-  private resize(): void {
+  private gutterWidth(): number {
+    const eng = ed.analysis?.engine;
+    if (!eng) return WAVE;
+    return WAVE + (ed.showSpectro ? SPEC_W : 0) + (ed.showEvents ? EVR_W : 0);
+  }
+
+  private resize(force = false): void {
     const r = this.canvas.getBoundingClientRect();
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const W = Math.max(1, Math.round(r.width));
     const H = Math.max(1, Math.round(r.height));
-    if (W === this.W && H === this.H && dpr === this.dpr) return;
+    if (!force && W === this.W && H === this.H && dpr === this.dpr) return;
+    this.gw = this.gutterWidth();
     this.W = W;
     this.H = H;
     this.dpr = dpr;
     this.canvas.width = Math.round(W * dpr);
     this.canvas.height = Math.round(H * dpr);
     const lanes = ed.draft ? ed.chart().lanes : 3;
-    this.laneW = (W - GUTTER - MINI) / lanes;
+    this.laneW = (W - this.gw - MINI) / lanes;
     this.playY = Math.round(H * PLAY_FRAC);
     this.noteW = Math.max(24, this.laneW * 0.8);
     this.noteH = Math.max(14, Math.min(22, this.laneW * 0.22));
@@ -173,15 +196,15 @@ export class Timeline {
 
   private laneAt(x: number): number {
     const lanes = ed.chart().lanes;
-    return Math.max(0, Math.min(lanes - 1, Math.floor((x - GUTTER) / this.laneW)));
+    return Math.max(0, Math.min(lanes - 1, Math.floor((x - this.gw) / this.laneW)));
   }
 
   private laneX(lane: number): number {
-    return GUTTER + (lane + 0.5) * this.laneW;
+    return this.gw + (lane + 0.5) * this.laneW;
   }
 
   private region(x: number): 'gutter' | 'lanes' | 'mini' {
-    if (x < GUTTER) return 'gutter';
+    if (x < this.gw) return 'gutter';
     if (x > this.W - MINI) return 'mini';
     return 'lanes';
   }
@@ -237,6 +260,12 @@ export class Timeline {
       return;
     }
     if (this.ptrs.size > 2) return;
+    const secHit = this.sectionHits.find(h => p.x >= h.x && p.x <= h.x + h.w && p.y >= h.y - 6 && p.y <= h.y + h.h + 6);
+    if (secHit && this.onSection) {
+      this.g = { kind: 'dead' };
+      this.onSection(secHit.i);
+      return;
+    }
     const reg = this.region(p.x);
     if (reg === 'mini') {
       if (ed.playing === 'chart') ed.stopPlayback();
@@ -547,28 +576,72 @@ export class Timeline {
     // Spuren
     for (let l = 0; l < lanes; l++) {
       ctx.fillStyle = l % 2 ? 'rgba(255,255,255,0.025)' : 'rgba(255,255,255,0.045)';
-      ctx.fillRect(GUTTER + l * this.laneW, 0, this.laneW, H);
+      ctx.fillRect(this.gw + l * this.laneW, 0, this.laneW, H);
     }
     ctx.fillStyle = 'rgba(255,255,255,0.1)';
-    for (let l = 0; l <= lanes; l++) ctx.fillRect(Math.round(GUTTER + l * this.laneW) - 0.5, 0, 1, H);
+    for (let l = 0; l <= lanes; l++) ctx.fillRect(Math.round(this.gw + l * this.laneW) - 0.5, 0, 1, H);
 
     // Außerhalb des Songs abdunkeln
     const y0 = this.yAt(tm.beat(0));
     const yEnd = this.yAt(tm.beat(ed.durationSec));
     ctx.fillStyle = 'rgba(0,0,0,0.5)';
-    if (y0 < H) ctx.fillRect(GUTTER, Math.max(0, y0), lanesR - GUTTER, H - Math.max(0, y0));
-    if (yEnd > 0) ctx.fillRect(GUTTER, 0, lanesR - GUTTER, Math.min(H, yEnd));
+    if (y0 < H) ctx.fillRect(this.gw, Math.max(0, y0), lanesR - this.gw, H - Math.max(0, y0));
+    if (yEnd > 0) ctx.fillRect(this.gw, 0, lanesR - this.gw, Math.min(H, yEnd));
 
-    // Abschnitte
-    ctx.font = `600 10px ${FONT}`;
-    ctx.textBaseline = 'bottom';
-    for (const s of ed.draft.sections ?? []) {
-      if (s.beat < bLo || s.beat > bHi) continue;
-      const y = Math.round(this.yAt(s.beat));
-      ctx.fillStyle = hexA(pal[1], 0.55);
-      ctx.fillRect(GUTTER, y - 1, lanesR - GUTTER, 2);
-      ctx.fillStyle = hexA(pal[1], 0.95);
-      ctx.fillText(`${s.name} · ${Math.round(s.energy * 100)} %`, GUTTER + 6, y - 4);
+    // Abschnitte: Bänder, Randstreifen, antippbare Etiketten
+    this.sectionHits = [];
+    const secs = ed.draft.sections ?? [];
+    ctx.font = `700 10px ${FONT}`;
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < secs.length; i++) {
+      const s = secs[i];
+      const end = i + 1 < secs.length ? secs[i + 1].beat : tm.beat(ed.durationSec);
+      if (end < bLo || s.beat > bHi) continue;
+      const col = sectionColor(s.name, pal[1]);
+      const ya = Math.min(H, this.yAt(s.beat));
+      const yb = Math.max(0, this.yAt(end));
+      ctx.fillStyle = hexA(col, i % 2 ? 0.03 : 0.055);
+      ctx.fillRect(this.gw, yb, lanesR - this.gw, ya - yb);
+      ctx.fillStyle = hexA(col, 0.75);
+      ctx.fillRect(this.gw, yb, 3, ya - yb);
+      if (s.beat >= bLo && s.beat <= bHi) {
+        const y = Math.round(this.yAt(s.beat));
+        ctx.fillStyle = hexA(col, 0.6);
+        ctx.fillRect(this.gw, y - 1, lanesR - this.gw, 2);
+        const label = `${s.name} ▾`;
+        const tw = ctx.measureText(label).width;
+        const lw = tw + 16;
+        const lh = 20;
+        const lx = this.gw + 6;
+        const ly = y - lh - 3;
+        ctx.fillStyle = hexA(col, 0.92);
+        roundRect(ctx, lx, ly, lw, lh, 10);
+        ctx.fill();
+        ctx.fillStyle = '#0b0620';
+        ctx.fillText(label, lx + 8, ly + lh / 2 + 0.5);
+        this.sectionHits.push({ x: lx, y: ly, w: lw, h: lh, i });
+      }
+    }
+
+    // Stille Passagen
+    const eng = ed.analysis?.engine;
+    if (eng) {
+      for (const [a, b] of eng.silences) {
+        const ya = this.yAt(tm.beat(a));
+        const yb = this.yAt(tm.beat(b));
+        if (ya < 0 || yb > H) continue;
+        ctx.fillStyle = 'rgba(0,0,0,0.38)';
+        ctx.fillRect(this.gw, yb, lanesR - this.gw, ya - yb);
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.setLineDash([4, 4]);
+        ctx.strokeRect(this.gw + 0.5, yb + 0.5, lanesR - this.gw - 1, ya - yb - 1);
+        ctx.setLineDash([]);
+        if (ya - yb > 24) {
+          ctx.fillStyle = 'rgba(245,242,255,0.45)';
+          ctx.font = `600 10px ${FONT}`;
+          ctx.fillText('Stille', lanesR - 40, (ya + yb) / 2);
+        }
+      }
     }
 
     // Raster
@@ -590,17 +663,17 @@ export class Timeline {
       const y = Math.round(this.yAt(b)) + 0.5;
       if (isBar) {
         ctx.fillStyle = 'rgba(255,255,255,0.34)';
-        ctx.fillRect(GUTTER, y - 0.75, lanesR - GUTTER, 1.5);
+        ctx.fillRect(this.gw, y - 0.75, lanesR - this.gw, 1.5);
         const bar = Math.round(b / bpb) + 1;
         ctx.fillStyle = bar === 1 ? pal[0] : 'rgba(245,242,255,0.7)';
-        ctx.fillText(String(bar), GUTTER - 6, y);
+        ctx.fillText(String(bar), WAVE - 5, y);
       } else if (isBeat) {
         ctx.fillStyle = 'rgba(255,255,255,0.14)';
-        ctx.fillRect(GUTTER, y - 0.5, lanesR - GUTTER, 1);
+        ctx.fillRect(this.gw, y - 0.5, lanesR - this.gw, 1);
       } else {
         const trip = div % 3 === 0;
         ctx.fillStyle = trip ? 'rgba(255,207,90,0.09)' : 'rgba(255,255,255,0.055)';
-        ctx.fillRect(GUTTER, y - 0.5, lanesR - GUTTER, 1);
+        ctx.fillRect(this.gw, y - 0.5, lanesR - this.gw, 1);
       }
     }
     ctx.textAlign = 'left';
@@ -609,8 +682,8 @@ export class Timeline {
     const pk = ed.peaks;
     if (pk) {
       const dd = ed.buffer ? ed.buffer.duration - ed.durationSec : 0;
-      const cx = GUTTER / 2 - 4;
-      const half = GUTTER / 2 - 9;
+      const cx = WAVE / 2 - 3;
+      const half = WAVE / 2 - 8;
       ctx.fillStyle = hexA(pal[0], 0.5);
       for (let y = 0; y < H; y += 2) {
         const ta = tm.time(this.beatAt(y + 2)) + dd;
@@ -620,6 +693,47 @@ export class Timeline {
         if (v <= 0.01) continue;
         const w = Math.max(1, v * half);
         ctx.fillRect(cx - w, y, w * 2, 1.6);
+      }
+    }
+
+    // Spektrogramm und Ereignis-Schiene
+    if (eng) {
+      const dd2 = ed.buffer ? ed.buffer.duration - ed.durationSec : 0;
+      let x = WAVE;
+      const tLo = tm.time(bLo);
+      const tHi = tm.time(bHi);
+      if (ed.showSpectro) {
+        if (this.spectro.src !== eng.spectro) this.spectro = { src: eng.spectro, tiles: buildSpectroTiles(eng.spectro) };
+        const tiles = this.spectro.tiles;
+        if (tiles) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x, 0, SPEC_W - 1, H);
+          ctx.clip();
+          ctx.imageSmoothingEnabled = true;
+          drawSpectro(ctx, tiles, x, SPEC_W - 1, tLo + dd2, tHi + dd2, tb => this.yAt(tm.beat(tb - dd2)));
+          ctx.restore();
+        }
+        x += SPEC_W;
+      }
+      if (ed.showEvents) {
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.fillRect(x, 0, EVR_W - 1, H);
+        const colW = (EVR_W - 3) / EVENT_KINDS.length;
+        for (const e of eng.events) {
+          if (e.t + e.dur < tLo - 0.1 || e.t > tHi + 0.1) continue;
+          const y = this.yAt(tm.beat(e.t));
+          const col = EVENT_COLORS[e.kind];
+          ctx.fillStyle = col;
+          ctx.globalAlpha = 0.45 + 0.55 * Math.max(0, Math.min(1, e.strength));
+          if (e.dur > HOLD_WORTHY_SEC) {
+            const ye = this.yAt(tm.beat(e.t + Math.min(e.dur, 4)));
+            const k = EVENT_KINDS.indexOf(e.kind);
+            ctx.fillRect(x + 1 + k * colW, ye, Math.max(1.5, colW), y - ye);
+          }
+          ctx.fillRect(x + 1, y - 1, EVR_W - 3, 2);
+        }
+        ctx.globalAlpha = 1;
       }
     }
 
@@ -652,19 +766,19 @@ export class Timeline {
 
     // Abspiellinie
     const py = this.playY;
-    const grad = ctx.createLinearGradient(GUTTER, 0, lanesR, 0);
+    const grad = ctx.createLinearGradient(this.gw, 0, lanesR, 0);
     grad.addColorStop(0, '#5ff3ff');
     grad.addColorStop(0.5, '#8b6bff');
     grad.addColorStop(1, '#ff5fd2');
     ctx.fillStyle = 'rgba(139,107,255,0.18)';
-    ctx.fillRect(GUTTER, py - 6, lanesR - GUTTER, 12);
+    ctx.fillRect(this.gw, py - 6, lanesR - this.gw, 12);
     ctx.fillStyle = grad;
-    ctx.fillRect(GUTTER, py - 1, lanesR - GUTTER, 2);
+    ctx.fillRect(this.gw, py - 1, lanesR - this.gw, 2);
     // Zeit-Pille im Rand
     const label = fmtClock(tm.time(ed.scrollBeat));
     ctx.font = `700 9px ${DISPLAY}`;
     const tw = ctx.measureText(label).width;
-    const pw = Math.min(GUTTER - 4, tw + 10);
+    const pw = Math.min(WAVE - 3, tw + 10);
     ctx.fillStyle = '#f5f2ff';
     roundRect(ctx, 2, py - 9, pw, 18, 9);
     ctx.fill();

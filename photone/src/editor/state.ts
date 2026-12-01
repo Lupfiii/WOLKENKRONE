@@ -9,7 +9,8 @@ import { idb } from '../data/idb';
 import { invalidateSong, releaseSongAudio } from '../data/catalog';
 import { checkGlobalAchievements, nav, preview, refreshCatalog, setPalette, store, toast, type PlayParams } from '../ui/store';
 import { AnalysisCancelled, analyzeChannels, type TempoSuggestion } from './analyze';
-import { autoCharts, deriveSections, normalizeOffset, regenerateChart, suggestPreviewStart, tapTempo, totalBeatsOf, type AnalysisData } from './autochart';
+import { autoCharts, normalizeOffset, regenerateChart, regenerateRange, songSections, suggestPreviewStart, tapTempo, type AnalysisData } from './autochart';
+import { evaluateChart, type QualityReport } from '../core/chartquality';
 import { createDraft, draftEntry, ensureAllCharts, prepareForSave, TEXT_LIMITS } from './draft';
 import { AUDIO_EXTS, MAX_AUDIO_BYTES, MAX_PACKAGE_BYTES, exportChartJson, exportPackage, extForAudio, extOf, importPackage, mimeForExt, sanitizeSong, withNewId, type ImportedPackage } from './package';
 import { EditorPlayback } from './playback';
@@ -63,6 +64,8 @@ class EditorSession {
   buffer: AudioBuffer | null = null;
   peaks: Peaks | null = null;
   analysis: AnalysisData | null = null;
+  /** Letzte Qualitätsbewertung der Autocharts. */
+  quality: QualityReport[] | null = null;
   suggestion: TempoSuggestion | null = null;
   warnings: string[] = [];
   /** Tempo/Versatz geändert, nachdem Noten existieren. */
@@ -78,6 +81,17 @@ class EditorSession {
   selected: ChartNote | null = null;
   metronome = false;
   hitsounds = true;
+  /** Wiedergabegeschwindigkeit für Chart-Wiedergabe und Prüfung. */
+  rate = 1;
+  /** Ebenen der Zeitleiste. */
+  showSpectro = true;
+  showEvents = true;
+  /** Abschnitts-Wiedergabe in Schleife. */
+  loopSection = false;
+  /** Gerade abgespielter Abschnitt (Beat-Bereich) oder null. */
+  sectionPlay: { from: number; to: number } | null = null;
+  /** Herkunft der Qualitätsbewertung. */
+  qualitySource: 'auto' | 'manual' = 'auto';
   /** Prüfposition (s) für das Metronom im Song-Tab. */
   checkPos = 0;
   readonly undo = new UndoStack(200);
@@ -157,6 +171,8 @@ class EditorSession {
     this.playback?.dispose();
     this.playback = null;
     this.draft = null;
+    this.quality = null;
+    this.sectionPlay = null;
     this.buffer = null;
     this.blob = null;
     this.peaks = null;
@@ -254,7 +270,7 @@ class EditorSession {
         seed,
         fileName: file.name,
       });
-      const sections = deriveSections(res.data, draft.timing, totalBeatsOf(draft.timing, durationSec));
+      const sections = songSections(res.data, draft.timing);
       draft.sections = sections;
       draft.meta.previewStartSec = suggestPreviewStart(sections, draft.timing, durationSec);
       this.resetView();
@@ -530,7 +546,7 @@ class EditorSession {
     if (!this.draft) return;
     const a = await this.ensureAnalysis();
     if (!a || !this.draft) return;
-    const res = autoCharts(a, this.draft.timing, this.nextSeed());
+    const res = autoCharts(a, this.draft.timing, this.nextSeed(), this.draft.meta.genre);
     if (!res.candidates) {
       toast('Keine Ereignisse', 'Die Analyse hat keine verwertbaren Onsets gefunden – bitte von Hand charten.', 'info', 5000);
       return;
@@ -549,7 +565,10 @@ class EditorSession {
     this.tab = 'chart';
     this.selected = null;
     const counts = res.charts.map(c => c.notes.length).join(' / ');
-    toast('Charts erzeugt', `Noten: ${counts}`, 'wand');
+    const q = res.reports.map(r => r.score).join(' / ');
+    this.quality = res.reports;
+    this.qualitySource = 'auto';
+    toast('Charts erzeugt', `Noten: ${counts} · Qualität: ${q}`, 'wand');
     this.afterNotesChanged();
   }
 
@@ -557,8 +576,8 @@ class EditorSession {
     if (!this.draft) return;
     const a = await this.ensureAnalysis();
     if (!a || !this.draft) return;
-    const sections = this.draft.sections?.length ? this.draft.sections : deriveSections(a, this.draft.timing, totalBeatsOf(this.draft.timing, a.durationSec));
-    const g = regenerateChart(a, this.draft.timing, sections, d, this.nextSeed());
+    const sections = this.draft.sections?.length ? this.draft.sections : songSections(a, this.draft.timing);
+    const g = regenerateChart(a, this.draft.timing, sections, d, this.nextSeed(), this.draft.meta.genre);
     const c = this.chart(d);
     this.undo.push({ label: `Neu generiert (${d})`, changes: [{ diff: d, before: c.notes, after: g.notes }] });
     c.notes = g.notes;
@@ -566,6 +585,31 @@ class EditorSession {
     c.author = g.author;
     this.selected = null;
     toast('Neu generiert', `${g.notes.length} Noten · Level ${g.level}`, 'wand', 2200);
+    this.afterNotesChanged();
+  }
+
+  /** Nur den Abschnitt an der aktuellen Position neu erzeugen. */
+  async regenerateSection(d: DifficultyId = this.diff): Promise<void> {
+    if (!this.draft) return;
+    const a = await this.ensureAnalysis();
+    if (!a || !this.draft) return;
+    const sections = this.draft.sections?.length ? this.draft.sections : songSections(a, this.draft.timing);
+    const pos = this.scrollBeat;
+    let from = 0;
+    let to = Infinity;
+    for (let i = 0; i < sections.length; i++) {
+      if (sections[i].beat <= pos + 1e-6) {
+        from = sections[i].beat;
+        to = sections[i + 1]?.beat ?? Infinity;
+      }
+    }
+    const c = this.chart(d);
+    const g = regenerateRange(a, this.draft.timing, sections, c, from, to, this.nextSeed(), this.draft.meta.genre);
+    this.undo.push({ label: `Abschnitt neu (${d})`, changes: [{ diff: d, before: c.notes, after: g.notes }] });
+    c.notes = g.notes;
+    this.selected = null;
+    const name = sections.find(x => x.beat === from)?.name ?? 'Abschnitt';
+    toast('Abschnitt neu erzeugt', `${name} · ${g.notes.filter(n => n.b >= from && n.b < to).length} Noten`, 'wand', 2200);
     this.afterNotesChanged();
   }
 
@@ -577,7 +621,11 @@ class EditorSession {
       const pb = new EditorPlayback(this.buffer);
       pb.onEnded(() => {
         if (this.playback !== pb) return;
-        if (this.playing === 'chart') this.scrollBeat = this.tempo.beat(this.durationSec);
+        if (this.playing === 'chart') {
+          const sp = this.sectionPlay;
+          this.scrollBeat = sp && Number.isFinite(sp.to) ? sp.to : this.tempo.beat(this.durationSec);
+        }
+        this.sectionPlay = null;
         this.playing = 'none';
         this.emit();
       });
@@ -609,8 +657,79 @@ class EditorSession {
       t = 0;
       this.scrollBeat = this.tempo.beat(0);
     }
-    pb.start(Math.max(0, t), { tempo: this.tempo, beatsPerBar: this.beatsPerBar, metronome: this.metronome, hits: this.hitsounds ? this.hitTimes() : null });
+    this.sectionPlay = null;
+    pb.start(Math.max(0, t), { tempo: this.tempo, beatsPerBar: this.beatsPerBar, metronome: this.metronome, hits: this.hitsounds ? this.hitTimes() : null, rate: this.rate });
     this.playing = 'chart';
+    this.emit();
+  }
+
+  /** Spielt nur den Abschnitt [fromBeat, toBeat) (optional in Schleife). */
+  async playSection(fromBeat: number, toBeat: number): Promise<void> {
+    if (!this.draft) return;
+    this.stopPlayback();
+    await audio.unlock();
+    preview.stop(0.2);
+    const pb = this.getPlayback();
+    if (!pb) return;
+    const t0 = Math.max(0, this.tempo.time(fromBeat));
+    const t1 = Math.min(this.durationSec, Number.isFinite(toBeat) ? this.tempo.time(toBeat) : this.durationSec);
+    if (t1 - t0 < 0.2) return;
+    this.scrollBeat = fromBeat;
+    this.sectionPlay = { from: fromBeat, to: toBeat };
+    pb.start(t0, { tempo: this.tempo, beatsPerBar: this.beatsPerBar, metronome: this.metronome, hits: this.hitsounds ? this.hitTimes() : null, rate: this.rate, endAt: t1, loop: this.loopSection });
+    this.playing = 'chart';
+    this.emit();
+  }
+
+  /** Geschwindigkeit ändern; laufende Wiedergabe setzt an der aktuellen Stelle fort. */
+  async setRate(r: number): Promise<void> {
+    const rate = r === 0.5 || r === 0.75 ? r : 1;
+    if (rate === this.rate) return;
+    this.rate = rate;
+    const mode = this.playing;
+    if (mode === 'none' || !this.playback) {
+      this.emit();
+      return;
+    }
+    const t = this.playback.time(performance.now());
+    const sec = this.sectionPlay;
+    this.stopPlayback();
+    if (mode === 'chart' && sec) {
+      await this.playSection(sec.from, sec.to);
+      return;
+    }
+    if (mode === 'chart') {
+      this.scrollBeat = this.tempo.beat(t);
+      await this.playChart();
+    } else {
+      this.checkPos = Math.max(0, t);
+      await this.toggleCheck();
+    }
+  }
+
+  setLoopSection(on: boolean): void {
+    this.loopSection = on;
+    if (this.playback && this.sectionPlay && this.playing === 'chart') this.playback.update({ loop: on });
+    this.emit();
+  }
+
+  setLayer(k: 'showSpectro' | 'showEvents', on: boolean): void {
+    this[k] = on;
+    this.emit();
+  }
+
+  /** Bewertet die aktuellen (ggf. von Hand bearbeiteten) Charts gegen die Analyse. */
+  async checkQuality(): Promise<void> {
+    if (!this.draft) return;
+    const a = await this.ensureAnalysis();
+    if (!a || !this.draft) return;
+    const ref = a.engine ? a.engine.onsets : a.onsets.map(o => ({ t: o.t, strength: o.strength }));
+    const sil = a.engine?.silences ?? [];
+    const tm = this.tempo;
+    this.quality = this.draft.charts.filter(c => c.notes.length).map(c => evaluateChart(c, tm, ref, sil));
+    this.qualitySource = 'manual';
+    const cur = this.quality.find(q => q.difficulty === this.diff);
+    toast('Qualität geprüft', cur ? `${cur.difficulty}: ${cur.score} Punkte · ${cur.issues.length} Hinweise` : 'Keine Noten zum Prüfen.', 'chart', 2600);
     this.emit();
   }
 
@@ -624,7 +743,8 @@ class EditorSession {
     preview.stop(0.2);
     const pb = this.getPlayback();
     if (!pb) return;
-    pb.start(Math.max(0, Math.min(this.checkPos, this.durationSec - 1)), { tempo: this.tempo, beatsPerBar: this.beatsPerBar, metronome: true, hits: null });
+    this.sectionPlay = null;
+    pb.start(Math.max(0, Math.min(this.checkPos, this.durationSec - 1)), { tempo: this.tempo, beatsPerBar: this.beatsPerBar, metronome: true, hits: null, rate: this.rate });
     this.playing = 'check';
     this.taps = [];
     this.tapCount = 0;
@@ -639,6 +759,7 @@ class EditorSession {
     const t = this.playback.stop();
     if (this.playing === 'chart' && this.draft) this.scrollBeat = this.tempo.beat(t);
     this.playing = 'none';
+    this.sectionPlay = null;
     this.emit();
   }
 

@@ -97,6 +97,11 @@ export class GameRenderer {
   private multPulse = 0;
   private lifePulse = 0;
   private rushFlash = 0;
+  /** Bass-Puls 0..1 (Echtzeit-Frequenzanalyse). */
+  private bass = 0;
+  /** Drop-Inszenierung 0..1. */
+  private drop = 0;
+  private dropWave = -1;
   private clock = 0;
   private maxParticles = 420;
   private noteIdx = 0;
@@ -231,6 +236,7 @@ export class GameRenderer {
         this.laneFlash[lane] = 1;
         this.laneFlashColor[lane] = color;
         this.burst(x, y, j, ev.note.type);
+        if (ev.note.type === 'swipe' || ev.part === 'tail') this.swipeStreak(x, y, ev.note.dir ?? 'up');
         let sub: TextSprite | undefined;
         if (this.o.showEarlyLate && j !== 'perfectPlus' && Number.isFinite(ev.offset)) sub = ev.offset < 0 ? this.earlyText : this.lateText;
         this.spawnPopup(this.judgeText[j], x, y, now, sub);
@@ -261,6 +267,24 @@ export class GameRenderer {
         break;
       default:
         break;
+    }
+  }
+
+  /** Kräftiger Bassschlag: Bahnkanten und Trefferlinie pulsieren. */
+  bassPulse(strength: number): void {
+    this.bass = Math.max(this.bass, Math.min(1, strength));
+  }
+
+  /** Drop: Lichtwelle aus dem Fluchtpunkt, Funkenregen, kurzes Aufblenden. */
+  dropHit(): void {
+    this.drop = 1;
+    this.dropWave = this.clock;
+    if (this.o.quality !== 'low') {
+      for (let l = 0; l < this.o.lanes; l++) {
+        const x = this.laneX(l, this.scaleAt(0.95));
+        this.emit(x, this.yAt(0.95), this.glow.pink, 6, this.laneW * 6, this.laneW * 0.35, 0.9, Math.PI * 0.8, Math.PI / 2, this.laneW * 4);
+        this.emit(this.receptorX(l), this.hitY, this.shards[l % this.shards.length], 5, this.laneW * 9, this.laneW * 0.35, 0.7, Math.PI * 1.2, -Math.PI / 2, this.laneW * 12, true);
+      }
     }
   }
 
@@ -323,6 +347,28 @@ export class GameRenderer {
     }
   }
 
+  /** Richtungs-Streak für erfolgreiche Swipes. */
+  private swipeStreak(x: number, y: number, dir: SwipeDir): void {
+    const a = DIR_ANGLE[dir];
+    const n = this.o.quality === 'low' ? 4 : 10;
+    for (let i = 0; i < n && this.particles.length < this.maxParticles; i++) {
+      const p = this.particle();
+      const sp = this.laneW * (10 + Math.random() * 8);
+      p.x = x + (Math.random() - 0.5) * this.laneW * 0.3;
+      p.y = y + (Math.random() - 0.5) * this.laneW * 0.15;
+      p.vx = Math.cos(a) * sp;
+      p.vy = Math.sin(a) * sp;
+      p.max = p.life = 0.25 + Math.random() * 0.15;
+      p.size = this.laneW * (0.25 + Math.random() * 0.2);
+      p.rot = 0;
+      p.vr = 0;
+      p.img = this.glow.gold;
+      p.grav = 0;
+      p.fade = 1;
+      this.particles.push(p);
+    }
+  }
+
   private rings: Array<{ x: number; y: number; img: Sprite; size: number; born: number }> = [];
 
   private ringFx(x: number, y: number, img: Sprite, size: number): void {
@@ -368,6 +414,28 @@ export class GameRenderer {
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
       this.missVignette *= Math.exp(-dt * 6);
+    }
+    this.bass *= Math.exp(-dt * 9);
+    if (this.drop > 0.01) {
+      const age = this.clock - this.dropWave;
+      if (age >= 0 && age < 0.9) {
+        // Lichtwelle wandert vom Horizont zur Trefferlinie
+        const u = Math.max(0, 1 - age / 0.6);
+        const y = this.yAt(u);
+        const hw = (this.boardW / 2) * this.scaleAt(u) * 1.25;
+        const g = ctx.createLinearGradient(0, y - 30, 0, y + 30);
+        g.addColorStop(0, 'rgba(255,255,255,0)');
+        g.addColorStop(0.5, `rgba(255,220,255,${0.55 * (1 - age / 0.9)})`);
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = g;
+        ctx.fillRect(this.cx - hw, y - 30, hw * 2, 60);
+        ctx.restore();
+      }
+      ctx.fillStyle = `rgba(255,240,255,${0.18 * this.drop})`;
+      ctx.fillRect(0, 0, W, H);
+      this.drop *= Math.exp(-dt * 3);
     }
     if (this.rushFlash > 0.01) {
       ctx.fillStyle = `rgba(255,255,255,${0.35 * this.rushFlash})`;
@@ -486,7 +554,9 @@ export class GameRenderer {
     ctx.globalCompositeOperation = 'lighter';
     ctx.fillStyle = g;
     ctx.globalAlpha = 0.25 + 0.25 * pulse + 0.2 * f.energy;
-    ctx.fillRect(this.cx - hw, y - 7, hw * 2, 14);
+    const bw = 7 + this.bass * 9;
+    ctx.globalAlpha = Math.min(1, 0.25 + 0.25 * pulse + 0.2 * f.energy + this.bass * 0.35);
+    ctx.fillRect(this.cx - hw, y - bw, hw * 2, bw * 2);
     ctx.globalAlpha = 0.95;
     ctx.fillRect(this.cx - hw, y - 1.5, hw * 2, 3);
     ctx.restore();

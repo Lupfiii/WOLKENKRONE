@@ -11,6 +11,13 @@ import { SNAP_DIVS, beatLabel, removeNote, round4, updateNote, type SnapDiv } fr
 import { ed, type Tool } from '../state';
 import { Timeline } from '../timeline';
 import { Sheet, Stepper } from './common';
+import { QualityPanel } from './quality';
+import { EVENT_COLORS, EVENT_LABEL, sectionColor } from '../layers';
+import { EVENT_KINDS } from '../../analysis/engine';
+import { fmtTime } from '../../ui/components';
+import { Toggle } from '../../ui/components';
+
+const RATES = [1, 0.75, 0.5] as const;
 
 const TOOLS: Array<{ v: Tool; label: string; icon: string }> = [
   { v: 'tap', label: 'Tap', icon: 'hand' },
@@ -125,6 +132,8 @@ export function ChartPanel(): JSX.Element | null {
   const lastTest = useRef(0);
   const [diffSheet, setDiffSheet] = useState(false);
   const [inspBottom, setInspBottom] = useState(false);
+  const [secMenu, setSecMenu] = useState<number | null>(null);
+  const [layers, setLayers] = useState(false);
   const d = ed.draft;
   const selNow = ed.selected;
 
@@ -147,6 +156,11 @@ export function ChartPanel(): JSX.Element | null {
     const c = canvasRef.current;
     if (!c) return;
     const tl = new Timeline(c);
+    tl.onSection = i => {
+      ui('uiMove');
+      if (ed.playing === 'chart' && !ed.sectionPlay) ed.stopPlayback();
+      setSecMenu(i);
+    };
     tlRef.current = tl;
     return () => {
       tl.destroy();
@@ -240,6 +254,11 @@ export function ChartPanel(): JSX.Element | null {
             ))}
           </select>
         </label>
+        {ed.analysis?.engine && (
+          <button class="icon-btn ed-sm" aria-label="Ebenen und Legende" onClick={() => { ui('uiMove'); setLayers(true); }}>
+            <Icon name="layers" size={19} />
+          </button>
+        )}
         <button class="icon-btn ed-sm" aria-label="Schwierigkeit: Optionen" onClick={() => { ui('uiMove'); setDiffSheet(true); }}>
           <Icon name="wand" size={19} />
         </button>
@@ -276,6 +295,25 @@ export function ChartPanel(): JSX.Element | null {
               </div>
             )}
           </>
+        )}
+        {!(sel && !inspBottom) && (
+          <button
+            class={`ed-rate mono${ed.rate !== 1 ? ' on' : ''}`}
+            aria-label={`Wiedergabe-Tempo ${Math.round(ed.rate * 100)} Prozent – ändern`}
+            onClick={() => { ui('uiToggle'); void ed.setRate(RATES[(RATES.indexOf(ed.rate as (typeof RATES)[number]) + 1) % RATES.length]); }}
+          >
+            {Math.round(ed.rate * 100)} %
+          </button>
+        )}
+        {ed.analysis?.engine && ed.showEvents && !(sel && inspBottom) && (
+          <div class="ed-legend" aria-hidden="true">
+            {EVENT_KINDS.map(k => (
+              <span key={k}>
+                <i style={{ background: EVENT_COLORS[k] }} />
+                {EVENT_LABEL[k]}
+              </span>
+            ))}
+          </div>
         )}
         {!chart.notes.length && (
           <div class="ed-empty-hint">
@@ -329,7 +367,12 @@ export function ChartPanel(): JSX.Element | null {
               <div class="stat"><b class="mono">{stats.peakNps.toFixed(1)}</b><small>Spitze N/s</small></div>
             </div>
           )}
+          <div class="ed-sub">Qualität</div>
+          <QualityPanel only={chart.id} />
           <div class="col">
+            <button class="btn block" onClick={() => { setDiffSheet(false); void ed.regenerateSection(chart.id); }}>
+              <Icon name="wand" size={20} /> Abschnitt an der Abspiellinie neu
+            </button>
             <button class="btn primary block" onClick={() => { setDiffSheet(false); void ed.regenerate(chart.id); }}>
               <Icon name="wand" size={20} /> Neu generieren
             </button>
@@ -349,6 +392,75 @@ export function ChartPanel(): JSX.Element | null {
             >
               <Icon name="trash" size={20} /> Alle Noten löschen
             </button>
+          </div>
+        </Sheet>
+      )}
+
+      {secMenu !== null && d.sections?.[secMenu] && (() => {
+        const secs = d.sections!;
+        const s0 = secs[secMenu];
+        const endBeat = secMenu + 1 < secs.length ? secs[secMenu + 1].beat : ed.tempo.beat(ed.durationSec);
+        const tA = Math.max(0, ed.tempo.time(s0.beat));
+        const tB = Math.min(ed.durationSec, ed.tempo.time(endBeat));
+        const inSec = chart.notes.filter(n => n.b >= s0.beat - 1e-6 && n.b < endBeat - 1e-6).length;
+        const close = (): void => setSecMenu(null);
+        return (
+          <Sheet title={s0.name} onClose={close}>
+            <div class="ed-sec-info" style={{ '--sc': sectionColor(s0.name, d.meta.palette[1]) }}>
+              <i />
+              <span class="mono">
+                {fmtTime(tA)} – {fmtTime(tB)} · Takt {Math.floor(s0.beat / ed.beatsPerBar) + 1}–{Math.max(Math.floor(s0.beat / ed.beatsPerBar) + 1, Math.ceil(endBeat / ed.beatsPerBar))} · Energie {Math.round(s0.energy * 100)} % · {inSec} Noten ({DIFFICULTY_LABEL[chart.id]})
+              </span>
+            </div>
+            <div class="ed-sheet-row">
+              <span>
+                <b>Schleife</b>
+                <small class="muted">Abschnitt wiederholt abspielen</small>
+              </span>
+              <Toggle on={ed.loopSection} label="Schleife" onChange={v => ed.setLoopSection(v)} />
+            </div>
+            <div class="col">
+              <button class="btn primary block" onClick={() => { close(); void ed.playSection(s0.beat, endBeat); }}>
+                <Icon name="play" fill size={18} /> Abschnitt abspielen{ed.rate !== 1 ? ` (${Math.round(ed.rate * 100)} %)` : ''}
+              </button>
+              <button class="btn block" onClick={() => { close(); ed.stopPlayback(); ed.scrollBeat = s0.beat; void ed.regenerateSection(chart.id); }}>
+                <Icon name="wand" size={20} /> Abschnitt neu erzeugen
+              </button>
+              <button class="btn block ghost" onClick={() => { close(); ed.stopPlayback(); ed.scrollBeat = s0.beat; ed.emit(); }}>
+                <Icon name="next" size={20} /> Zum Abschnitt springen
+              </button>
+            </div>
+          </Sheet>
+        );
+      })()}
+
+      {layers && (
+        <Sheet title="Ebenen" onClose={() => setLayers(false)}>
+          <div class="ed-sheet-row">
+            <span>
+              <b>Spektrogramm</b>
+              <small class="muted">Frequenzen 30 Hz – 11 kHz (links tief, rechts hoch)</small>
+            </span>
+            <Toggle on={ed.showSpectro} label="Spektrogramm" onChange={v => ed.setLayer('showSpectro', v)} />
+          </div>
+          <div class="ed-sheet-row">
+            <span>
+              <b>Klangereignisse</b>
+              <small class="muted">Striche = Anschläge, Balken = Hold-taugliche Töne (&gt; 0,3 s)</small>
+            </span>
+            <Toggle on={ed.showEvents} label="Klangereignisse" onChange={v => ed.setLayer('showEvents', v)} />
+          </div>
+          <div class="ed-legend-list">
+            {EVENT_KINDS.map(k => (
+              <span key={k}>
+                <i style={{ background: EVENT_COLORS[k] }} />
+                {EVENT_LABEL[k]}
+              </span>
+            ))}
+            <span>
+              <i class="sil" />
+              Stille
+            </span>
           </div>
         </Sheet>
       )}

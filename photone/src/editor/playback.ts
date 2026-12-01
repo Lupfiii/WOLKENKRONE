@@ -14,6 +14,11 @@ export interface PlaybackOptions {
   metronome: boolean;
   /** Notenzeiten (s, sortiert) für Klicks – null = aus. */
   hits: number[] | null;
+  /** Wiedergabegeschwindigkeit (0,5 … 1). */
+  rate?: number;
+  /** Optional: Bereich [from, endAt) – danach Stopp oder Schleife. */
+  endAt?: number;
+  loop?: boolean;
 }
 
 export class EditorPlayback {
@@ -21,6 +26,8 @@ export class EditorPlayback {
   private timer = 0;
   private startCtx = 0;
   private startSong = 0;
+  private rangeStart = 0;
+  private rate = 1;
   private nextBeat = 0;
   private hitIdx = 0;
   private opts: PlaybackOptions | null = null;
@@ -49,12 +56,22 @@ export class EditorPlayback {
     sfx.init();
     const t0 = Math.max(0, Math.min(from, Math.max(0, this.duration - 0.05)));
     this.opts = o;
+    this.rangeStart = t0;
+    this.begin(t0);
+    this.timer = window.setInterval(() => this.schedule(), TICK_MS);
+  }
+
+  private begin(t0: number): void {
+    this.rate = Math.max(0.25, Math.min(2, this.opts?.rate ?? 1));
     this.startSong = t0;
-    this.startCtx = this.player.play(t0, 0.08);
+    this.startCtx = this.player.play(t0, 0.08, this.rate);
     this.playing = true;
     this.resetCursors(t0);
     this.schedule();
-    this.timer = window.setInterval(() => this.schedule(), TICK_MS);
+  }
+
+  get playbackRate(): number {
+    return this.rate;
   }
 
   /** Optionen während der Wiedergabe ändern (Metronom/Klicks an/aus, geänderte Noten). */
@@ -95,7 +112,11 @@ export class EditorPlayback {
   }
 
   private ctxToSong(ctxT: number): number {
-    return this.startSong + (ctxT - this.startCtx);
+    return this.startSong + (ctxT - this.startCtx) * this.rate;
+  }
+
+  private songToCtx(t: number): number {
+    return this.startCtx + (t - this.startSong) / this.rate;
   }
 
   private resetCursors(fromSong: number): void {
@@ -119,8 +140,21 @@ export class EditorPlayback {
     const ctx = audio.ctx;
     const o = this.opts;
     if (!ctx || !o || !this.playing) return;
-    const horizon = this.ctxToSong(ctx.currentTime + LOOKAHEAD);
+    let horizon = this.ctxToSong(ctx.currentTime + LOOKAHEAD);
     const now = this.ctxToSong(ctx.currentTime);
+    if (o.endAt !== undefined) {
+      if (now >= o.endAt) {
+        if (o.loop) {
+          this.begin(this.rangeStart);
+        } else {
+          this.player.stop();
+          this.halt();
+          this.endCb?.();
+        }
+        return;
+      }
+      horizon = Math.min(horizon, o.endAt - 0.001);
+    }
     if (o.metronome) {
       let guard = 0;
       for (;;) {
@@ -128,7 +162,7 @@ export class EditorPlayback {
         if (t > horizon || guard++ > 64) break;
         if (t >= now - 0.005 && t >= this.startSong - 0.001) {
           const bar = ((this.nextBeat % o.beatsPerBar) + o.beatsPerBar) % o.beatsPerBar === 0;
-          sfx.play(bar ? 'metroHi' : 'metroLo', { when: this.startCtx + (t - this.startSong), volume: bar ? 0.9 : 0.7 });
+          sfx.play(bar ? 'metroHi' : 'metroLo', { when: this.songToCtx(t), volume: bar ? 0.9 : 0.7 });
         }
         this.nextBeat++;
       }
@@ -140,7 +174,7 @@ export class EditorPlayback {
       let guard = 0;
       while (this.hitIdx < hits.length && hits[this.hitIdx] <= horizon && guard++ < 64) {
         const t = hits[this.hitIdx++];
-        if (t >= now - 0.005) sfx.play('tapSoft', { when: this.startCtx + (t - this.startSong), volume: 1.4 });
+        if (t >= now - 0.005) sfx.play('tapSoft', { when: this.songToCtx(t), volume: 1.4 });
       }
     }
   }

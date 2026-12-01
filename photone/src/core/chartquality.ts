@@ -45,16 +45,18 @@ export function evaluateChart(chart: ChartDifficulty, tempo: TempoMap, ref: RefO
   const issues: string[] = [];
   const refT = ref.map(r => r.t);
   const strengths = [...ref.map(r => r.strength)].sort((a, b) => a - b);
-  const pct = (v: number): number => {
+  const bound = (v: number, upper: boolean): number => {
     let lo = 0;
     let hi = strengths.length;
     while (lo < hi) {
       const m = (lo + hi) >> 1;
-      if (strengths[m] < v) lo = m + 1;
+      if (strengths[m] < v || (upper && strengths[m] === v)) lo = m + 1;
       else hi = m;
     }
-    return strengths.length ? lo / strengths.length : 0;
+    return lo;
   };
+  // Mittlerer Rang (Gleichstände zählen halb)
+  const pct = (v: number): number => (strengths.length ? (bound(v, false) + bound(v, true)) / 2 / strengths.length : 0);
   const nearest = (t: number): number => {
     let lo = 0;
     let hi = refT.length - 1;

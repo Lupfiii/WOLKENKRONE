@@ -23,6 +23,8 @@ export interface Settings {
   hitLinePosition: number;
   /** Swipe-Empfindlichkeit 0.6..1.6 (größer = kürzerer Weg). */
   swipeSensitivity: number;
+  /** Audio-Offset nach jeder Runde vorsichtig aus den Trefferabweichungen nachführen. */
+  autoCalibrate: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -40,6 +42,7 @@ export const DEFAULT_SETTINGS: Settings = {
   backgroundDim: 0.25,
   hitLinePosition: 0.8,
   swipeSensitivity: 1,
+  autoCalibrate: true,
 };
 
 const n = (v: unknown, d: number, lo: number, hi: number): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
@@ -62,6 +65,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     backgroundDim: n(r.backgroundDim, d.backgroundDim, 0, 0.8),
     hitLinePosition: n(r.hitLinePosition, d.hitLinePosition, 0.7, 0.88),
     swipeSensitivity: n(r.swipeSensitivity, d.swipeSensitivity, 0.6, 1.6),
+    autoCalibrate: typeof r.autoCalibrate === 'boolean' ? r.autoCalibrate : d.autoCalibrate,
   };
 }
 
@@ -69,4 +73,13 @@ export function sanitizeSettings(raw: unknown): Settings {
 export function approachTime(noteSpeed: number): number {
   // Stufe 1 ≈ 2,4 s, Stufe 6 ≈ 1,15 s, Stufe 12 ≈ 0,55 s
   return 2.4 * Math.pow(0.88, noteSpeed - 1) * (noteSpeed > 6 ? Math.pow(0.97, noteSpeed - 6) : 1);
+}
+
+/**
+ * Automatische Kalibrierung: Aus einer Runde mit genügend Treffern und gleichmäßigem Timing wird ein Teil der
+ * mittleren Abweichung in den Audio-Offset übernommen (gedämpft, max. ±15 ms je Runde). Gibt die Änderung in ms zurück.
+ */
+export function autoCalibrationStep(meanOffsetMs: number, stdevOffsetMs: number, hits: number): number {
+  if (hits < 60 || !Number.isFinite(meanOffsetMs) || stdevOffsetMs > 45 || Math.abs(meanOffsetMs) < 6) return 0;
+  return Math.round(Math.max(-15, Math.min(15, meanOffsetMs * 0.4)));
 }

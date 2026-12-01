@@ -273,7 +273,7 @@ export function generateChart(input: GenInput, difficulty: DifficultyId, levelHi
     const otherHold = laneFreeAt.some((f, l) => l !== target && f > s.beat + 1e-6);
     const canHold = holdLen >= P.holdMin && (!otherHold || difficulty === 'extreme');
     // Swipes nur auf echten musikalischen Akzenten (Crash, Impact, Drop-Beginn, stärkste Schläge) – nie zufällig
-    const dropStart = sectionStart && secs[secIdx].energy >= 0.8;
+    const dropStart = sectionStart && secIdx > 0 && secs[secIdx].energy >= 0.8 && secs[secIdx].energy - secs[secIdx - 1].energy >= 0.2;
     const wantSwipe = ((s.accent && s.score >= strongAccent) || dropStart) && s.beat - lastSwipe >= swipeGap && gapNext >= Math.max(0.5, minGap);
     const nextSlot = filtered[i + 1];
     if (canHold && !(sectionStart && wantSwipe)) {

@@ -50,6 +50,7 @@ export class GameController {
   private last = 0;
   private phase: GamePhase = 'done'; // bis start() aufgerufen wird
   private renderT = -Infinity;
+  private frameMs = 16.7;
   private fpsAcc = 0;
   private fpsN = 0;
   private fps = 60;
@@ -67,6 +68,10 @@ export class GameController {
   private readonly sections: Array<{ beat: number; energy: number }>;
   private energy = { bass: 0, mid: 0, high: 0, level: 0 };
   private bgFlash = 0;
+  private bassAvg = 0;
+  private lastBassPulse = 0;
+  private dropTimes: number[] = [];
+  private nextDrop = 0;
   private readonly startAt: number;
   private readonly endAt: number;
   // Flow-Modus
@@ -97,6 +102,12 @@ export class GameController {
     const song = opts.song;
     this.tempo = new TempoMap(song.timing);
     this.sections = (song.sections ?? []).map(s => ({ beat: s.beat, energy: s.energy }));
+    // Drops: Abschnittswechsel mit Energiesprung auf hohe Energie (komponiert oder von der Strukturerkennung)
+    for (let i = 1; i < this.sections.length; i++) {
+      const a = this.sections[i - 1];
+      const b = this.sections[i];
+      if (b.energy >= 0.8 && b.energy - a.energy >= 0.25) this.dropTimes.push(this.tempo.time(b.beat));
+    }
     this.offsetA = opts.settings.audioOffsetMs / 1000;
     this.offsetV = opts.settings.visualOffsetMs / 1000;
     this.approach = approachTime(opts.settings.noteSpeed) * (opts.rate ?? 1);
@@ -279,6 +290,8 @@ export class GameController {
     if (this.destroyed) return;
     this.raf = requestAnimationFrame(this.loop);
     const dt = Math.min(0.1, (now - this.last) / 1000);
+    // Bildintervall (gleitend): Grundlage der Display-Latenzkompensation
+    if (dt > 0.003 && dt < 0.05) this.frameMs += (dt * 1000 - this.frameMs) * 0.1;
     this.last = now;
     this.fpsAcc += dt;
     this.fpsN++;
@@ -294,7 +307,9 @@ export class GameController {
       tJudge = this.player.songTime(now) - this.offsetA;
     } else tJudge = this.player.pausedTime - this.offsetA;
     // Darstellungszeit: monoton (kein Rückwärtszittern)
-    let tRender = tJudge - this.offsetV;
+    // Display-Latenz: das Bild erscheint erst beim nächsten VSync -> Position für diesen Zeitpunkt berechnen
+    const displayLead = Math.max(0.004, Math.min(0.034, this.frameMs / 1000));
+    let tRender = (active ? this.player.songTime(now + displayLead * 1000) - this.offsetA : tJudge) - this.offsetV;
     if (active && tRender < this.renderT && this.renderT - tRender < 0.03) tRender = this.renderT;
     this.renderT = tRender;
 
@@ -324,6 +339,22 @@ export class GameController {
     }
     // Hintergrund
     audio.energy(this.energy);
+    // Bassschläge: Anstieg über den gleitenden Mittelwert -> Puls auf Bahn und Trefferlinie
+    if (active) {
+      const b = this.energy.bass;
+      if (b > this.bassAvg * 1.25 + 0.05 && now - this.lastBassPulse > 110) {
+        this.renderer.bassPulse(Math.min(1, (b - this.bassAvg) * 3));
+        this.lastBassPulse = now;
+      }
+      this.bassAvg += (b - this.bassAvg) * 0.08;
+      while (this.nextDrop < this.dropTimes.length && this.dropTimes[this.nextDrop] <= tRender) {
+        if (tRender - this.dropTimes[this.nextDrop] < 0.3 && !this.opts.settings.reduceMotion) {
+          this.renderer.dropHit();
+          this.bgFlash = 1;
+        }
+        this.nextDrop++;
+      }
+    }
     const beat = this.tempo.beat(tRender);
     const secEnergy = this.sectionEnergy(beat);
     const P = this.bg.params;

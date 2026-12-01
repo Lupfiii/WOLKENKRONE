@@ -1,6 +1,7 @@
 // Analyse eines dekodierten Songs für den Editor (DOM-frei: arbeitet auf Kanaldaten).
 // Ergebnis: Tempo-Vorschlag (BPM, Taktanfang, Sicherheit, Alternativen), Onsets und RMS für den Autochart.
-import { downbeatOffset, estimateTempo, onsetEnvelope, pickOnsets, toMono } from '../analysis/audio';
+import { toMono } from '../analysis/audio';
+import { analyzeSong, EngineCancelled, type SongAnalysis } from '../analysis/engine';
 import type { AnalysisData } from './autochart';
 import { normalizeOffset } from './autochart';
 
@@ -53,37 +54,52 @@ export async function analyzeChannels(channels: Float32Array[], sampleRate: numb
   if (peakLevel(mono) < 1e-4) throw new Error('Die Audiodatei scheint stumm zu sein.');
   const shift = o.shiftSec ?? 0;
   const bpb = o.beatsPerBar ?? 4;
-  const oe = await onsetEnvelope(mono, sampleRate, {
-    hop: 512,
-    size: 2048,
-    yieldEvery: o.yieldEvery ?? 160,
-    onProgress: p => {
-      if (o.isCancelled?.()) throw new AnalysisCancelled();
-      o.onProgress?.(p * 0.9);
-    },
-  });
-  if (o.isCancelled?.()) throw new AnalysisCancelled();
+  let an: SongAnalysis;
+  try {
+    an = await analyzeSong(mono, sampleRate, {
+      beatsPerBar: bpb,
+      yieldEvery: o.yieldEvery ?? 300,
+      isCancelled: o.isCancelled,
+      onProgress: p => o.onProgress?.(p),
+    });
+  } catch (e) {
+    if (e instanceof EngineCancelled) throw new AnalysisCancelled();
+    throw e;
+  }
+  const engine = shiftAnalysis(an, shift);
   const warnings: string[] = [];
-  const est = estimateTempo(oe, { min: 70, max: 200 });
-  o.onProgress?.(0.95);
-  const bpm = Number.isFinite(est.bpm) && est.bpm >= 20 && est.bpm <= 400 ? est.bpm : 120;
-  const down = downbeatOffset(oe, bpm, est.offsetSec, bpb);
-  const onsets = pickOnsets(oe, { delta: 0.05, waitSec: 0.06 }).map(x => ({ ...x, t: x.t - shift }));
+  const bpm = Number.isFinite(engine.bpm) && engine.bpm >= 20 && engine.bpm <= 400 ? engine.bpm : 120;
+  const onsets = engine.onsets.map(x => ({ t: x.t, strength: x.strength, centroid: 0 }));
   if (onsets.length < 16) warnings.push('Kaum rhythmische Ereignisse erkannt – Tempo bitte von Hand prüfen.');
-  if (est.confidence < 0.25) warnings.push('Tempo unsicher – Alternativen prüfen oder Tap-Tempo nutzen.');
+  if (engine.tempoConfidence < 0.25) warnings.push('Tempo unsicher – Alternativen prüfen oder Tap-Tempo nutzen.');
+  if (engine.tempo.length > 1) warnings.push(`Tempowechsel erkannt (${engine.tempo.map(t => t.bpm).join(' → ')} BPM).`);
   o.onProgress?.(1);
   const tempo: TempoSuggestion = {
     bpm: Math.round(bpm * 100) / 100,
-    offsetSec: normalizeOffset(down - shift, bpm, bpb),
-    confidence: Math.max(0, Math.min(1, est.confidence)),
-    candidates: est.candidates
+    offsetSec: normalizeOffset(engine.downbeat, bpm, bpb),
+    confidence: Math.max(0, Math.min(1, engine.tempoConfidence)),
+    candidates: engine.tempoCandidates
       .filter(c => Number.isFinite(c.bpm) && c.bpm >= 20 && c.bpm <= 400)
       .map(c => ({ bpm: Math.round(c.bpm * 100) / 100, score: c.score })),
   };
   return {
-    // RMS-Frame i deckt [i·hop, i·hop + 2048) ab -> Fenstermitte als Zeitstempel.
-    data: { onsets, rms: oe.rms, hopSec: oe.hopSec, rmsStart: 1024 / sampleRate - shift, durationSec },
+    // Engine-Frames beginnen bei Pufferzeit 0 -> Songzeit = Pufferzeit − Decoder-Versatz.
+    data: { onsets, rms: engine.energy, hopSec: engine.hopSec, rmsStart: -shift, durationSec, engine },
     tempo,
     warnings,
+  };
+}
+
+/** Verschiebt alle Zeiten einer Analyse von Pufferzeit auf Songzeit (Decoder-Versatz). */
+export function shiftAnalysis(an: SongAnalysis, shift: number): SongAnalysis {
+  if (!shift) return an;
+  return {
+    ...an,
+    downbeat: an.downbeat - shift,
+    beats: an.beats.map(b => b - shift),
+    events: an.events.map(e => ({ ...e, t: e.t - shift })),
+    onsets: an.onsets.map(e => ({ ...e, t: e.t - shift })),
+    sections: an.sections.map(x => ({ ...x, start: Math.max(0, x.start - shift), end: x.end - shift })),
+    silences: an.silences.map(([a, b]) => [a - shift, b - shift] as [number, number]),
   };
 }

@@ -3,6 +3,7 @@ import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { applyResult } from '../../core/progression';
 import { DIFFICULTY_LABEL } from '../../core/rules';
+import { autoCalibrationStep } from '../../core/settings';
 import type { SongFile } from '../../core/types';
 import { audio } from '../../audio/engine';
 import { loadSong, loadSongAudio } from '../../data/catalog';
@@ -11,7 +12,7 @@ import { GameController, type GamePhase } from '../../game/controller';
 import { CoverCanvas } from '../components';
 import { pauseCovers } from '../cover';
 import { Icon } from '../icons';
-import { announceAchievement, background, bgState, nav, preview, sfx, store, ui, type PlayParams } from '../store';
+import { announceAchievement, background, bgState, nav, preview, sfx, store, toast, ui, type PlayParams } from '../store';
 
 export function PlayScreen({ params }: { params?: unknown }): JSX.Element {
   const play = params as PlayParams;
@@ -67,6 +68,13 @@ export function PlayScreen({ params }: { params?: unknown }): JSX.Element {
                 outcome = applyResult(prof, results, play.mode, { totalSongs: st.builtin.length, genresBySong: genres, now: Date.now() });
               }
               prof.stats.playSeconds += meta.playSeconds;
+              // Automatische Kalibrierung (nur echte Runden, nicht Demo/Tutorial/Editor-Test)
+              const hits = results.counts.perfectPlus + results.counts.perfect + results.counts.good;
+              const stepMs = st.save.settings.autoCalibrate && !play.autoplay && play.mode !== 'tutorial' && !editorTest ? autoCalibrationStep(results.meanOffsetMs, results.stdevOffsetMs, hits) : 0;
+              if (stepMs) {
+                st.save.settings.audioOffsetMs = Math.max(-300, Math.min(500, st.save.settings.audioOffsetMs + stepMs));
+                window.setTimeout(() => toast('Timing nachkalibriert', `Audio-Offset ${stepMs > 0 ? '+' : ''}${stepMs} ms → ${st.save.settings.audioOffsetMs} ms`, 'tune', 3000), 5200);
+              }
               if (play.mode === 'flow') prof.stats.flowMaxTier = Math.max(prof.stats.flowMaxTier, meta.flowTier);
               writeSave(st.save);
               store.set({ save: { ...st.save } });

@@ -1,7 +1,11 @@
 // Automatische Charts für importierte Audiodateien (DOM-frei, testbar):
 // Onsets -> GenCandidates, RMS-Energie -> Abschnitte, dann der gemeinsame Chart-Generator.
 import type { Onset } from '../analysis/audio';
-import { generateAll, generateChart, type GenCandidate, type GenInput, type GenSection } from '../core/chartgen';
+import { generateChart, type GenCandidate, type GenInput, type GenSection } from '../core/chartgen';
+import { generateWithQuality, type QualityReport } from '../core/chartquality';
+import { candidatesFromAnalysis, chooseProfile, sectionsFromAnalysis } from '../analysis/candidates';
+import type { SongAnalysis } from '../analysis/engine';
+import { sanitize } from '../core/chartgen';
 import { TempoMap } from '../core/tempo';
 import type { ChartDifficulty, DifficultyId, SongSection, SongTiming } from '../core/types';
 
@@ -14,6 +18,8 @@ export interface AnalysisData {
   /** Zeit des ersten RMS-Frames (s, Songzeit). */
   rmsStart: number;
   durationSec: number;
+  /** Ergebnis der Analyse-Engine 2.0 (Songzeit). */
+  engine?: SongAnalysis;
 }
 
 export const PITCH_LO = 48;
@@ -132,9 +138,9 @@ export function deriveSections(a: Pick<AnalysisData, 'rms' | 'hopSec' | 'rmsStar
   return merged.map((r, i) => ({ beat: r.beat, name: `Teil ${i + 1}`, energy: Math.round(Math.max(0.2, Math.min(1, r.energy)) * 100) / 100 }));
 }
 
-export function genInput(a: AnalysisData, timing: SongTiming, sections: SongSection[], seed: number): GenInput {
+export function genInput(a: AnalysisData, timing: SongTiming, sections: SongSection[], seed: number, genre = ''): GenInput {
   return {
-    candidates: buildCandidates(a, timing),
+    candidates: a.engine ? candidatesFromAnalysis(a.engine, timing, chooseProfile(a.engine, genre)) : buildCandidates(a, timing),
     sections: sections.map<GenSection>(s => ({ beat: s.beat, name: s.name, energy: s.energy })),
     beatsPerBar: timing.beatsPerBar,
     totalBeats: totalBeatsOf(timing, a.durationSec),
@@ -148,20 +154,37 @@ export interface AutoChartResult {
   charts: ChartDifficulty[];
   sections: SongSection[];
   candidates: number;
+  reports: QualityReport[];
 }
 
-/** Erzeugt alle vier Schwierigkeiten. */
-export function autoCharts(a: AnalysisData, timing: SongTiming, seed: number): AutoChartResult {
-  const sections = deriveSections(a, timing, totalBeatsOf(timing, a.durationSec));
-  const input = genInput(a, timing, sections, seed);
-  const charts = generateAll(input).map(c => ({ ...c, author: 'PHOTONE-Editor (Autochart)' }));
-  return { charts, sections, candidates: input.candidates.length };
+/** Abschnitte: aus der Strukturerkennung (Intro/Drop/Break …), sonst aus der Energie. */
+export function songSections(a: AnalysisData, timing: SongTiming): SongSection[] {
+  return a.engine ? sectionsFromAnalysis(a.engine, timing) : deriveSections(a, timing, totalBeatsOf(timing, a.durationSec));
 }
 
-/** Eine Schwierigkeit neu würfeln (anderer Seed). */
-export function regenerateChart(a: AnalysisData, timing: SongTiming, sections: SongSection[], difficulty: DifficultyId, seed: number): ChartDifficulty {
-  const c = generateChart(genInput(a, timing, sections, seed), difficulty);
-  return { ...c, author: 'PHOTONE-Editor (Autochart)' };
+/** Erzeugt alle vier Schwierigkeiten mit Qualitätsbewertung und automatischer Neugenerierung. */
+export function autoCharts(a: AnalysisData, timing: SongTiming, seed: number, genre = ''): AutoChartResult {
+  const sections = songSections(a, timing);
+  const input = genInput(a, timing, sections, seed, genre);
+  const ref = a.engine ? a.engine.onsets : a.onsets.map(o => ({ t: o.t, strength: o.strength }));
+  const run = generateWithQuality(input, new TempoMap(timing), ref, a.engine?.silences ?? []);
+  const charts = run.charts.map(c => ({ ...c, author: 'PHOTONE-Editor (Autochart 2)' }));
+  return { charts, sections, candidates: input.candidates.length, reports: run.reports };
+}
+
+/** Eine Schwierigkeit neu erzeugen (andere Variante). */
+export function regenerateChart(a: AnalysisData, timing: SongTiming, sections: SongSection[], difficulty: DifficultyId, seed: number, genre = ''): ChartDifficulty {
+  const c = generateChart(genInput(a, timing, sections, seed, genre), difficulty, undefined, { variant: seed % 7 });
+  return { ...c, author: 'PHOTONE-Editor (Autochart 2)' };
+}
+
+/** Nur einen Abschnitt [fromBeat, toBeat) neu erzeugen; der Rest des Charts bleibt unverändert. */
+export function regenerateRange(a: AnalysisData, timing: SongTiming, sections: SongSection[], chart: ChartDifficulty, fromBeat: number, toBeat: number, seed: number, genre = ''): ChartDifficulty {
+  const fresh = regenerateChart(a, timing, sections, chart.id, seed, genre);
+  const keep = chart.notes.filter(n => n.b < fromBeat - 1e-6 || n.b >= toBeat - 1e-6);
+  const add = fresh.notes.filter(n => n.b >= fromBeat - 1e-6 && n.b < toBeat - 1e-6);
+  const minGap = chart.id === 'easy' ? 1 : chart.id === 'normal' ? 0.5 : 0.25;
+  return { ...chart, notes: sanitize([...keep, ...add], chart.lanes, minGap) };
 }
 
 /** Vorschlag für den Vorschau-Start: Beginn des ersten energiereichen Abschnitts. */
