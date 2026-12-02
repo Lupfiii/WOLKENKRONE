@@ -65,7 +65,7 @@ const PALETTES: [string, string][] = [
 ];
 
 export function BadgeIcon({ icon, size = 64, index = 0 }: { icon: string; size?: number; index?: number }) {
-  const [a, b] = PALETTES[index % PALETTES.length]!;
+  const [a, b] = PALETTES[Math.abs(index) % PALETTES.length]!;
   const id = `bg-${icon}-${index}`;
   // Gezackte Medaillenkante
   const teeth = 16;

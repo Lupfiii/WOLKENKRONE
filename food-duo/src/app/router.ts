@@ -19,7 +19,11 @@ function emit(next: string) {
   };
   const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  if (doc.startViewTransition && !reduce) doc.startViewTransition(() => flushSync(apply));
+  if (doc.startViewTransition && !reduce) {
+    const vt = doc.startViewTransition(() => flushSync(apply)) as { ready?: Promise<void>; finished?: Promise<void>; updateCallbackDone?: Promise<void> };
+    // Abgebrochene Übergänge (schnelles Navigieren) sind kein Fehler
+    for (const p of [vt.ready, vt.finished, vt.updateCallbackDone]) p?.catch(() => undefined);
+  }
   else apply();
   window.scrollTo(0, 0);
 }

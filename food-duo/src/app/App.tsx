@@ -275,7 +275,7 @@ function AchievementWatcher() {
       {a && (
         <div className="stack center" style={{ alignItems: 'center' }}>
           <div className="kicker">Erfolg freigeschaltet</div>
-          <div className="shine" style={{ borderRadius: '50%', animation: 'pop-in 0.7s var(--spring) both' }}><BadgeIcon icon={a.def.icon} size={120} index={ach.indexOf(a)} /></div>
+          <div className="shine" style={{ borderRadius: '50%', animation: 'pop-in 0.7s var(--spring) both' }}><BadgeIcon icon={a.def.icon} size={120} index={Math.max(0, ach.findIndex(x => x.def.id === a.def.id))} /></div>
           <h1>{a.def.title}</h1>
           <p className="muted">{a.def.description}</p>
           <button className="btn primary block" onClick={() => setShown(shown.slice(1))}>Yay! 🎉</button>

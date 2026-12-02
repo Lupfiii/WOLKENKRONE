@@ -1,7 +1,7 @@
 // Blind-Bewertung und animierte Enthüllung.
 import { Lock } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { personalScore, scoreTier } from '../core/scoring';
+import { personalScore, scoreTier, weightPercents } from '../core/scoring';
 import { friendlyError, revealIfReady, submitRating } from '../data/repo';
 import { useMe } from '../data/store';
 import { useCriteria, useScored } from '../app/derived';
@@ -21,6 +21,7 @@ export function RateScreen({ id }: { id: string }) {
   const [scores, setScores] = useState<Record<string, number>>(() => existing?.scores ?? Object.fromEntries(criteria.map(c => [c.id, 5])));
   const [touched, setTouched] = useState<Set<string>>(() => new Set(existing ? Object.keys(existing.scores) : []));
   const [verdict, setVerdict] = useState(existing?.verdict ?? '');
+  const pct = useMemo(() => weightPercents(criteria), [criteria]);
   const preview = useMemo(() => personalScore(Object.fromEntries(Object.entries(scores).filter(([k]) => touched.has(k))), criteria), [scores, touched, criteria]);
 
   if (!sc) return <div className="page no-nav"><Empty art="🔍" title="Eintrag nicht gefunden" /></div>;
@@ -86,7 +87,7 @@ export function RateScreen({ id }: { id: string }) {
                 }}
                 onPointerDown={() => setTouched(t => new Set(t).add(c.id))}
               />
-              <div className="row-between tiny muted"><span>{c.hintLow}</span><span>{Math.round(c.weight)} % Gewicht</span><span>{c.hintHigh}</span></div>
+              <div className="row-between tiny muted"><span>{c.hintLow}</span><span>{Math.round(pct[c.id] ?? 0)} % Gewicht</span><span>{c.hintHigh}</span></div>
             </div>
           );
         })}

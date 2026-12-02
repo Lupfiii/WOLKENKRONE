@@ -183,6 +183,9 @@ export function EntryWizard({ editId, fromBucketId, viaRoulette }: { editId?: st
   }
 
   function save() {
+    // Hochgeladene, aber wieder entfernte Fotos nicht verwaist zurücklassen
+    const orphan = uploadedHere.current.filter(id => !form.photoIds.includes(id));
+    if (orphan.length) deleteImages(orphan);
     try {
       if (original) {
         updateEntry(original, draft());

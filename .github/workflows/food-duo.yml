@@ -1,0 +1,88 @@
+# CI für FOOD DUO (Unterordner food-duo/). Unabhängig vom WOLKENKRONE-Workflow.
+# Prüft Typen, Unit-, Regel- und E2E-Tests (Firebase-Emulatoren) und baut die App.
+# Optionales Deployment auf Firebase Hosting, sobald das Secret FIREBASE_SERVICE_ACCOUNT_FOOD_DUO existiert.
+name: FOOD DUO
+
+on:
+  push:
+    paths: ['food-duo/**', '.github/workflows/food-duo.yml']
+  pull_request:
+    paths: ['food-duo/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: food-duo-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: food-duo
+
+jobs:
+  test-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: food-duo/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:rules
+      - run: npm run test:e2e
+      - name: Produktionsbuild
+        run: npx vite build
+        env:
+          VITE_FIREBASE_API_KEY: ${{ vars.FOOD_DUO_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.FOOD_DUO_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.FOOD_DUO_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_APP_ID: ${{ vars.FOOD_DUO_FIREBASE_APP_ID }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.FOOD_DUO_FIREBASE_MESSAGING_SENDER_ID }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: food-duo-screenshots
+          path: food-duo/.e2e-artifacts/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: food-duo-dist
+          path: food-duo/dist/
+
+  deploy:
+    needs: test-build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Secret vorhanden?
+        id: check
+        working-directory: .
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FOOD_DUO }}
+        run: echo "enabled=$([ -n "$SA" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.enabled == 'true'
+      - uses: actions/download-artifact@v4
+        if: steps.check.outputs.enabled == 'true'
+        with:
+          name: food-duo-dist
+          path: food-duo/dist
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        if: steps.check.outputs.enabled == 'true'
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FOOD_DUO }}
+          projectId: ${{ vars.FOOD_DUO_FIREBASE_PROJECT_ID }}
+          channelId: live
+          entryPoint: food-duo
