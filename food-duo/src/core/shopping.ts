@@ -254,3 +254,38 @@ export function shoppingShareText(items: ShoppingItem[], duoName: string): strin
   lines.push('Erstellt mit FOOD DUO');
   return lines.join('\n');
 }
+
+const FRACTIONS: Record<string, number> = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3 };
+const UNIT_RE = /^(kg|g|gr|gramm|mg|ml|cl|dl|l|liter|el|tl|stk\.?|stück|st\.?|pck\.?|packung|prise|prisen|dose|dosen|bund|tasse|tassen|cup)\b\.?/i;
+
+/** Liest eine Zutatenzeile wie „200 g Mehl“, „1/2 TL Salz“, „2 Eier“, „Salz“. */
+export function parseIngredientLine(line: string): { name: string; qty: number | null; unit: string } | null {
+  let rest = line.replace(/^[\s•\-*–·]+/, '').trim();
+  if (!rest) return null;
+  let qty: number | null = null;
+  const num = rest.match(/^(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)?|[½¼¾⅓⅔])\s*/);
+  if (num) {
+    const raw = num[1]!;
+    if (FRACTIONS[raw] != null) qty = FRACTIONS[raw]!;
+    else if (raw.includes('/')) {
+      const parts = raw.split(/\s+/);
+      const frac = parts.pop()!.split('/').map(Number);
+      qty = (parts.length ? Number(parts[0]) : 0) + frac[0]! / (frac[1]! || 1);
+    } else qty = Number(raw.replace(',', '.'));
+    rest = rest.slice(num[0].length);
+  }
+  let unit = '';
+  const u = rest.match(UNIT_RE);
+  if (u && qty != null) {
+    const key = u[1]!.toLowerCase().replace(/\.$/, '');
+    unit = ({ gr: 'g', gramm: 'g', liter: 'l', stück: 'Stk.', stk: 'Stk.', st: 'Stk.', pck: 'Pck.', packung: 'Pck.', prisen: 'Prise', dosen: 'Dose', tassen: 'Tasse', el: 'EL', tl: 'TL' } as Record<string, string>)[key] ?? key;
+    if (unit === 'prise') unit = 'Prise';
+    if (unit === 'dose') unit = 'Dose';
+    if (unit === 'bund') unit = 'Bund';
+    if (unit === 'tasse') unit = 'Tasse';
+    rest = rest.slice(u[0].length);
+  }
+  const name = rest.trim().replace(/^(von|vom)\s+/i, '');
+  if (!name) return null;
+  return { name: name.slice(0, 80), qty: qty != null && Number.isFinite(qty) ? Math.round(qty * 1000) / 1000 : null, unit };
+}

@@ -273,3 +273,18 @@ describe('Modell, Backup, Changelog', () => {
     expect(CHANGELOG[0]?.version).toBe(process.env.npm_package_version ?? CHANGELOG[0]?.version);
   });
 });
+
+import { parseIngredientLine } from '../../src/core/shopping';
+describe('Zutaten-Parser', () => {
+  it('erkennt Mengen, Brüche und Einheiten', () => {
+    expect(parseIngredientLine('200 g Mehl')).toEqual({ name: 'Mehl', qty: 200, unit: 'g' });
+    expect(parseIngredientLine('- 1/2 TL Salz')).toEqual({ name: 'Salz', qty: 0.5, unit: 'TL' });
+    expect(parseIngredientLine('1 1/2 EL Olivenöl')).toEqual({ name: 'Olivenöl', qty: 1.5, unit: 'EL' });
+    expect(parseIngredientLine('2 Eier')).toEqual({ name: 'Eier', qty: 2, unit: '' });
+    expect(parseIngredientLine('½ Bund Petersilie')).toEqual({ name: 'Petersilie', qty: 0.5, unit: 'Bund' });
+    expect(parseIngredientLine('1,5 l Milch')).toEqual({ name: 'Milch', qty: 1.5, unit: 'l' });
+    expect(parseIngredientLine('Salz und Pfeffer')).toEqual({ name: 'Salz und Pfeffer', qty: null, unit: '' });
+    expect(parseIngredientLine('   ')).toBeNull();
+    expect(parseIngredientLine('3 Gurken')).toEqual({ name: 'Gurken', qty: 3, unit: '' });
+  });
+});
