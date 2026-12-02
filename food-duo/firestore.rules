@@ -1,2 +1,284 @@
 rules_version = '2';
-service cloud.firestore { match /databases/{database}/documents { match /{d=**} { allow read, write: if false; } } }
+
+// FOOD DUO – Firestore Security Rules
+// Grundsätze:
+//  * Alles ist privat: Lesen/Schreiben nur für angemeldete Mitglieder des jeweiligen Duos.
+//  * Blind Rating wird hier erzwungen: Eine Bewertung ist für den Partner erst lesbar, wenn `revealed == true`.
+//    `revealed` darf nur gesetzt werden, wenn BEIDE Bewertungen existieren; danach sind die Punkte eingefroren.
+//  * Persönliche Felder (Notizen, Erwartung, Favorit, Vorfreude) darf nur die jeweilige Person ändern.
+//  * Einladungscodes sind nicht auflistbar, laufen ab und erlauben genau einen Beitritt.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ───────────── Hilfsfunktionen ─────────────
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function nowMs() { return request.time.toMillis(); }
+    function duoPath(duoId) { return /databases/$(database)/documents/duos/$(duoId); }
+    function isMember(duoId) { return signedIn() && exists(duoPath(duoId)) && me() in get(duoPath(duoId)).data.members; }
+    function isMemberAfter(duoId) { return signedIn() && existsAfter(duoPath(duoId)) && me() in getAfter(duoPath(duoId)).data.members; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function isNum(v) { return v is int || v is float; }
+    function numIn(v, lo, hi) { return isNum(v) && v >= lo && v <= hi; }
+    function strIn(v, lo, hi) { return v is string && v.size() >= lo && v.size() <= hi; }
+    function nullOrNum(v, lo, hi) { return v == null || numIn(v, lo, hi); }
+    function nullOrStr(v, hi) { return v == null || strIn(v, 0, hi); }
+    function listMax(v, hi) { return v is list && v.size() <= hi; }
+    function mapMax(v, hi) { return v is map && v.size() <= hi; }
+    function isoDate(v) { return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }
+    function docIdOk(id) { return id.matches('^[A-Za-z0-9_-]{1,64}$'); }
+
+    // Nur der eigene Schlüssel einer persönlichen Map darf sich ändern.
+    function ownMapKeyOnly(after, before) { return after.diff(before).affectedKeys().hasOnly([me()]); }
+    // Nur die eigene uid darf in einer Liste ergänzt/entfernt werden.
+    function ownListChangeOnly(after, before) {
+      return after.toSet().difference(before.toSet()).hasOnly([me()]) && before.toSet().difference(after.toSet()).hasOnly([me()]);
+    }
+
+    // ───────────── Benutzer (nur eigenes Dokument) ─────────────
+    match /users/{userId} {
+      allow read, delete: if signedIn() && me() == userId;
+      allow create, update: if signedIn() && me() == userId
+        && request.resource.data.keys().hasOnly(['duoId', 'lastSeenVersion', 'createdAt'])
+        && (request.resource.data.get('duoId', null) == null
+            || (request.resource.data.duoId is string && isMemberAfter(request.resource.data.duoId)))
+        && nullOrStr(request.resource.data.get('lastSeenVersion', null), 20);
+    }
+
+    // ───────────── Einladungen ─────────────
+    match /invites/{code} {
+      // Nur gezielter Abruf mit bekanntem Code, keine Auflistung.
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && code.matches('^[A-HJKMNP-Z2-9]{12}$')
+        && request.resource.data.keys().hasOnly(['duoId', 'duoName', 'inviterName', 'createdBy', 'createdAt', 'expiresAt'])
+        && request.resource.data.createdBy == me()
+        && request.resource.data.duoId is string
+        && isMember(request.resource.data.duoId)
+        && get(duoPath(request.resource.data.duoId)).data.members.size() == 1
+        && strIn(request.resource.data.duoName, 1, 40)
+        && strIn(request.resource.data.inviterName, 1, 40)
+        && request.resource.data.expiresAt is int
+        && request.resource.data.expiresAt > nowMs()
+        && request.resource.data.expiresAt <= nowMs() + 8 * 24 * 60 * 60 * 1000;
+      allow update: if false;
+      // Ersteller (widerrufen) oder der soeben Beigetretene (einlösen).
+      allow delete: if signedIn() && (resource.data.createdBy == me() || isMemberAfter(resource.data.duoId));
+    }
+
+    function inviteValid(code, duoId) {
+      let path = /databases/$(database)/documents/invites/$(code);
+      return code is string && exists(path) && get(path).data.duoId == duoId && get(path).data.expiresAt > nowMs();
+    }
+
+    // ───────────── Duo ─────────────
+    function validCriteria(list) { return list is list && list.size() >= 1 && list.size() <= 12; }
+    function validDuo(d) {
+      return d.keys().hasOnly(['name', 'members', 'createdBy', 'createdAt', 'criteria', 'pendingCriteria', 'prefs', 'schemaVersion', 'updatedAt', 'updatedBy', 'joinedVia'])
+        && strIn(d.name, 1, 40)
+        && d.members is list && d.members.size() >= 1 && d.members.size() <= 2
+        && validCriteria(d.criteria)
+        && (d.get('pendingCriteria', null) == null || (d.pendingCriteria is map && validCriteria(d.pendingCriteria.criteria) && d.pendingCriteria.by is string))
+        && (d.get('prefs', null) == null || mapMax(d.prefs, 10));
+    }
+    // Gewichtungen werden gemeinsam festgelegt: Vorschlag des einen, Bestätigung durch den anderen.
+    function criteriaChangeOk() {
+      let before = resource.data;
+      let after = request.resource.data;
+      let pendingAfter = after.get('pendingCriteria', null);
+      let pendingBefore = before.get('pendingCriteria', null);
+      return (after.criteria == before.criteria
+                || before.members.size() == 1
+                || (pendingBefore != null && pendingBefore.by != me() && after.criteria == pendingBefore.criteria && pendingAfter == null))
+        && (pendingAfter == pendingBefore || pendingAfter == null || pendingAfter.by == me());
+    }
+
+    match /duos/{duoId} {
+      allow read: if signedIn() && me() in resource.data.members;
+      allow create: if signedIn() && docIdOk(duoId)
+        && request.resource.data.members == [me()]
+        && request.resource.data.createdBy == me()
+        && validDuo(request.resource.data);
+      allow update: if signedIn() && validDuo(request.resource.data)
+        && request.resource.data.createdBy == resource.data.createdBy
+        && (
+          // Normale Änderungen durch Mitglieder
+          (me() in resource.data.members
+            && request.resource.data.members == resource.data.members
+            && changed().hasOnly(['name', 'criteria', 'pendingCriteria', 'prefs', 'updatedAt', 'updatedBy'])
+            && criteriaChangeOk())
+          // Beitritt über gültige Einladung (nur als zweites Mitglied)
+          || (!(me() in resource.data.members)
+            && resource.data.members.size() == 1
+            && request.resource.data.members == resource.data.members.concat([me()])
+            && changed().hasOnly(['members', 'joinedVia', 'updatedAt'])
+            && inviteValid(request.resource.data.joinedVia, duoId))
+          // Austritt (nur sich selbst entfernen, Duo bleibt für den Partner bestehen)
+          || (me() in resource.data.members
+            && resource.data.members.size() == 2
+            && request.resource.data.members == resource.data.members.removeAll([me()])
+            && changed().hasOnly(['members', 'updatedAt']))
+        );
+      allow delete: if signedIn() && me() in resource.data.members;
+
+      // Profile der Mitglieder
+      match /members/{memberId} {
+        allow read: if isMember(duoId);
+        allow create, update: if memberId == me() && isMemberAfter(duoId)
+          && request.resource.data.keys().hasOnly(['uid', 'displayName', 'avatar', 'accent', 'joinedAt'])
+          && request.resource.data.uid == me()
+          && strIn(request.resource.data.displayName, 1, 40)
+          && nullOrStr(request.resource.data.get('avatar', null), 180000)
+          && request.resource.data.accent is string && request.resource.data.accent.matches('^#[0-9a-fA-F]{6}$');
+        allow delete: if signedIn() && (memberId == me() || isMember(duoId));
+      }
+
+      // Food-Einträge
+      function validEntry(d) {
+        return d.keys().hasOnly(['id', 'title', 'date', 'category', 'cuisine', 'origin', 'links', 'description', 'ingredients', 'servings', 'steps',
+                                 'prepMinutes', 'totalCost', 'difficulty', 'notes', 'memories', 'improvements', 'photoIds', 'coverId', 'favoriteBy',
+                                 'archived', 'ratedBy', 'expectations', 'bucketId', 'viaRoulette', 'demo', 'createdBy', 'createdAt', 'updatedAt',
+                                 'updatedBy', 'schemaVersion'])
+          && strIn(d.title, 1, 120) && isoDate(d.date) && strIn(d.category, 0, 80)
+          && listMax(d.links, 5) && listMax(d.ingredients, 80) && listMax(d.steps, 60) && listMax(d.photoIds, 12)
+          && listMax(d.favoriteBy, 2) && listMax(d.ratedBy, 2) && mapMax(d.notes, 2) && mapMax(d.expectations, 2)
+          && d.servings is int && d.servings >= 1 && d.servings <= 50
+          && nullOrNum(d.prepMinutes, 0, 10080) && nullOrNum(d.totalCost, 0, 10000)
+          && strIn(d.description, 0, 4000) && strIn(d.memories, 0, 4000) && strIn(d.improvements, 0, 4000)
+          && d.archived is bool && d.demo is bool && d.viaRoulette is bool
+          && isNum(d.createdAt) && isNum(d.updatedAt);
+      }
+      function ratingPath(id) { return /databases/$(database)/documents/duos/$(duoId)/ratings/$(id); }
+      function ratedByOk(entryId) {
+        let before = resource.data.ratedBy;
+        let after = request.resource.data.ratedBy;
+        return after == before
+          || (after.size() == before.size() + 1
+              && after.toSet() == before.toSet().union([me()].toSet())
+              && existsAfter(ratingPath(entryId + '_' + me())));
+      }
+
+      match /entries/{entryId} {
+        allow read: if isMember(duoId);
+        allow create: if isMember(duoId) && docIdOk(entryId) && validEntry(request.resource.data)
+          && request.resource.data.id == entryId
+          && request.resource.data.createdBy == me() && request.resource.data.updatedBy == me()
+          && request.resource.data.ratedBy == []
+          && request.resource.data.notes.keys().hasOnly([me()])
+          && request.resource.data.expectations.keys().hasOnly([me()])
+          && request.resource.data.favoriteBy.toSet().difference([me()].toSet()).size() == 0;
+        allow update: if isMember(duoId) && validEntry(request.resource.data)
+          && request.resource.data.id == resource.data.id
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.updatedBy == me()
+          && ratedByOk(entryId)
+          && ownMapKeyOnly(request.resource.data.notes, resource.data.notes)
+          && ownMapKeyOnly(request.resource.data.expectations, resource.data.expectations)
+          && ownListChangeOnly(request.resource.data.favoriteBy, resource.data.favoriteBy);
+        allow delete: if isMember(duoId);
+      }
+
+      // Bewertungen – Dokument-ID = <entryId>_<uid>
+      function validScores(s) {
+        return s is map && s.size() >= 1 && s.size() <= 12
+          && (!('taste' in s) || numIn(s.taste, 0, 10))
+          && (!('value' in s) || numIn(s.value, 0, 10))
+          && (!('satiety' in s) || numIn(s.satiety, 0, 10))
+          && (!('effort' in s) || numIn(s.effort, 0, 10))
+          && (!('looks' in s) || numIn(s.looks, 0, 10))
+          && (!('repeat' in s) || numIn(s.repeat, 0, 10));
+      }
+      function validRating(d) {
+        return d.keys().hasOnly(['entryId', 'uid', 'scores', 'verdict', 'revealed', 'submittedAt', 'updatedAt'])
+          && d.entryId is string && validScores(d.scores) && strIn(d.verdict, 0, 600) && d.revealed is bool && isNum(d.submittedAt);
+      }
+      function bothRated(entryId) {
+        let m = get(duoPath(duoId)).data.members;
+        return m.size() == 2 && exists(ratingPath(entryId + '_' + m[0])) && exists(ratingPath(entryId + '_' + m[1]));
+      }
+
+      match /ratings/{ratingId} {
+        // Eigene Bewertung immer; fremde erst nach serverseitig geprüfter Enthüllung.
+        allow read: if isMember(duoId) && (resource.data.uid == me() || resource.data.revealed == true);
+        allow create: if isMember(duoId) && validRating(request.resource.data)
+          && request.resource.data.uid == me()
+          && ratingId == request.resource.data.entryId + '_' + me()
+          && request.resource.data.revealed == false
+          && exists(/databases/$(database)/documents/duos/$(duoId)/entries/$(request.resource.data.entryId));
+        allow update: if isMember(duoId) && validRating(request.resource.data)
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.entryId == resource.data.entryId
+          && (
+            // vor der Enthüllung: eigene Punkte korrigieren
+            (resource.data.uid == me() && resource.data.revealed == false && request.resource.data.revealed == false
+              && changed().hasOnly(['scores', 'verdict', 'updatedAt']))
+            // nach der Enthüllung: Punkte eingefroren, nur das eigene Fazit
+            || (resource.data.uid == me() && resource.data.revealed == true && changed().hasOnly(['verdict', 'updatedAt']))
+            // Enthüllung: nur `revealed` false → true, und nur wenn beide abgegeben haben
+            || (changed().hasOnly(['revealed']) && resource.data.revealed == false && request.resource.data.revealed == true
+              && bothRated(resource.data.entryId))
+          );
+        // Eigene Bewertung, oder im Zuge der Löschung des zugehörigen Eintrags.
+        allow delete: if isMember(duoId)
+          && (resource == null || resource.data.uid == me() || !existsAfter(/databases/$(database)/documents/duos/$(duoId)/entries/$(resource.data.entryId)));
+      }
+
+      // Bucketlist
+      function validBucket(d) {
+        return d.keys().hasOnly(['id', 'title', 'photoId', 'recipeUrl', 'socialUrl', 'estCost', 'prepMinutes', 'ingredients', 'servings', 'priority',
+                                 'category', 'cuisine', 'origin', 'excitement', 'plannedDate', 'status', 'entryId', 'notes', 'demo',
+                                 'createdBy', 'createdAt', 'updatedAt'])
+          && strIn(d.title, 1, 120) && nullOrStr(d.recipeUrl, 600) && nullOrStr(d.socialUrl, 600)
+          && nullOrNum(d.estCost, 0, 10000) && nullOrNum(d.prepMinutes, 0, 10080)
+          && listMax(d.ingredients, 80) && mapMax(d.excitement, 2)
+          && d.priority is int && d.priority >= 1 && d.priority <= 3
+          && d.status in ['discovered', 'planned', 'bought', 'tried', 'rated']
+          && strIn(d.notes, 0, 4000) && isNum(d.createdAt) && isNum(d.updatedAt);
+      }
+      match /bucket/{itemId} {
+        allow read: if isMember(duoId);
+        allow create: if isMember(duoId) && docIdOk(itemId) && validBucket(request.resource.data)
+          && request.resource.data.id == itemId && request.resource.data.createdBy == me()
+          && request.resource.data.excitement.keys().hasOnly([me()]);
+        allow update: if isMember(duoId) && validBucket(request.resource.data)
+          && request.resource.data.id == resource.data.id
+          && request.resource.data.createdBy == resource.data.createdBy
+          && ownMapKeyOnly(request.resource.data.excitement, resource.data.excitement);
+        allow delete: if isMember(duoId);
+      }
+
+      // Einkaufsliste
+      function validShopping(d) {
+        return d.keys().hasOnly(['id', 'name', 'key', 'qty', 'unit', 'group', 'checked', 'have', 'estCost', 'sources', 'createdBy', 'createdAt', 'updatedAt'])
+          && strIn(d.name, 1, 80) && strIn(d.key, 0, 80) && nullOrNum(d.qty, 0, 100000) && strIn(d.unit, 0, 16) && strIn(d.group, 1, 32)
+          && d.checked is bool && d.have is bool && nullOrNum(d.estCost, 0, 10000) && listMax(d.sources, 30)
+          && isNum(d.createdAt) && isNum(d.updatedAt);
+      }
+      match /shopping/{itemId} {
+        allow read: if isMember(duoId);
+        allow create: if isMember(duoId) && docIdOk(itemId) && validShopping(request.resource.data)
+          && request.resource.data.id == itemId && request.resource.data.createdBy == me();
+        allow update: if isMember(duoId) && validShopping(request.resource.data)
+          && request.resource.data.id == resource.data.id && request.resource.data.createdBy == resource.data.createdBy;
+        allow delete: if isMember(duoId);
+      }
+
+      // Bilder (bereits clientseitig neu kodiert → ohne EXIF/GPS), unveränderlich
+      match /images/{imageId} {
+        allow read: if isMember(duoId);
+        allow create: if isMember(duoId) && docIdOk(imageId)
+          && request.resource.data.keys().hasOnly(['data', 'mime', 'w', 'h', 'createdBy', 'createdAt'])
+          && request.resource.data.data is string && request.resource.data.data.size() <= 1000000
+          && request.resource.data.data.matches('^[A-Za-z0-9+/=]*$')
+          && request.resource.data.mime in ['image/jpeg', 'image/webp', 'image/png']
+          && request.resource.data.w is int && request.resource.data.h is int
+          && request.resource.data.w > 0 && request.resource.data.w <= 8000 && request.resource.data.h > 0 && request.resource.data.h <= 8000
+          && request.resource.data.createdBy == me();
+        allow update: if false;
+        allow delete: if isMember(duoId);
+      }
+    }
+  }
+}
